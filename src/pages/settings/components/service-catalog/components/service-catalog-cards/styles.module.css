@@ -1,7 +1,7 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .list {
@@ -46,6 +46,6 @@
   gap: 8px;
 }
 
-.pagination {
-  align-self: center;
+.count {
+  font-size: 13px;
 }

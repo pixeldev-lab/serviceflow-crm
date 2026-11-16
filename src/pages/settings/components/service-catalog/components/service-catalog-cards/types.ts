@@ -1,3 +1,6 @@
-import type { ServiceCatalogListPropsInterface } from '../../types';
+import type { ServiceInterface } from '@shared/types';
 
-export type ServiceCatalogCardsPropsInterface = ServiceCatalogListPropsInterface;
+export interface ServiceCatalogCardsPropsInterface {
+  /** All services matching the filters; cards are revealed in batches while scrolling. */
+  services: ServiceInterface[];
+}

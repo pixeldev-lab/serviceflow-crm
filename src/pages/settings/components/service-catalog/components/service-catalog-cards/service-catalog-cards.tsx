@@ -1,18 +1,32 @@
-import { Pagination, Tag, Typography } from 'antd';
+import { Tag, Typography } from 'antd';
+import { useState } from 'react';
 
+import { InfiniteScrollFooter } from '@/components';
 import { SERVICE_CATEGORY_LABELS } from '@/constants';
 import { formatDuration, formatMoney } from '@/helpers';
 
+import { MOBILE_BATCH_SIZE } from '../../constants';
 import styles from './styles.module.css';
 import type { ServiceCatalogCardsPropsInterface } from './types';
 
+/** Mobile list: no pagination, the next batch appears when the user scrolls to the end. */
 export const ServiceCatalogCards = (props: ServiceCatalogCardsPropsInterface) => {
-  const { services, total, page, pageSize, onPageChange } = props;
+  const { services } = props;
+  const [visibleCount, setVisibleCount] = useState(MOBILE_BATCH_SIZE);
+  const visibleServices = services.slice(0, visibleCount);
+  const countLabel = `${services.length} ${services.length === 1 ? 'service' : 'services'}`;
+
+  const handleLoadMore = () => {
+    setVisibleCount((count) => count + MOBILE_BATCH_SIZE);
+  };
 
   return (
     <div className={styles.root}>
+      <Typography.Text type="secondary" className={styles.count}>
+        {countLabel}
+      </Typography.Text>
       <ul className={styles.list}>
-        {services.map((service) => (
+        {visibleServices.map((service) => (
           <li key={service.id} className={styles.card}>
             <div className={styles.header}>
               <Typography.Text strong>{service.name}</Typography.Text>
@@ -33,14 +47,12 @@ export const ServiceCatalogCards = (props: ServiceCatalogCardsPropsInterface) =>
           </li>
         ))}
       </ul>
-      <Pagination
-        className={styles.pagination}
-        current={page}
-        pageSize={pageSize}
-        total={total}
-        onChange={onPageChange}
-        size="small"
-        showSizeChanger={false}
+      <InfiniteScrollFooter
+        loadedCount={visibleServices.length}
+        hasMore={visibleCount < services.length}
+        isLoading={false}
+        onLoadMore={handleLoadMore}
+        endLabel={`All ${countLabel} shown`}
       />
     </div>
   );

@@ -1,12 +1,16 @@
-import type { ServiceCategoryType } from '@shared/types';
-import { Button, Card, Select } from 'antd';
+import { Button, Card } from 'antd';
 
 import { useServicesQuery } from '@/api';
-import { EmptyState, ErrorState, ListSkeleton, SearchInput } from '@/components';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components';
 import { useFormFactor, useListQueryParams } from '@/hooks';
 
-import { ServiceCatalogCards, ServiceCatalogTable } from './components';
-import { CATEGORY_OPTIONS, SERVICE_CATALOG_PARAMS_SCHEMA } from './constants';
+import {
+  CatalogMobileFilters,
+  CatalogToolbar,
+  ServiceCatalogCards,
+  ServiceCatalogTable,
+} from './components';
+import { SERVICE_CATALOG_PARAMS_SCHEMA } from './constants';
 import { filterServices, getPageItems } from './helpers';
 import styles from './styles.module.css';
 
@@ -16,14 +20,7 @@ export const ServiceCatalog = () => {
     SERVICE_CATALOG_PARAMS_SCHEMA,
   );
   const servicesQuery = useServicesQuery({ includeInactive: true });
-
-  const handleSearch = (search: string) => {
-    setParams({ search }, { replace: true });
-  };
-
-  const handleCategoryChange = (category: ServiceCategoryType | undefined) => {
-    setParams({ category });
-  };
+  const filteredServices = servicesQuery.data ? filterServices(servicesQuery.data, params) : null;
 
   const handleRetry = () => {
     void servicesQuery.refetch();
@@ -53,9 +50,7 @@ export const ServiceCatalog = () => {
       );
     }
 
-    const filteredServices = filterServices(servicesQuery.data, params);
-
-    if (filteredServices.length === 0) {
+    if (!filteredServices || filteredServices.length === 0) {
       return (
         <EmptyState
           title="No services match your filters"
@@ -65,45 +60,43 @@ export const ServiceCatalog = () => {
       );
     }
 
-    const listProps = {
-      services: getPageItems(filteredServices, params.page, params.pageSize),
-      total: filteredServices.length,
-      page: params.page,
-      pageSize: params.pageSize,
-      onPageChange: setPage,
-    };
+    if (isMobile) {
+      // A new key per filter set starts the list again from the first batch.
+      return (
+        <ServiceCatalogCards
+          key={`${params.search}|${params.category ?? ''}`}
+          services={filteredServices}
+        />
+      );
+    }
 
-    return isMobile ? (
-      <ServiceCatalogCards {...listProps} />
-    ) : (
-      <ServiceCatalogTable {...listProps} />
+    return (
+      <ServiceCatalogTable
+        services={getPageItems(filteredServices, params.page, params.pageSize)}
+        total={filteredServices.length}
+        page={params.page}
+        pageSize={params.pageSize}
+        onPageChange={setPage}
+      />
     );
   };
 
   return (
     <Card title="Service catalog" className={styles.card}>
-      <div className={styles.toolbar}>
-        <SearchInput
-          className={styles.search}
-          value={params.search}
-          onSearch={handleSearch}
-          placeholder="Search services"
+      {isMobile ? (
+        <CatalogMobileFilters
+          params={params}
+          setParams={setParams}
+          resultCount={filteredServices?.length ?? null}
         />
-        <Select
-          className={styles.category}
-          value={params.category}
-          onChange={handleCategoryChange}
-          options={CATEGORY_OPTIONS}
-          placeholder="All categories"
-          allowClear
-          aria-label="Category"
+      ) : (
+        <CatalogToolbar
+          params={params}
+          setParams={setParams}
+          hasActiveFilters={hasActiveFilters}
+          onResetFilters={resetFilters}
         />
-        {hasActiveFilters && (
-          <Button type="link" onClick={resetFilters}>
-            Clear filters
-          </Button>
-        )}
-      </div>
+      )}
       {renderContent()}
     </Card>
   );

@@ -14,3 +14,6 @@ export const CATEGORY_OPTIONS = SERVICE_CATEGORIES.map((category) => ({
   value: category,
   label: SERVICE_CATEGORY_LABELS[category],
 }));
+
+/** Cards added per scroll on mobile. */
+export const MOBILE_BATCH_SIZE = 8;

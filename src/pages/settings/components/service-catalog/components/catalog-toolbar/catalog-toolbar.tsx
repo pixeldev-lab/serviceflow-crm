@@ -1,0 +1,45 @@
+import type { ServiceCategoryType } from '@shared/types';
+import { Button, Select } from 'antd';
+
+import { SearchInput } from '@/components';
+
+import { CATEGORY_OPTIONS } from '../../constants';
+import styles from './styles.module.css';
+import type { CatalogToolbarPropsInterface } from './types';
+
+export const CatalogToolbar = (props: CatalogToolbarPropsInterface) => {
+  const { params, setParams, hasActiveFilters, onResetFilters } = props;
+
+  const handleSearch = (search: string) => {
+    setParams({ search }, { replace: true });
+  };
+
+  const handleCategoryChange = (category: ServiceCategoryType | undefined) => {
+    setParams({ category });
+  };
+
+  return (
+    <div className={styles.toolbar}>
+      <SearchInput
+        className={styles.search}
+        value={params.search}
+        onSearch={handleSearch}
+        placeholder="Search services"
+      />
+      <Select
+        className={styles.category}
+        value={params.category}
+        onChange={handleCategoryChange}
+        options={CATEGORY_OPTIONS}
+        placeholder="All categories"
+        allowClear
+        aria-label="Category"
+      />
+      {hasActiveFilters && (
+        <Button type="link" onClick={onResetFilters}>
+          Clear filters
+        </Button>
+      )}
+    </div>
+  );
+};
