@@ -1,0 +1,31 @@
+.client {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.client-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.client-name {
+  font-weight: 600;
+  color: var(--sf-color-text);
+}
+
+.client-name:hover {
+  color: var(--sf-color-primary);
+}
+
+.row {
+  cursor: pointer;
+}
+
+/* Dates, money and headers stay on one line; only the client column wraps. */
+.table :global(.ant-table-cell) {
+  white-space: nowrap;
+}

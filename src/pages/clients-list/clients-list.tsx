@@ -1,5 +1,131 @@
-import { PagePlaceholder } from '@/components';
+import { PlusOutlined } from '@ant-design/icons';
+import { clientsListQuerySchema } from '@shared/schemas';
+import { Button, Card } from 'antd';
+import { useNavigate } from 'react-router';
+
+import { useClientsQuery, useClientTagsQuery, useInfiniteClientsQuery } from '@/api';
+import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components';
+import { useFormFactor, useListQueryParams } from '@/hooks';
+import { ROUTE_PATHS } from '@/navigation/route-paths';
+
+import { ClientsCards, ClientsMobileFilters, ClientsTable, ClientsToolbar } from './components';
+import { toClientsFilters } from './helpers';
+import styles from './styles.module.css';
 
 export const ClientsListPage = () => {
-  return <PagePlaceholder title="Clients" description="All clients with search and filters." />;
+  const navigate = useNavigate();
+  const { isMobile } = useFormFactor();
+  const { params, setParams, setPage, resetFilters, hasActiveFilters } =
+    useListQueryParams(clientsListQuerySchema);
+  const tagsQuery = useClientTagsQuery();
+  // Only the query for the current layout runs.
+  const pagedQuery = useClientsQuery(params, !isMobile);
+  const infiniteQuery = useInfiniteClientsQuery(toClientsFilters(params), isMobile);
+  const activeQuery = isMobile ? infiniteQuery : pagedQuery;
+  const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
+  const tags = tagsQuery.data ?? [];
+
+  const handleNewClient = () => {
+    void navigate(ROUTE_PATHS.clientNew);
+  };
+
+  const handleRetry = () => {
+    void activeQuery.refetch();
+  };
+
+  const handleLoadMore = () => {
+    void infiniteQuery.fetchNextPage();
+  };
+
+  const renderContent = () => {
+    if (activeQuery.isPending) {
+      return <ListSkeleton rows={8} columns={6} />;
+    }
+
+    if (activeQuery.isError) {
+      return (
+        <ErrorState
+          error={activeQuery.error}
+          onRetry={handleRetry}
+          isRetrying={activeQuery.isRefetching}
+        />
+      );
+    }
+
+    if (total === 0) {
+      return hasActiveFilters ? (
+        <EmptyState
+          title="No clients match your filters"
+          description="Try a different search, type or tag."
+          action={<Button onClick={resetFilters}>Clear filters</Button>}
+        />
+      ) : (
+        <EmptyState
+          title="No clients yet"
+          description="Add your first client to start scheduling jobs."
+          action={
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleNewClient}>
+              New client
+            </Button>
+          }
+        />
+      );
+    }
+
+    if (isMobile) {
+      return (
+        <ClientsCards
+          clients={infiniteQuery.data?.pages.flatMap((page) => page.items) ?? []}
+          total={total ?? 0}
+          hasMore={infiniteQuery.hasNextPage}
+          isLoadingMore={infiniteQuery.isFetchingNextPage}
+          onLoadMore={handleLoadMore}
+        />
+      );
+    }
+
+    return (
+      <ClientsTable
+        clients={pagedQuery.data?.items ?? []}
+        total={total ?? 0}
+        params={params}
+        setParams={setParams}
+        onPageChange={setPage}
+        isFetching={pagedQuery.isPlaceholderData}
+      />
+    );
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Clients"
+        description="Residential and commercial clients, their properties and history."
+        extra={
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleNewClient} block={isMobile}>
+            New client
+          </Button>
+        }
+      />
+      <Card className={styles.card}>
+        {isMobile ? (
+          <ClientsMobileFilters
+            params={params}
+            setParams={setParams}
+            tags={tags}
+            resultCount={total ?? null}
+          />
+        ) : (
+          <ClientsToolbar
+            params={params}
+            setParams={setParams}
+            tags={tags}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={resetFilters}
+          />
+        )}
+        {renderContent()}
+      </Card>
+    </>
+  );
 };
