@@ -1,0 +1,21 @@
+/** Endpoint path patterns shared by the Worker router and the frontend API client. */
+export const API_ROUTES = {
+  health: '/api/health',
+  workspace: '/api/workspace',
+  workspaceReset: '/api/workspace/reset',
+  services: '/api/services',
+  service: '/api/services/:id',
+  clients: '/api/clients',
+  client: '/api/clients/:id',
+  jobs: '/api/jobs',
+  job: '/api/jobs/:id',
+  jobStatus: '/api/jobs/:id/status',
+  jobsBulk: '/api/jobs/bulk',
+  schedule: '/api/schedule',
+  invoices: '/api/invoices',
+  invoice: '/api/invoices/:id',
+  invoicePayment: '/api/invoices/:id/payment',
+  team: '/api/team',
+  company: '/api/company',
+  dashboard: '/api/dashboard',
+} as const;

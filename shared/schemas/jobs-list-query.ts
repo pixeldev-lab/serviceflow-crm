@@ -1,0 +1,36 @@
+import { z } from 'zod';
+
+import { JOB_PRIORITIES, JOB_STATUSES } from '../constants/index.ts';
+import {
+  csvIdsSchema,
+  csvListSchema,
+  dateSchema,
+  paginationQuerySchema,
+  searchSchema,
+  sortOrderSchema,
+} from './common.ts';
+
+export const JOBS_SORT_FIELDS = [
+  'scheduledDate',
+  'number',
+  'clientName',
+  'status',
+  'priority',
+  'totalCents',
+] as const;
+
+/** Pseudo crew id for jobs without a crew. */
+export const UNASSIGNED_CREW_ID = 'unassigned';
+
+export const jobsListQuerySchema = paginationQuerySchema.extend({
+  search: searchSchema,
+  status: csvListSchema(JOB_STATUSES),
+  priority: csvListSchema(JOB_PRIORITIES),
+  crewId: csvIdsSchema,
+  dateFrom: dateSchema,
+  dateTo: dateSchema,
+  sortBy: z.enum(JOBS_SORT_FIELDS).catch('scheduledDate'),
+  sortOrder: sortOrderSchema('desc'),
+});
+
+export type JobsListQueryType = z.infer<typeof jobsListQuerySchema>;

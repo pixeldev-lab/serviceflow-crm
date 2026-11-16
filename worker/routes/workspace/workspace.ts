@@ -1,3 +1,5 @@
+import { API_ROUTES } from '@shared/constants';
+
 import { jsonResponse } from '../../helpers';
 import type { RouteType } from '../../router';
 import { resetWorkspace } from '../../services';
@@ -5,13 +7,13 @@ import { resetWorkspace } from '../../services';
 export const WORKSPACE_ROUTES: RouteType[] = [
   {
     method: 'GET',
-    path: '/api/workspace',
+    path: API_ROUTES.workspace,
     scope: 'workspace',
     handler: ({ workspace }) => jsonResponse(workspace),
   },
   {
     method: 'POST',
-    path: '/api/workspace/reset',
+    path: API_ROUTES.workspaceReset,
     scope: 'workspace',
     handler: async ({ env, workspace }) => {
       await resetWorkspace(env.DB, workspace.id);
