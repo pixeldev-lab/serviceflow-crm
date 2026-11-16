@@ -1,2 +1,1 @@
-export { DARK_THEME } from './dark-theme';
-export { LIGHT_THEME } from './light-theme';
+export { ThemeContext, type ThemeModeType, ThemeProvider } from './theme-provider';
