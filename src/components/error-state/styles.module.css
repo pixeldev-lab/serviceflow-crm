@@ -1,0 +1,31 @@
+.root {
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.root :global(.ant-result-subtitle),
+.compact :global(.ant-result-subtitle) {
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.compact {
+  padding: 8px 0;
+}
+
+.compact :global(.ant-result) {
+  padding: 16px;
+}
+
+.compact :global(.ant-result-icon) {
+  margin-bottom: 12px;
+}
+
+.compact :global(.ant-result-icon > .anticon) {
+  font-size: 40px;
+}
+
+.compact :global(.ant-result-title) {
+  font-size: 16px;
+}
