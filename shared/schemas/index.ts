@@ -1,5 +1,14 @@
 export { paginationQuerySchema, searchSchema } from './common.ts';
 export {
+  CLIENT_LIMITS,
+  type ClientInputType,
+  type ClientInputValuesType,
+  clientInputBaseSchema,
+  clientInputSchema,
+  type PropertyInputType,
+  propertyInputSchema,
+} from './client-input.ts';
+export {
   CLIENTS_SORT_FIELDS,
   type ClientsListQueryType,
   clientsListQuerySchema,

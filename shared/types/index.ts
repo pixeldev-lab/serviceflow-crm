@@ -5,7 +5,16 @@ export type {
   ApiErrorFieldInterface,
   ApiErrorResponseInterface,
 } from './api-error.ts';
-export type { ClientInterface, PropertyInterface } from './client.ts';
+export type {
+  ClientDetailsInterface,
+  ClientInterface,
+  ClientInvoiceSummaryInterface,
+  ClientJobSummaryInterface,
+  ClientListItemInterface,
+  ClientPropertyInterface,
+  ClientStatsInterface,
+  PropertyInterface,
+} from './client.ts';
 export type { CompanyProfileInterface } from './company-profile.ts';
 export type {
   ActivityTypeType,
