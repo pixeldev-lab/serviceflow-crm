@@ -3,6 +3,7 @@ export { ClientTypeTag } from './client-type-tag';
 export { DataTable } from './data-table';
 export { EmptyState } from './empty-state';
 export { ErrorState } from './error-state';
+export { FilterChips } from './filter-chips';
 export { FilterField } from './filter-field';
 export { FilterSheet } from './filter-sheet';
 export { InfiniteScrollFooter } from './infinite-scroll-footer';

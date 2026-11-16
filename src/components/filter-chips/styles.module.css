@@ -1,0 +1,17 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 14px;
+  border: 1px solid var(--sf-color-border);
+  border-radius: 999px;
+}
+
+.chip:global(.ant-tag-checkable-checked) {
+  border-color: var(--sf-color-primary);
+}

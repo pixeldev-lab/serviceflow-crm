@@ -1,9 +1,8 @@
 import type { ServiceCategoryType } from '@shared/types';
-import { Tag } from 'antd';
 import { useState } from 'react';
 
 import type { ActiveFilterChipInterface } from '@/components';
-import { FilterField, FilterSheet, MobileFilterBar } from '@/components';
+import { FilterChips, FilterField, FilterSheet, MobileFilterBar } from '@/components';
 import { SERVICE_CATEGORY_LABELS } from '@/constants';
 
 import { CATEGORY_OPTIONS } from '../../constants';
@@ -61,9 +60,7 @@ export const CatalogMobileFilters = (props: CatalogMobileFiltersPropsInterface) 
         hasActiveFilters={chips.length > 0}
       >
         <FilterField label="Category">
-          <Tag.CheckableTagGroup<ServiceCategoryType>
-            className={styles.options}
-            classNames={{ item: styles.option }}
+          <FilterChips<ServiceCategoryType>
             options={CATEGORY_OPTIONS}
             value={params.category ?? null}
             onChange={handleCategoryChange}
