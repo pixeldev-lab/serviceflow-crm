@@ -1,10 +1,15 @@
-import { PagePlaceholder } from '@/components';
+import { PageHeader } from '@/components';
+
+import { ServiceCatalog } from './components';
 
 export const SettingsPage = () => {
   return (
-    <PagePlaceholder
-      title="Settings"
-      description="Company profile, service catalog, theme and demo data."
-    />
+    <>
+      <PageHeader
+        title="Settings"
+        description="Company profile, service catalog, theme and demo data."
+      />
+      <ServiceCatalog />
+    </>
   );
 };

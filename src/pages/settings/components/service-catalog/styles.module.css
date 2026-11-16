@@ -1,0 +1,26 @@
+.card :global(.ant-card-body) {
+  padding-top: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.search {
+  width: 280px;
+}
+
+.category {
+  width: 200px;
+}
+
+@media (max-width: 767px) {
+  .search,
+  .category {
+    width: 100%;
+  }
+}
