@@ -1,0 +1,37 @@
+import type { ThemeConfig } from 'antd';
+
+import { FONT_FAMILY } from './font-family';
+
+export const BASE_THEME: ThemeConfig = {
+  cssVar: { prefix: 'sf' },
+  hashed: false,
+  token: {
+    fontFamily: FONT_FAMILY,
+    fontSize: 14,
+    borderRadius: 8,
+    borderRadiusLG: 12,
+    borderRadiusSM: 6,
+    controlHeight: 36,
+    wireframe: false,
+  },
+  components: {
+    Layout: {
+      headerHeight: 64,
+      headerPadding: '0 24px',
+    },
+    Menu: {
+      itemHeight: 40,
+      itemBorderRadius: 8,
+      itemMarginInline: 12,
+      iconSize: 16,
+    },
+    Card: {
+      paddingLG: 20,
+    },
+    Button: {
+      fontWeight: 500,
+      primaryShadow: 'none',
+      defaultShadow: 'none',
+    },
+  },
+};
