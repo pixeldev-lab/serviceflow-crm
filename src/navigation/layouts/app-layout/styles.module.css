@@ -9,6 +9,7 @@
   height: 100vh;
   height: 100dvh;
   overflow-y: auto;
+  border-inline-end: 1px solid var(--sf-color-border-secondary);
 }
 
 .main {
