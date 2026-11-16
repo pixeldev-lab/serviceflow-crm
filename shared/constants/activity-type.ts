@@ -1,0 +1,8 @@
+export const ACTIVITY_TYPES = [
+  'job_created',
+  'job_status_changed',
+  'invoice_created',
+  'invoice_sent',
+  'invoice_paid',
+  'client_created',
+] as const;
