@@ -1,11 +1,10 @@
+import type { SearchParamsRecordType } from '@shared/helpers';
 import type { ApiErrorCodeType, ApiErrorFieldInterface } from '@shared/types';
 
 /** API error codes plus client-side failures that never reach the server. */
 export type ApiRequestErrorCodeType = ApiErrorCodeType | 'NETWORK_ERROR';
 
-export type QueryValueType = string | number | boolean | null | undefined | readonly string[];
-
-export type QueryParamsType = Record<string, QueryValueType>;
+export type QueryParamsType = SearchParamsRecordType;
 
 export type PathParamsType = Record<string, string>;
 

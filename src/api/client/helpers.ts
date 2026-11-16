@@ -1,3 +1,4 @@
+import { toSearchParams } from '@shared/helpers';
 import type { ApiErrorResponseInterface } from '@shared/types';
 
 import { ApiRequestError } from './api-request-error';
@@ -16,27 +17,8 @@ export const fillPath = (path: string, params: PathParamsType = {}): string =>
     return encodeURIComponent(value);
   });
 
-/** Arrays become comma-separated values; empty values are skipped to keep URLs short. */
 export const buildQueryString = (query: QueryParamsType = {}): string => {
-  const searchParams = new URLSearchParams();
-
-  Object.entries(query).forEach(([key, value]) => {
-    if (value === undefined || value === null || value === '') {
-      return;
-    }
-
-    if (Array.isArray(value)) {
-      if (value.length > 0) {
-        searchParams.set(key, value.join(','));
-      }
-
-      return;
-    }
-
-    searchParams.set(key, String(value));
-  });
-
-  const queryString = searchParams.toString();
+  const queryString = toSearchParams(query).toString();
 
   return queryString ? `?${queryString}` : '';
 };
