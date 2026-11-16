@@ -3,3 +3,4 @@ coverage
 .wrangler
 package-lock.json
 docs
+worker-configuration.d.ts

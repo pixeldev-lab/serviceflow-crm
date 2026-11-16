@@ -7,7 +7,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist', '.wrangler', 'coverage']),
+  globalIgnores(['dist', '.wrangler', 'coverage', 'worker-configuration.d.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -32,6 +32,16 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    files: ['worker/**/*.ts', 'shared/**/*.ts', 'scripts/**/*.ts'],
+    languageOptions: { globals: globals.node },
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
+    // The Workers runtime requires a default export from the entry module.
+    files: ['worker/index.ts'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
   {
     files: ['*.config.{js,ts}'],
