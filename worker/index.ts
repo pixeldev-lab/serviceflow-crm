@@ -1,11 +1,13 @@
+import { handleRequest } from './handle-request';
+import { deleteExpiredRateLimits, deleteExpiredWorkspaces } from './services';
+
 export default {
-  async fetch(request) {
-    const url = new URL(request.url);
+  fetch: (request, env) => handleRequest(request, env),
 
-    if (url.pathname === '/api/health') {
-      return Response.json({ status: 'ok' });
-    }
+  async scheduled(_controller, env) {
+    const deletedWorkspaces = await deleteExpiredWorkspaces(env.DB);
+    await deleteExpiredRateLimits(env.DB);
 
-    return Response.json({ error: { code: 'NOT_FOUND', message: 'Not found' } }, { status: 404 });
+    console.log(`Cleanup: deleted ${deletedWorkspaces} expired workspace(s)`);
   },
 } satisfies ExportedHandler<Env>;

@@ -1,3 +1,4 @@
+export { API_ERROR_CODES } from './api-error-code.ts';
 export { ACTIVITY_TYPES } from './activity-type.ts';
 export { CLIENT_TYPES } from './client-type.ts';
 export { INVOICE_STATUSES } from './invoice-status.ts';
