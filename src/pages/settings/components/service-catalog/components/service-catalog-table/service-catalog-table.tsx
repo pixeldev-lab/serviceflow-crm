@@ -1,17 +1,20 @@
 import { PAGE_SIZE_OPTIONS } from '@shared/constants';
-import { Table } from 'antd';
+import type { ServiceInterface } from '@shared/types';
 
-import { SERVICE_COLUMNS } from './constants';
+import { DataTable } from '@/components';
+
+import { SERVICE_COLUMNS, TABLE_MIN_WIDTH } from './constants';
 import type { ServiceCatalogTablePropsInterface } from './types';
 
 export const ServiceCatalogTable = (props: ServiceCatalogTablePropsInterface) => {
   const { services, total, page, pageSize, onPageChange } = props;
 
   return (
-    <Table
+    <DataTable<ServiceInterface>
       rowKey="id"
       columns={SERVICE_COLUMNS}
       dataSource={services}
+      minWidth={TABLE_MIN_WIDTH}
       pagination={{
         current: page,
         pageSize,

@@ -7,10 +7,14 @@ import { formatDuration, formatMoney } from '@/helpers';
 
 import styles from './styles.module.css';
 
+/** Below this width the table scrolls horizontally inside its card. */
+export const TABLE_MIN_WIDTH = 760;
+
 export const SERVICE_COLUMNS: ColumnsType<ServiceInterface> = [
   {
     title: 'Service',
     dataIndex: 'name',
+    width: 330,
     render: (_, service) => (
       <div>
         <Typography.Text strong>{service.name}</Typography.Text>
