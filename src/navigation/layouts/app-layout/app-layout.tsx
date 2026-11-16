@@ -1,16 +1,16 @@
-import { App as AntApp, Drawer, Layout } from 'antd';
+import { Drawer, Layout } from 'antd';
 import { useState } from 'react';
 import { Outlet } from 'react-router';
 
-import { useFormFactor } from '@/hooks';
+import { useFormFactor, useResetDemoData } from '@/hooks';
 
-import { AppHeader, AppNavigation, DemoBanner } from './components';
+import { AppHeader, AppNavigation, DemoBanner, WelcomeModal } from './components';
 import { DRAWER_WIDTH, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from './constants';
 import styles from './styles.module.css';
 
 export const AppLayout = () => {
   const { isMobile, isTablet } = useFormFactor();
-  const { message } = AntApp.useApp();
+  const handleReset = useResetDemoData();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const handleDrawerOpen = () => {
@@ -19,11 +19,6 @@ export const AppLayout = () => {
 
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
-  };
-
-  // Wired to the workspace reset endpoint in Stage 3.
-  const handleReset = () => {
-    void message.info('Resetting demo data will be available soon.');
   };
 
   return (
@@ -61,6 +56,7 @@ export const AppLayout = () => {
           </div>
         </Layout.Content>
       </Layout>
+      <WelcomeModal />
     </Layout>
   );
 };

@@ -1,0 +1,45 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.lead {
+  margin: 0 !important;
+}
+
+.flows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.flow-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--sf-color-primary);
+  background: var(--sf-color-primary-bg);
+  border-radius: var(--sf-border-radius);
+}
+
+.note {
+  font-size: 13px;
+}

@@ -13,7 +13,7 @@ export const QueryProvider = (props: QueryProviderPropsInterface) => {
       {children}
       {ReactQueryDevtools && (
         <Suspense fallback={null}>
-          <ReactQueryDevtools buttonPosition="bottom-left" />
+          <ReactQueryDevtools buttonPosition="bottom-right" />
         </Suspense>
       )}
     </QueryClientProvider>

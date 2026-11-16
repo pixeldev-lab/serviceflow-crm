@@ -1,5 +1,6 @@
 export { useDebouncedValue } from './use-debounced-value';
 export { useFormFactor } from './use-form-factor';
 export { useListQueryParams } from './use-list-query-params';
+export { useResetDemoData } from './use-reset-demo-data';
 export { useThemeMode } from './use-theme-mode';
 export { useToast } from './use-toast';

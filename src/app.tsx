@@ -1,7 +1,7 @@
 import { App as AntApp } from 'antd';
 
 import { QueryProvider } from '@/api';
-import { AppRouter } from '@/navigation';
+import { AppRouter, WorkspaceGate } from '@/navigation';
 import { ThemeProvider } from '@/theme';
 
 export const App = () => {
@@ -9,7 +9,9 @@ export const App = () => {
     <ThemeProvider>
       <AntApp>
         <QueryProvider>
-          <AppRouter />
+          <WorkspaceGate>
+            <AppRouter />
+          </WorkspaceGate>
         </QueryProvider>
       </AntApp>
     </ThemeProvider>
