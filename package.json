@@ -11,9 +11,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "cf-typegen": "wrangler types",
-    "db:migrate": "wrangler d1 migrations apply serviceflow --local",
+    "db:migrate": "node scripts/local-db/local-db.ts migrate",
     "db:seed": "node scripts/generate-seed/generate-seed.ts && wrangler d1 execute serviceflow --local --file=.wrangler/seed/template.sql",
-    "db:reset": "node -e \"require('node:fs').rmSync('.wrangler/state/v3/d1', { recursive: true, force: true })\" && npm run db:migrate && npm run db:seed"
+    "db:reset": "node scripts/local-db/local-db.ts reset"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
