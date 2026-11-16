@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "cf-typegen": "wrangler types",
-    "db:migrate": "wrangler d1 migrations apply serviceflow --local"
+    "db:migrate": "wrangler d1 migrations apply serviceflow --local",
+    "db:seed": "node scripts/generate-seed/generate-seed.ts && wrangler d1 execute serviceflow --local --file=.wrangler/seed/template.sql"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
