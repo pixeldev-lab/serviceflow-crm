@@ -6,6 +6,7 @@ export const API_ROUTES = {
   services: '/api/services',
   service: '/api/services/:id',
   clients: '/api/clients',
+  clientTags: '/api/clients/tags',
   client: '/api/clients/:id',
   jobs: '/api/jobs',
   job: '/api/jobs/:id',
