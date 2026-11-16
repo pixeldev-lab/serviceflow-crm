@@ -1,0 +1,29 @@
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  flex: none;
+  font-weight: 600;
+  color: var(--sf-color-primary-text);
+  background: var(--sf-color-primary-bg);
+  border: 1px solid var(--sf-color-primary-border);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--sf-color-text);
+}
+
+.role {
+  font-size: 12px;
+  color: var(--sf-color-text-tertiary);
+}

@@ -1,0 +1,43 @@
+import { Menu } from 'antd';
+import { useLocation } from 'react-router';
+
+import { AppLogo } from '../app-logo';
+import { MAIN_NAVIGATION_ITEMS, SECONDARY_NAVIGATION_ITEMS } from './constants';
+import { getSelectedKeys, toMenuItems } from './helpers';
+import styles from './styles.module.css';
+import type { AppNavigationPropsInterface } from './types';
+
+const MAIN_MENU_ITEMS = toMenuItems(MAIN_NAVIGATION_ITEMS);
+const SECONDARY_MENU_ITEMS = toMenuItems(SECONDARY_NAVIGATION_ITEMS);
+
+export const AppNavigation = (props: AppNavigationPropsInterface) => {
+  const { isCollapsed = false, onNavigate } = props;
+  const { pathname } = useLocation();
+  const selectedKeys = getSelectedKeys(pathname);
+
+  return (
+    <nav className={styles.navigation} aria-label="Main navigation">
+      <div className={isCollapsed ? styles.logoCollapsed : styles.logo}>
+        <AppLogo isCompact={isCollapsed} />
+      </div>
+      <Menu
+        className={styles.menu}
+        theme="dark"
+        mode="inline"
+        inlineCollapsed={isCollapsed}
+        selectedKeys={selectedKeys}
+        items={MAIN_MENU_ITEMS}
+        onClick={onNavigate}
+      />
+      <Menu
+        className={styles.secondaryMenu}
+        theme="dark"
+        mode="inline"
+        inlineCollapsed={isCollapsed}
+        selectedKeys={selectedKeys}
+        items={SECONDARY_MENU_ITEMS}
+        onClick={onNavigate}
+      />
+    </nav>
+  );
+};

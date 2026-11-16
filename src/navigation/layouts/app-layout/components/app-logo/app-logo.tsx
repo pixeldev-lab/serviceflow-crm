@@ -1,0 +1,27 @@
+import { Link } from 'react-router';
+
+import { ROUTE_PATHS } from '@/navigation/route-paths';
+import styles from './styles.module.css';
+import type { AppLogoPropsInterface } from './types';
+
+export const AppLogo = (props: AppLogoPropsInterface) => {
+  const { isCompact = false } = props;
+
+  return (
+    <Link to={ROUTE_PATHS.dashboard} className={styles.logo} aria-label="ServiceFlow home">
+      <svg className={styles.mark} viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" className={styles.markBackground} />
+        <path
+          d="M9 22c0-7.5 5.5-12.5 14-13-0.5 8.5-5.5 14-13 14l-1-1zm1 1 8-8"
+          className={styles.markLeaf}
+        />
+      </svg>
+      {!isCompact && (
+        <span className={styles.text}>
+          <span className={styles.name}>ServiceFlow</span>
+          <span className={styles.company}>GreenLeaf Landscaping</span>
+        </span>
+      )}
+    </Link>
+  );
+};

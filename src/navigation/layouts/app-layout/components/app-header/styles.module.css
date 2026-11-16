@@ -1,0 +1,29 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--sf-color-border-secondary);
+  line-height: normal;
+}
+
+.start,
+.end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mobile-logo {
+  display: flex;
+}
+
+@media (max-width: 767px) {
+  .header {
+    padding-inline: 12px;
+  }
+}

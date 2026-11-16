@@ -1,0 +1,38 @@
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 16px;
+  font-size: 13px;
+  color: var(--sf-color-text-secondary);
+  background: var(--sf-color-primary-bg);
+  border-bottom: 1px solid var(--sf-color-primary-border);
+}
+
+.text {
+  min-width: 0;
+}
+
+.text strong {
+  font-weight: 600;
+  color: var(--sf-color-text);
+}
+
+.separator {
+  color: var(--sf-color-text-quaternary);
+}
+
+.action {
+  height: auto;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 479px) {
+  .details {
+    display: none;
+  }
+}

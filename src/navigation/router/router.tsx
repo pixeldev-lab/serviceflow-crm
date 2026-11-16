@@ -17,10 +17,12 @@ import {
   TeamPage,
 } from '@/pages';
 
+import { AppLayout } from '../layouts';
 import { ROUTE_PATHS } from '../route-paths';
 
 const router = createBrowserRouter([
   {
+    element: <AppLayout />,
     children: [
       { path: ROUTE_PATHS.dashboard, element: <DashboardPage /> },
       { path: ROUTE_PATHS.jobs, element: <JobsListPage /> },

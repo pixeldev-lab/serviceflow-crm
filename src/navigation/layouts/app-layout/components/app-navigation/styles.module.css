@@ -1,0 +1,31 @@
+.navigation {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: 12px;
+}
+
+.logo,
+.logo-collapsed {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 24px;
+  flex: none;
+}
+
+.logo-collapsed {
+  justify-content: center;
+  padding: 0;
+}
+
+.menu {
+  flex: 1;
+  border-inline-end: none !important;
+  padding-top: 8px;
+}
+
+.secondary-menu {
+  flex: none;
+  border-inline-end: none !important;
+}
