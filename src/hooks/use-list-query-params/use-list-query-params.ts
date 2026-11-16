@@ -57,7 +57,8 @@ export const useListQueryParams = <Schema extends z.ZodType<ListParamsType>>(
     setSearchParams(toSearchParams(omitDefaults({ ...defaults, ...kept }, defaults)));
   }, [defaults, params, setSearchParams]);
 
-  const hasActiveFilters = Object.keys(defaults).some(
+  // Optional params are absent from parsed defaults, so check keys from both objects.
+  const hasActiveFilters = [...new Set([...Object.keys(defaults), ...Object.keys(params)])].some(
     (key) => !NON_FILTER_KEYS.includes(key) && !isSameValue(params[key], defaults[key]),
   );
 
