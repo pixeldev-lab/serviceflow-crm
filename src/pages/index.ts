@@ -1,0 +1,13 @@
+export { DashboardPage } from './dashboard';
+export { JobsListPage } from './jobs-list';
+export { JobFormPage } from './job-form';
+export { JobDetailsPage } from './job-details';
+export { SchedulePage } from './schedule';
+export { ClientsListPage } from './clients-list';
+export { ClientDetailsPage } from './client-details';
+export { ClientFormPage } from './client-form';
+export { InvoicesListPage } from './invoices-list';
+export { InvoiceDetailsPage } from './invoice-details';
+export { TeamPage } from './team';
+export { SettingsPage } from './settings';
+export { NotFoundPage } from './not-found';
