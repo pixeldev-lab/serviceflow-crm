@@ -1,0 +1,22 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.placeholder {
+  padding: 14px 16px;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius-lg);
+}
+
+.end {
+  padding: 8px 0 4px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.sentinel {
+  height: 1px;
+}

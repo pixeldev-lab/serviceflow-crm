@@ -1,0 +1,48 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search {
+  flex: 1;
+  min-width: 0;
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 2px 8px;
+  font-size: 13px;
+  color: var(--sf-color-primary-text);
+  background: var(--sf-color-primary-bg);
+  border-color: var(--sf-color-primary-border);
+  border-radius: 999px;
+}
+
+.chip :global(.ant-tag-close-icon) {
+  margin-inline-start: 4px;
+  font-size: 15px;
+  line-height: 1;
+  color: inherit;
+}

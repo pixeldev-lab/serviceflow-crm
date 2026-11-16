@@ -1,0 +1,28 @@
+.wrapper {
+  height: auto !important;
+  max-height: 85dvh;
+}
+
+.section {
+  border-radius: 16px 16px 0 0;
+}
+
+.body {
+  padding: 16px !important;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.footer {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0 env(safe-area-inset-bottom);
+}
+
+.show-button {
+  flex: 1;
+}
