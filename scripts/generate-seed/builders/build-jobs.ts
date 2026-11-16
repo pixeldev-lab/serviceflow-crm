@@ -159,7 +159,8 @@ const buildStatusHistory = (
     return history;
   }
 
-  const scheduledAt = Math.min(createdAt + random.int(30, 2 * MINUTES_PER_DAY), startAt - 60, -30);
+  // Office schedules a job shortly after it is created, within the same working day.
+  const scheduledAt = Math.min(createdAt + random.int(15, 180), startAt - 60, -30);
 
   if (status === 'cancelled') {
     history.push({ status: 'scheduled', minute: scheduledAt });
