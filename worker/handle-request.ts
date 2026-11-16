@@ -13,6 +13,10 @@ const toApiError = (error: unknown): ApiError => {
 
   console.error(error);
 
+  if (error instanceof Error && error.message.includes('no such table')) {
+    console.error('Hint: the local database is not set up. Run `npm run db:reset`.');
+  }
+
   if (isD1CapacityError(error)) {
     return new ApiError(
       'CAPACITY_EXCEEDED',
