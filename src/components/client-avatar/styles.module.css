@@ -1,0 +1,15 @@
+.residential,
+.commercial {
+  flex: none;
+  font-weight: 600;
+}
+
+.residential {
+  color: var(--sf-color-primary-text);
+  background: var(--sf-color-primary-bg);
+}
+
+.commercial {
+  color: var(--sf-color-info-text);
+  background: var(--sf-color-info-bg);
+}

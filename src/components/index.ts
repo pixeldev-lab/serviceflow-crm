@@ -1,3 +1,5 @@
+export { ClientAvatar } from './client-avatar';
+export { ClientTypeTag } from './client-type-tag';
 export { DataTable } from './data-table';
 export { EmptyState } from './empty-state';
 export { ErrorState } from './error-state';
