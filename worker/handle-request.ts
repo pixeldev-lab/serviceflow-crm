@@ -11,14 +11,14 @@ const toApiError = (error: unknown): ApiError => {
     return error;
   }
 
+  console.error(error);
+
   if (isD1CapacityError(error)) {
     return new ApiError(
       'CAPACITY_EXCEEDED',
       'The demo is at capacity right now. Please try again later.',
     );
   }
-
-  console.error(error);
 
   return new ApiError('INTERNAL_ERROR', 'Something went wrong. Please try again.');
 };
