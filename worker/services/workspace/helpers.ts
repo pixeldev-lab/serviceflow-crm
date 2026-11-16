@@ -1,8 +1,7 @@
+import { getTodayUtc } from '../../helpers';
 import { CLONE_TEMPLATE_STATEMENTS, WORKSPACE_DATA_TABLES } from './constants';
 
 export const toIsoSeconds = (date: Date): string => `${date.toISOString().slice(0, 19)}Z`;
-
-export const getTodayUtc = (): string => new Date().toISOString().slice(0, 10);
 
 export const buildDeleteDataStatements = (db: D1Database, workspaceId: string) =>
   WORKSPACE_DATA_TABLES.map((table) =>
