@@ -145,9 +145,9 @@ const buildInsertPropertyStatement = (
       property.areaSqft,
     );
 
-/** Residential clients are their own contact person. */
+/** Residential clients are their own contact person, whatever the form had in its hidden field. */
 const getContactName = (input: ClientInputType): string =>
-  input.type === 'residential' && !input.contactName ? input.name : input.contactName;
+  input.type === 'residential' ? input.name : input.contactName;
 
 export const createClient = async (
   db: D1Database,

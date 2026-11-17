@@ -52,7 +52,10 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
     void navigate(clientId ? buildPath.clientDetails(clientId) : ROUTE_PATHS.clients);
   };
 
-  const handleFinish = async (values: ClientFormValuesInterface) => {
+  const handleFinish = async () => {
+    // onFinish only passes fields that are rendered; hidden ones (contact person for
+    // residential clients) must still be sent, so read every value from the store.
+    const values = form.getFieldsValue(true);
     const parsed = clientInputSchema.safeParse(values);
 
     if (!parsed.success) {
@@ -64,6 +67,8 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
           })),
         ),
       );
+      // Never fail silently, even if the invalid field is not on screen.
+      toast.error('Please fix the highlighted fields.');
 
       return;
     }
