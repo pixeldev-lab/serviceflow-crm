@@ -1,0 +1,103 @@
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 150px 110px 32px;
+  align-items: start;
+  column-gap: 12px;
+}
+
+.price,
+.line-total {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 32px;
+  margin-bottom: 24px;
+}
+
+.line-total {
+  text-align: right;
+}
+
+.price-label {
+  padding-bottom: 0;
+  line-height: 22px;
+}
+
+/* Aligns the text with the inputs (32px controls). */
+.price-value {
+  line-height: 32px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.remove-first {
+  margin-top: 30px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sf-color-border-secondary);
+}
+
+.total {
+  font-size: 16px;
+}
+
+.total strong {
+  margin-left: 8px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 80px 32px;
+    grid-template-areas:
+      'service service service'
+      'quantity price remove';
+    padding: 12px 0 0;
+    border-top: 1px solid var(--sf-color-border-secondary);
+  }
+
+  .row:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .service {
+    grid-area: service;
+  }
+
+  .quantity {
+    grid-area: quantity;
+  }
+
+  .price {
+    display: none;
+  }
+
+  .line-total {
+    grid-area: price;
+    text-align: right;
+  }
+
+  .remove,
+  .remove-first {
+    grid-area: remove;
+    margin-top: 0;
+  }
+
+  .price-label {
+    display: none;
+  }
+}
