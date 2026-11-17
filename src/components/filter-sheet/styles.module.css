@@ -8,13 +8,21 @@
 }
 
 .body {
-  padding: 16px !important;
+  padding: 4px 16px !important;
 }
 
+/* Each filter group is a section; a hairline separates neighbours. */
 .fields {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+}
+
+.fields > * {
+  padding: 16px 0;
+}
+
+.fields > * + * {
+  border-top: 1px solid var(--sf-color-border-secondary);
 }
 
 .footer {

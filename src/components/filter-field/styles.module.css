@@ -1,9 +1,14 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
+/* Small section heading, quieter than the chips it describes. */
 .label {
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600 !important;
+  color: var(--sf-color-text-secondary) !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
