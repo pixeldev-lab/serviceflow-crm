@@ -1,12 +1,25 @@
 import { Tag } from 'antd';
 
 import styles from './styles.module.css';
-import type { FilterChipsPropsInterface } from './types';
+import type { FilterChipsPropsType } from './types';
 
-/** Tap-friendly single choice for filter sheets. */
-export const FilterChips = <ValueType extends string>(
-  props: FilterChipsPropsInterface<ValueType>,
-) => {
+/** Tap-friendly choice for filter sheets: one option, or several with `isMultiple`. */
+export const FilterChips = <ValueType extends string>(props: FilterChipsPropsType<ValueType>) => {
+  if (props.isMultiple) {
+    const { options, value, onChange } = props;
+
+    return (
+      <Tag.CheckableTagGroup<ValueType>
+        multiple
+        className={styles.group}
+        classNames={{ item: styles.chip }}
+        options={options}
+        value={value}
+        onChange={onChange}
+      />
+    );
+  }
+
   const { options, value, onChange, isRequired = false } = props;
 
   const handleChange = (nextValue: ValueType | null) => {
