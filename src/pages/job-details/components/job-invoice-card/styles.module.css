@@ -1,0 +1,30 @@
+.invoice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -8px -12px;
+  padding: 8px 12px;
+  color: inherit;
+  border-radius: var(--sf-border-radius);
+  transition: background-color 0.2s;
+}
+
+.invoice:hover,
+.invoice:focus-visible {
+  background: var(--sf-color-fill-quaternary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.row :global(.ant-tag) {
+  margin: 0;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,23 @@
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.grid :global(.ant-image-img) {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--sf-border-radius);
+}

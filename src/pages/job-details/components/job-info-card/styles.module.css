@@ -1,0 +1,24 @@
+.descriptions :global(.ant-descriptions-item-label) {
+  width: 84px;
+  color: var(--sf-color-text-secondary);
+}
+
+.client {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.client :global(.ant-tag) {
+  margin: 0;
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

@@ -1,0 +1,13 @@
+.timeline {
+  margin-bottom: -16px;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
+.time {
+  font-size: 12px;
+}
