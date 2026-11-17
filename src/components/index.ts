@@ -7,6 +7,7 @@ export { ErrorState } from './error-state';
 export { FilterChips } from './filter-chips';
 export { FilterField } from './filter-field';
 export { FilterSheet } from './filter-sheet';
+export { FormSkeleton } from './form-skeleton';
 export { InfiniteScrollFooter } from './infinite-scroll-footer';
 export { InvoiceStatusTag } from './invoice-status-tag';
 export { JobPriority } from './job-priority';

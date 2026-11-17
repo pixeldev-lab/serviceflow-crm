@@ -3,10 +3,10 @@ import { Button } from 'antd';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { useClientQuery } from '@/api';
-import { ErrorState, PageHeader } from '@/components';
+import { ErrorState, FormSkeleton, PageHeader } from '@/components';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
-import { ClientFormContent, ClientFormSkeleton } from './components';
+import { ClientFormContent } from './components';
 import styles from './styles.module.css';
 
 /** `/clients/new` and `/clients/:id/edit`. */
@@ -31,7 +31,7 @@ export const ClientFormPage = () => {
     }
 
     if (clientQuery.isPending) {
-      return <ClientFormSkeleton />;
+      return <FormSkeleton />;
     }
 
     if (clientQuery.isError) {
