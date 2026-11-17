@@ -5,6 +5,7 @@ export {
   type ClientInputValuesType,
   clientInputBaseSchema,
   clientInputSchema,
+  commercialContactNameSchema,
   type PropertyInputType,
   propertyInputSchema,
 } from './client-input.ts';

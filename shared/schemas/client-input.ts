@@ -25,11 +25,15 @@ export const propertyInputSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{5}(-\d{4})?$/, 'Use a 5-digit ZIP code'),
-  areaSqft: z.coerce
-    .number({ error: 'Enter the area in square feet' })
-    .int('Use a whole number')
-    .min(100, 'Area must be at least 100 sq ft')
-    .max(1_000_000, 'Area must be at most 1,000,000 sq ft'),
+  // Empty form values (null, '') mean "missing", not 0.
+  areaSqft: z.preprocess(
+    (value) => (value === null || value === '' ? undefined : value),
+    z.coerce
+      .number({ error: 'Enter the area in square feet' })
+      .int('Use a whole number')
+      .min(100, 'Area must be at least 100 sq ft')
+      .max(1_000_000, 'Area must be at most 1,000,000 sq ft'),
+  ),
 });
 
 /** Field-level rules; also used by the client form for inline validation. */
@@ -38,7 +42,7 @@ export const clientInputBaseSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, 'Enter at least 2 characters')
+    .min(2, 'Enter a name (at least 2 characters)')
     .max(100, 'Use up to 100 characters'),
   contactName: z.string().trim().max(100, 'Use up to 100 characters'),
   email: z
@@ -64,8 +68,18 @@ export const clientInputBaseSchema = z.object({
     .max(CLIENT_LIMITS.maxProperties, `Add up to ${CLIENT_LIMITS.maxProperties} properties`),
 });
 
+/** Contact person rule for commercial clients (the form shows the field only for them). */
+export const commercialContactNameSchema = z
+  .string()
+  .trim()
+  .min(2, 'Enter the contact person for a commercial client')
+  .max(100, 'Use up to 100 characters');
+
 export const clientInputSchema = clientInputBaseSchema.superRefine((client, context) => {
-  if (client.type === 'commercial' && client.contactName.length < 2) {
+  if (
+    client.type === 'commercial' &&
+    !commercialContactNameSchema.safeParse(client.contactName).success
+  ) {
     context.addIssue({
       code: 'custom',
       path: ['contactName'],
