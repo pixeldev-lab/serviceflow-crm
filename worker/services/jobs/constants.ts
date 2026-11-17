@@ -1,0 +1,36 @@
+import type { JobsListQueryType } from '@shared/schemas';
+
+export const JOB_COLUMNS_SQL = `j.id, j.number, j.client_id, j.property_id, j.crew_id, j.title,
+  j.scheduled_date, j.start_time, j.duration_minutes, j.status, j.priority, j.line_items,
+  j.total_cents, j.notes, j.photos, j.status_history, j.created_at, j.updated_at`;
+
+/** Clients, properties and crews are primary-key lookups; invoices are grouped once. */
+export const JOB_LIST_FROM_SQL = `
+  FROM jobs AS j
+  JOIN clients AS c ON c.workspace_id = j.workspace_id AND c.id = j.client_id
+  JOIN properties AS p ON p.workspace_id = j.workspace_id AND p.id = j.property_id
+  LEFT JOIN crews AS cr ON cr.workspace_id = j.workspace_id AND cr.id = j.crew_id
+  LEFT JOIN (
+    SELECT job_id, MIN(id) AS invoice_id FROM invoices WHERE workspace_id = ?1 GROUP BY job_id
+  ) AS inv ON inv.job_id = j.id`;
+
+export const JOB_LIST_SELECT_SQL = `SELECT ${JOB_COLUMNS_SQL},
+  c.name AS client_name, c.type AS client_type, p.label AS property_label,
+  p.city AS property_city, cr.name AS crew_name, cr.color AS crew_color, inv.invoice_id`;
+
+const STATUS_ORDER_SQL = `CASE j.status WHEN 'new' THEN 1 WHEN 'scheduled' THEN 2
+  WHEN 'in_progress' THEN 3 WHEN 'completed' THEN 4 ELSE 5 END`;
+
+const PRIORITY_ORDER_SQL = `CASE j.priority WHEN 'high' THEN 3 WHEN 'medium' THEN 2 ELSE 1 END`;
+
+/** `{dir}` is replaced with ASC or DESC; `j.id` breaks ties so pages never overlap. */
+export const JOB_SORT_SQL: Record<JobsListQueryType['sortBy'], string> = {
+  scheduledDate: 'j.scheduled_date {dir}, j.start_time {dir}',
+  number: 'j.number {dir}',
+  clientName: 'c.name COLLATE NOCASE {dir}',
+  status: `${STATUS_ORDER_SQL} {dir}`,
+  priority: `${PRIORITY_ORDER_SQL} {dir}`,
+  totalCents: 'j.total_cents {dir}',
+};
+
+export const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%SZ', 'now')";

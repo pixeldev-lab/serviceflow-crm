@@ -6,5 +6,14 @@ export {
   listClientTags,
   updateClient,
 } from './clients';
+export {
+  bulkUpdateJobs,
+  changeJobStatus,
+  createJob,
+  getJobDetails,
+  listJobs,
+  updateJob,
+} from './jobs';
 export { deleteExpiredRateLimits } from './rate-limit';
+export { getTeam } from './team';
 export { deleteExpiredWorkspaces, resetWorkspace, resolveWorkspace } from './workspace';
