@@ -1,10 +1,203 @@
-import { PagePlaceholder } from '@/components';
+import { PlusOutlined } from '@ant-design/icons';
+import { jobsListQuerySchema } from '@shared/schemas';
+import type { JobStatusType } from '@shared/types';
+import { Button, Card } from 'antd';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+
+import { useInfiniteJobsQuery, useJobsQuery, useTeamQuery } from '@/api';
+import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components';
+import { useFormFactor, useListQueryParams } from '@/hooks';
+import { ROUTE_PATHS } from '@/navigation/route-paths';
+
+import {
+  JobsBulkBar,
+  JobsCards,
+  JobsMobileFilters,
+  JobsSelectionBar,
+  JobsStatusChips,
+  JobsTable,
+  JobsToolbar,
+} from './components';
+import { getFiltersKey, toJobsFilters } from './helpers';
+import styles from './styles.module.css';
+import type { JobsSelectionInterface } from './types';
 
 export const JobsListPage = () => {
+  const navigate = useNavigate();
+  const { isMobile } = useFormFactor();
+  const { params, setParams, setPage, resetFilters, hasActiveFilters } =
+    useListQueryParams(jobsListQuerySchema);
+  const teamQuery = useTeamQuery();
+  // Only the query for the current layout runs.
+  const pagedQuery = useJobsQuery(params, !isMobile);
+  const infiniteQuery = useInfiniteJobsQuery(toJobsFilters(params), isMobile);
+  const activeQuery = isMobile ? infiniteQuery : pagedQuery;
+  const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
+  const filtersKey = getFiltersKey(params);
+  const [selection, setSelection] = useState<JobsSelectionInterface>({ key: '', ids: [] });
+  const [isSelecting, setIsSelecting] = useState(false);
+  // A selection made under other filters does not apply to what is on screen now.
+  const selectedIds = selection.key === filtersKey ? selection.ids : [];
+
+  const setSelectedIds = (ids: string[]) => {
+    setSelection({ key: filtersKey, ids });
+  };
+
+  const clearSelection = () => {
+    setSelectedIds([]);
+  };
+
+  // Functional update, so quick taps in a row never overwrite each other.
+  const handleToggleJob = (jobId: string) => {
+    setSelection((current) => {
+      const ids = current.key === filtersKey ? current.ids : [];
+
+      return {
+        key: filtersKey,
+        ids: ids.includes(jobId) ? ids.filter((id) => id !== jobId) : [...ids, jobId],
+      };
+    });
+  };
+
+  const handleToggleSelecting = () => {
+    setIsSelecting(!isSelecting);
+    clearSelection();
+  };
+
+  const handleBulkDone = () => {
+    clearSelection();
+    setIsSelecting(false);
+  };
+
+  const handleStatusChipsChange = (status: JobStatusType[]) => {
+    setParams({ status }, { replace: true });
+  };
+
+  const handleNewJob = () => {
+    void navigate(ROUTE_PATHS.jobNew);
+  };
+
+  const handleRetry = () => {
+    void activeQuery.refetch();
+  };
+
+  const handleLoadMore = () => {
+    void infiniteQuery.fetchNextPage();
+  };
+
+  const renderContent = () => {
+    if (activeQuery.isPending) {
+      return <ListSkeleton rows={8} columns={6} />;
+    }
+
+    if (activeQuery.isError) {
+      return (
+        <ErrorState
+          error={activeQuery.error}
+          onRetry={handleRetry}
+          isRetrying={activeQuery.isRefetching}
+        />
+      );
+    }
+
+    if (total === 0) {
+      return hasActiveFilters ? (
+        <EmptyState
+          title="No jobs match your filters"
+          description="Try another status, crew or date range."
+          action={<Button onClick={resetFilters}>Clear filters</Button>}
+        />
+      ) : (
+        <EmptyState
+          title="No jobs yet"
+          description="Create a job to schedule work for a client."
+          action={
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob}>
+              New job
+            </Button>
+          }
+        />
+      );
+    }
+
+    if (isMobile) {
+      return (
+        <JobsCards
+          jobs={infiniteQuery.data?.pages.flatMap((page) => page.items) ?? []}
+          total={total ?? 0}
+          hasMore={infiniteQuery.hasNextPage}
+          isLoadingMore={infiniteQuery.isFetchingNextPage}
+          onLoadMore={handleLoadMore}
+          isSelecting={isSelecting}
+          selectedIds={selectedIds}
+          onToggleSelecting={handleToggleSelecting}
+          onToggleJob={handleToggleJob}
+        />
+      );
+    }
+
+    return (
+      <JobsTable
+        jobs={pagedQuery.data?.items ?? []}
+        total={total ?? 0}
+        params={params}
+        setParams={setParams}
+        onPageChange={setPage}
+        isFetching={pagedQuery.isPlaceholderData}
+        selectedIds={selectedIds}
+        onSelectionChange={setSelectedIds}
+      />
+    );
+  };
+
   return (
-    <PagePlaceholder
-      title="Jobs"
-      description="All jobs with filters, search, sorting and bulk actions."
-    />
+    <div className={isMobile && isSelecting ? styles.withSelectionBar : undefined}>
+      <PageHeader
+        title="Jobs"
+        description="Every job across crews, with status, schedule and value."
+        extra={
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob} block={isMobile}>
+            New job
+          </Button>
+        }
+      />
+      <Card className={styles.card}>
+        {isMobile ? (
+          <>
+            <JobsMobileFilters
+              params={params}
+              setParams={setParams}
+              team={teamQuery.data}
+              resultCount={total ?? null}
+            />
+            <div className={styles.statusRow}>
+              <JobsStatusChips value={params.status} onChange={handleStatusChipsChange} />
+            </div>
+          </>
+        ) : (
+          <>
+            <JobsToolbar
+              params={params}
+              setParams={setParams}
+              team={teamQuery.data}
+              hasActiveFilters={hasActiveFilters}
+              onResetFilters={resetFilters}
+            />
+            {selectedIds.length > 0 && (
+              <JobsBulkBar
+                selectedIds={selectedIds}
+                team={teamQuery.data}
+                onClear={clearSelection}
+              />
+            )}
+          </>
+        )}
+        {renderContent()}
+      </Card>
+      {isMobile && isSelecting && (
+        <JobsSelectionBar selectedIds={selectedIds} team={teamQuery.data} onDone={handleBulkDone} />
+      )}
+    </div>
   );
 };

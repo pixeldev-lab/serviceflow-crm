@@ -1,0 +1,19 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.search {
+  width: 220px;
+}
+
+.select {
+  width: 140px;
+}
+
+.dates {
+  width: 230px;
+}

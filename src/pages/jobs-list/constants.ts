@@ -1,0 +1,41 @@
+import { JOB_PRIORITIES, JOB_STATUSES } from '@shared/constants';
+
+import { JOB_PRIORITY_LABELS, JOB_STATUS_LABELS } from '@/constants';
+
+import type { DatePresetInterface, JobsSortOptionInterface } from './types';
+
+export const STATUS_OPTIONS = JOB_STATUSES.map((status) => ({
+  value: status,
+  label: JOB_STATUS_LABELS[status],
+}));
+
+export const PRIORITY_OPTIONS = JOB_PRIORITIES.map((priority) => ({
+  value: priority,
+  label: JOB_PRIORITY_LABELS[priority],
+}));
+
+/** "All" for the mobile status chip row. */
+export const ALL_STATUSES_KEY = 'all';
+
+export const STATUS_CHIP_OPTIONS = [{ value: ALL_STATUSES_KEY, label: 'All' }, ...STATUS_OPTIONS];
+
+export const UNASSIGNED_LABEL = 'Unassigned';
+
+/** Sorting on mobile, where there are no column headers. */
+export const SORT_OPTIONS: JobsSortOptionInterface[] = [
+  { key: 'date-desc', label: 'Latest date', sortBy: 'scheduledDate', sortOrder: 'desc' },
+  { key: 'date-asc', label: 'Earliest date', sortBy: 'scheduledDate', sortOrder: 'asc' },
+  { key: 'total-desc', label: 'Highest value', sortBy: 'totalCents', sortOrder: 'desc' },
+  { key: 'priority-desc', label: 'Priority', sortBy: 'priority', sortOrder: 'desc' },
+  { key: 'client-asc', label: 'Client A–Z', sortBy: 'clientName', sortOrder: 'asc' },
+];
+
+/** Date ranges on mobile, where a range picker is awkward. */
+export const DATE_PRESETS: DatePresetInterface[] = [
+  { key: 'today', label: 'Today', fromDays: 0, toDays: 0 },
+  { key: 'next-7', label: 'Next 7 days', fromDays: 0, toDays: 7 },
+  { key: 'last-30', label: 'Last 30 days', fromDays: -30, toDays: 0 },
+  { key: 'upcoming', label: 'Upcoming', fromDays: 1, toDays: null },
+];
+
+export const TABLE_MIN_WIDTH = 920;

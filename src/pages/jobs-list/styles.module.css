@@ -1,0 +1,18 @@
+.card :global(.ant-card-body) {
+  padding: 16px 20px 20px;
+}
+
+.status-row {
+  margin-top: 12px;
+}
+
+/* Room for the fixed selection bar, so the last card is not hidden behind it. */
+.with-selection-bar {
+  padding-bottom: 120px;
+}
+
+@media (max-width: 767px) {
+  .card :global(.ant-card-body) {
+    padding: 12px;
+  }
+}

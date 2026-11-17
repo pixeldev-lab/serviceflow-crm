@@ -1,0 +1,11 @@
+/* Scrolls sideways; edges bleed into the card padding so chips are not cut abruptly. */
+.row {
+  margin: 0 -12px 12px;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}

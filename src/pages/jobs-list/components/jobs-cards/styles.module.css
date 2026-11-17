@@ -1,0 +1,130 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.count {
+  font-size: 13px;
+}
+
+.select {
+  padding-inline: 0;
+  font-weight: 500;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius-lg);
+  transition: border-color 0.2s;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--sf-color-primary-border);
+}
+
+.selectable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.selectable:focus-visible {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 2px;
+}
+
+.checkbox {
+  pointer-events: none;
+}
+
+.selected {
+  background: var(--sf-color-primary-bg);
+  border-color: var(--sf-color-primary);
+}
+
+.title-row,
+.select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-link {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--sf-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Stretched link: the whole card opens the job. */
+.title-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.status {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+}
+
+.select-row :global(.ant-tag) {
+  margin: 0;
+}
+
+.top,
+.bottom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.bottom {
+  justify-content: space-between;
+}
+
+.number {
+  font-size: 13px;
+}
+
+.amount {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  font-size: 13px;
+}

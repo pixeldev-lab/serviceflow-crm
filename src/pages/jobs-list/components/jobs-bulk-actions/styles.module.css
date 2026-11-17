@@ -1,0 +1,13 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.caret {
+  font-size: 10px;
+}
+
+.skipped {
+  white-space: pre-line;
+}

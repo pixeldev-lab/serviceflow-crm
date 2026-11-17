@@ -1,0 +1,40 @@
+/* Cells stay on one line; long titles and names are truncated. */
+.table :global(.ant-table-cell) {
+  white-space: nowrap;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.truncated-cell {
+  max-width: 0;
+  overflow: hidden;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.title {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--sf-color-text);
+  text-overflow: ellipsis;
+}
+
+.title:hover {
+  color: var(--sf-color-primary-text);
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
