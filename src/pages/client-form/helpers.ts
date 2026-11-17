@@ -1,5 +1,4 @@
-import type { ApiErrorFieldInterface, ClientDetailsInterface } from '@shared/types';
-import type { FormInstance } from 'antd';
+import type { ClientDetailsInterface } from '@shared/types';
 
 import type { ClientFormValuesInterface } from './types';
 
@@ -22,17 +21,3 @@ export const toFormValues = (details: ClientDetailsInterface): ClientFormValuesI
     areaSqft: property.areaSqft,
   })),
 });
-
-/** "properties.0.zip" → ['properties', 0, 'zip']. */
-const toFieldName = (path: string): (string | number)[] =>
-  path.split('.').map((part) => (/^\d+$/.test(part) ? Number(part) : part));
-
-type FieldErrorsType = Parameters<FormInstance<ClientFormValuesInterface>['setFields']>[0];
-
-/** Field errors from zod issues or the API, in the shape Form.setFields expects. */
-export const toFieldErrors = (errors: ApiErrorFieldInterface[]): FieldErrorsType =>
-  errors.map((error) => ({
-    // Paths are dynamic strings (zod issues, API errors), so they cannot match the typed paths.
-    name: toFieldName(error.path) as FieldErrorsType[number]['name'],
-    errors: [error.message],
-  }));

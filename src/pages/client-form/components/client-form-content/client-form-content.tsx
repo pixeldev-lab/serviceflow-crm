@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { isApiRequestError, useClientTagsQuery, useSaveClientMutation } from '@/api';
+import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import { CLIENT_RULES, CLIENT_TYPE_SEGMENTS, NEW_CLIENT_VALUES } from '../../constants';
-import { toFieldErrors, toFormValues } from '../../helpers';
+import { toFormValues } from '../../helpers';
 import type { ClientFormValuesInterface } from '../../types';
 import { PropertiesFields } from '../properties-fields';
 import styles from './styles.module.css';
@@ -59,14 +60,7 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
     const parsed = clientInputSchema.safeParse(values);
 
     if (!parsed.success) {
-      form.setFields(
-        toFieldErrors(
-          parsed.error.issues.map((issue) => ({
-            path: issue.path.join('.'),
-            message: issue.message,
-          })),
-        ),
-      );
+      form.setFields(toZodFieldErrors<ClientFormValuesInterface>(parsed.error));
       // Never fail silently, even if the invalid field is not on screen.
       toast.error('Please fix the highlighted fields.');
 
@@ -83,7 +77,11 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
       if (isApiRequestError(error) && error.fields.length > 0) {
         const listErrors = error.fields.filter((field) => field.path === 'properties');
 
-        form.setFields(toFieldErrors(error.fields.filter((field) => field.path !== 'properties')));
+        form.setFields(
+          toFormFieldErrors<ClientFormValuesInterface>(
+            error.fields.filter((field) => field.path !== 'properties'),
+          ),
+        );
         toast.error(listErrors[0]?.message ?? 'Please fix the highlighted fields.');
 
         return;
