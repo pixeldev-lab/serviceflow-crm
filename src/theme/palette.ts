@@ -25,4 +25,41 @@ export const PALETTE = {
   moss400: '#7ba653',
   lake500: '#3b7a8a',
   lake400: '#5a9cad',
+
+  /* Light theme: text-safe shades (≥ 4.5:1 on sand surfaces) and their tints. */
+  stone600: '#535a52',
+  stone500: '#626960',
+  stone450: '#6a7067',
+  stone400: '#878a83',
+  moss700: '#47752a',
+  moss100: '#e9f1e0',
+  moss200: '#c3d8ad',
+  lake700: '#2d6573',
+  lake100: '#e1ecee',
+  lake200: '#b3cfd5',
+  ochre700: '#865b12',
+  ochre100: '#f5ead3',
+  ochre200: '#e2c98f',
+  clay700: '#a3432c',
+  clay100: '#f6e3dc',
+  clay200: '#e3b5a6',
+
+  /* Dark theme seeds: the dark algorithm darkens them, so they start lighter. */
+  mossSeedNight: '#8fbd66',
+  lakeSeedNight: '#6fb0c2',
+  claySeedNight: '#e48a74',
+  greenSeedNight: '#4b8a5a',
+
+  /* Dark theme: muted text and tinted status backgrounds. */
+  fog500: '#94948c',
+  fog600: '#86867f',
+  fog700: '#66665f',
+  mossNight: '#1f2a19',
+  mossNightBorder: '#33452a',
+  lakeNight: '#172529',
+  lakeNightBorder: '#2a434a',
+  ochreNight: '#2c2414',
+  ochreNightBorder: '#4d3e1f',
+  clayNight: '#2e1c17',
+  clayNightBorder: '#4f2f27',
 } as const;
