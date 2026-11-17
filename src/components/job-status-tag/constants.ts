@@ -1,10 +1,10 @@
 import type { JobStatusType } from '@shared/types';
 
-/** Ant Design preset colors; they adapt to the light and dark themes. */
+/** Semantic tag colours: they come from the theme's status tokens, so contrast is controlled. */
 export const JOB_STATUS_COLORS: Record<JobStatusType, string> = {
   new: 'default',
-  scheduled: 'cyan',
-  in_progress: 'gold',
-  completed: 'green',
-  cancelled: 'volcano',
+  scheduled: 'processing',
+  in_progress: 'warning',
+  completed: 'success',
+  cancelled: 'error',
 };

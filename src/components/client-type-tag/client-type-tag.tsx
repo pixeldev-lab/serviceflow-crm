@@ -8,7 +8,7 @@ export const ClientTypeTag = (props: ClientTypeTagPropsInterface) => {
   const { type } = props;
 
   return (
-    <Tag color={type === 'commercial' ? 'blue' : 'green'} variant="filled">
+    <Tag color={type === 'commercial' ? 'processing' : 'success'} variant="filled">
       {CLIENT_TYPE_LABELS[type]}
     </Tag>
   );
