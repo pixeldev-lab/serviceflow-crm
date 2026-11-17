@@ -7,6 +7,8 @@ export { FilterChips } from './filter-chips';
 export { FilterField } from './filter-field';
 export { FilterSheet } from './filter-sheet';
 export { InfiniteScrollFooter } from './infinite-scroll-footer';
+export { InvoiceStatusTag } from './invoice-status-tag';
+export { JobStatusTag } from './job-status-tag';
 export { ListSkeleton } from './list-skeleton';
 export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter-bar';
 export { PageHeader } from './page-header';

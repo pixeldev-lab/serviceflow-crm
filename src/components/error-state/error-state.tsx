@@ -1,5 +1,6 @@
 import { ReloadOutlined } from '@ant-design/icons';
 import { Button, Result } from 'antd';
+import { Fragment } from 'react';
 
 import { getErrorContent } from '@/helpers';
 
@@ -7,7 +8,7 @@ import styles from './styles.module.css';
 import type { ErrorStatePropsInterface } from './types';
 
 export const ErrorState = (props: ErrorStatePropsInterface) => {
-  const { error, onRetry, isRetrying = false, isCompact = false } = props;
+  const { error, onRetry, isRetrying = false, isCompact = false, action } = props;
   const { title, description, tone } = getErrorContent(error);
 
   return (
@@ -16,13 +17,14 @@ export const ErrorState = (props: ErrorStatePropsInterface) => {
         status={tone}
         title={title}
         subTitle={description}
-        extra={
+        extra={[
+          action ? <Fragment key="action">{action}</Fragment> : null,
           onRetry && (
-            <Button icon={<ReloadOutlined />} loading={isRetrying} onClick={onRetry}>
+            <Button key="retry" icon={<ReloadOutlined />} loading={isRetrying} onClick={onRetry}>
               Try again
             </Button>
-          )
-        }
+          ),
+        ]}
       />
     </div>
   );

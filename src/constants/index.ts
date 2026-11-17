@@ -1,2 +1,4 @@
 export { CLIENT_TYPE_LABELS } from './client-type-labels';
+export { INVOICE_STATUS_LABELS } from './invoice-status-labels';
+export { JOB_STATUS_LABELS } from './job-status-labels';
 export { SERVICE_CATEGORY_LABELS } from './service-category-labels';
