@@ -4,10 +4,9 @@ import type { ColumnsType } from 'antd/es/table';
 import { Link } from 'react-router';
 
 import { CrewTag, JobPriority, JobStatusControl } from '@/components';
-import { formatDate, formatMoney } from '@/helpers';
+import { formatDate, formatMoney, getTimeRange } from '@/helpers';
 import { buildPath } from '@/navigation/route-paths';
 
-import { getTimeRange } from './helpers';
 import styles from './styles.module.css';
 
 /** Column keys that map to API sort fields. */

@@ -10,16 +10,6 @@ type SortFieldType = JobsListQueryType['sortBy'];
 const isSortField = (key: unknown): key is SortFieldType =>
   Object.values<unknown>(SORTABLE_COLUMNS).includes(key);
 
-const toTime = (minutes: number): string =>
-  `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-
-/** "09:00–11:30". */
-export const getTimeRange = (startTime: string, durationMinutes: number): string => {
-  const [hours = 0, minutes = 0] = startTime.split(':').map(Number);
-
-  return `${startTime}–${toTime(hours * 60 + minutes + durationMinutes)}`;
-};
-
 const toAntOrder = (params: JobsListQueryType) =>
   params.sortOrder === 'asc' ? ('ascend' as const) : ('descend' as const);
 

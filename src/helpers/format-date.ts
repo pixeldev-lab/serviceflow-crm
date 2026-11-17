@@ -19,3 +19,15 @@ export const formatDate = (value: string): string => DATE_FORMAT.format(toDate(v
 
 /** → "Nov 2026". */
 export const formatMonthYear = (value: string): string => MONTH_YEAR_FORMAT.format(toDate(value));
+
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'UTC',
+});
+
+/** ISO datetime → "Nov 24, 2026, 9:30 AM" (UTC, like all demo dates). */
+export const formatDateTime = (value: string): string => DATE_TIME_FORMAT.format(toDate(value));
