@@ -24,6 +24,7 @@ export const CLIENT_COLUMNS: ColumnsType<ClientListItemInterface> = [
     key: SORTABLE_COLUMNS.name,
     title: 'Client',
     sorter: true,
+    className: styles.clientCell,
     render: (_, client) => (
       <div className={styles.client}>
         <ClientAvatar name={client.name} type={client.type} />
@@ -31,6 +32,7 @@ export const CLIENT_COLUMNS: ColumnsType<ClientListItemInterface> = [
           <Link
             to={buildPath.clientDetails(client.id)}
             className={styles.clientName}
+            title={client.name}
             onClick={(event) => event.stopPropagation()}
           >
             {client.name}

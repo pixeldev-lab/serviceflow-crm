@@ -12,9 +12,17 @@
   line-height: 1.35;
 }
 
+.client-cell {
+  max-width: 0;
+  overflow: hidden;
+}
+
 .client-name {
+  overflow: hidden;
   font-weight: 600;
   color: var(--sf-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .client-name:hover {
@@ -25,7 +33,7 @@
   cursor: pointer;
 }
 
-/* Dates, money and headers stay on one line; only the client column wraps. */
+/* Cells stay on one line; long client names and emails are truncated. */
 .table :global(.ant-table-cell) {
   white-space: nowrap;
 }
