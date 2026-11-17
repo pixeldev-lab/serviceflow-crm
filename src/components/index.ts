@@ -18,3 +18,4 @@ export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter
 export { PageHeader } from './page-header';
 export { PagePlaceholder } from './page-placeholder';
 export { SearchInput } from './search-input';
+export { SegmentedField } from './segmented-field';

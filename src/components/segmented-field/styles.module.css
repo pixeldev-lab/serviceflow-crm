@@ -1,0 +1,14 @@
+/* Matches the spacing and label style of vertical Form.Item fields. */
+.field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.label {
+  padding-bottom: 8px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--sf-color-text);
+}
