@@ -1,6 +1,6 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { CLIENT_LIMITS } from '@shared/schemas';
-import { Button, Card, Form, Input, InputNumber, Tooltip } from 'antd';
+import { Button, Card, Form, Input, Tooltip } from 'antd';
 
 import { EMPTY_PROPERTY, PROPERTY_RULES } from '../../constants';
 import { getRemoveHint } from './helpers';
@@ -104,13 +104,7 @@ export const PropertiesFields = (props: PropertiesFieldsPropsInterface) => {
                       rules={PROPERTY_RULES.areaSqft}
                       required
                     >
-                      <InputNumber
-                        className={styles.number}
-                        min={0}
-                        step={100}
-                        suffix="sq ft"
-                        controls={false}
-                      />
+                      <Input inputMode="numeric" suffix="sq ft" placeholder="4,500" />
                     </Form.Item>
                   </div>
                 </fieldset>

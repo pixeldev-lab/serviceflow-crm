@@ -8,7 +8,8 @@ export interface PropertyFormValuesInterface {
   city: string;
   state: string;
   zip: string;
-  areaSqft: number | null;
+  /** Text from the input; the schema turns it into a number. */
+  areaSqft: number | string;
 }
 
 export interface ClientFormValuesInterface {

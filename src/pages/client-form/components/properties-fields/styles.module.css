@@ -53,10 +53,6 @@
   grid-column: span 2;
 }
 
-.number {
-  width: 100%;
-}
-
 @media (max-width: 767px) {
   .property {
     padding: 10px 12px 0;

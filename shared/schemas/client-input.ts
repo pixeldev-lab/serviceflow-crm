@@ -8,6 +8,28 @@ export const CLIENT_LIMITS = {
   maxNotesLength: 1000,
 } as const;
 
+/**
+ * Area comes from a text input: empty means missing, "4,500" is a number,
+ * anything else stays text so the number check reports it.
+ */
+const toAreaValue = (value: unknown): unknown => {
+  if (value === null || value === undefined) {
+    return undefined;
+  }
+
+  if (typeof value !== 'string') {
+    return value;
+  }
+
+  const trimmed = value.trim().replaceAll(',', '');
+
+  if (trimmed === '') {
+    return undefined;
+  }
+
+  return /^\d+(\.\d+)?$/.test(trimmed) ? Number(trimmed) : trimmed;
+};
+
 const idSchema = z.string().regex(/^[\w-]{1,64}$/);
 
 export const propertyInputSchema = z.object({
@@ -25,11 +47,15 @@ export const propertyInputSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{5}(-\d{4})?$/, 'Use a 5-digit ZIP code'),
-  // Empty form values (null, '') mean "missing", not 0.
   areaSqft: z.preprocess(
-    (value) => (value === null || value === '' ? undefined : value),
-    z.coerce
-      .number({ error: 'Enter the area in square feet' })
+    toAreaValue,
+    z
+      .number({
+        error: (issue) =>
+          issue.input === undefined
+            ? 'Enter the area in square feet'
+            : 'Use digits only, e.g. 4500',
+      })
       .int('Use a whole number')
       .min(100, 'Area must be at least 100 sq ft')
       .max(1_000_000, 'Area must be at most 1,000,000 sq ft'),

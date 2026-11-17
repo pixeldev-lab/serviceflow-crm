@@ -46,7 +46,7 @@ export const EMPTY_PROPERTY: PropertyFormValuesInterface = {
   city: '',
   state: 'TX',
   zip: '',
-  areaSqft: null,
+  areaSqft: '',
 };
 
 export const NEW_CLIENT_VALUES: ClientFormValuesInterface = {
