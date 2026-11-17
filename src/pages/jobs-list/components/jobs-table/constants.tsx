@@ -62,7 +62,8 @@ export const JOB_COLUMNS: ColumnsType<JobListItemInterface> = [
     key: SORTABLE_COLUMNS.scheduledDate,
     title: 'Scheduled',
     sorter: true,
-    width: 170,
+    width: 215,
+    className: styles.truncatedCell,
     render: (_, job) => (
       <div className={styles.stack}>
         <span>
