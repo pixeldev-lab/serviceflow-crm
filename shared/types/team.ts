@@ -14,3 +14,8 @@ export interface CrewMemberInterface {
   skills: string[];
   color: string;
 }
+
+export interface TeamInterface {
+  crews: CrewInterface[];
+  members: CrewMemberInterface[];
+}

@@ -1,5 +1,7 @@
-import type { JobPriorityType, JobStatusType } from './enums.ts';
+import type { PropertyInterface } from './client.ts';
+import type { ClientTypeType, InvoiceStatusType, JobPriorityType, JobStatusType } from './enums.ts';
 import type { LineItemInterface } from './line-item.ts';
+import type { CrewInterface } from './team.ts';
 
 export interface JobStatusHistoryEntryInterface {
   status: JobStatusType;
@@ -33,4 +35,50 @@ export interface JobInterface {
   statusHistory: JobStatusHistoryEntryInterface[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface JobListItemInterface extends JobInterface {
+  clientName: string;
+  clientType: ClientTypeType;
+  propertyLabel: string;
+  propertyCity: string;
+  crewName: string | null;
+  crewColor: string | null;
+  invoiceId: string | null;
+}
+
+export interface JobClientSummaryInterface {
+  id: string;
+  name: string;
+  type: ClientTypeType;
+  contactName: string;
+  email: string;
+  phone: string;
+}
+
+export interface JobInvoiceSummaryInterface {
+  id: string;
+  number: string;
+  status: InvoiceStatusType;
+  totalCents: number;
+  dueDate: string;
+}
+
+export interface JobDetailsInterface {
+  job: JobInterface;
+  client: JobClientSummaryInterface;
+  property: PropertyInterface;
+  crew: CrewInterface | null;
+  invoice: JobInvoiceSummaryInterface | null;
+}
+
+export interface BulkJobsSkippedInterface {
+  id: string;
+  number: number;
+  reason: string;
+}
+
+export interface BulkJobsResultInterface {
+  updatedCount: number;
+  skipped: BulkJobsSkippedInterface[];
 }

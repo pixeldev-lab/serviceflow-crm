@@ -27,9 +27,19 @@ export type {
   StoredInvoiceStatusType,
 } from './enums.ts';
 export type { InvoiceInterface } from './invoice.ts';
-export type { JobInterface, JobPhotosInterface, JobStatusHistoryEntryInterface } from './job.ts';
+export type {
+  BulkJobsResultInterface,
+  BulkJobsSkippedInterface,
+  JobClientSummaryInterface,
+  JobDetailsInterface,
+  JobInterface,
+  JobInvoiceSummaryInterface,
+  JobListItemInterface,
+  JobPhotosInterface,
+  JobStatusHistoryEntryInterface,
+} from './job.ts';
 export type { LineItemInterface } from './line-item.ts';
 export type { PaginatedResponseInterface } from './pagination.ts';
 export type { ServiceInterface } from './service.ts';
-export type { CrewInterface, CrewMemberInterface } from './team.ts';
+export type { CrewInterface, CrewMemberInterface, TeamInterface } from './team.ts';
 export type { WorkspaceInterface } from './workspace.ts';

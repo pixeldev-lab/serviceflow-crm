@@ -4,6 +4,11 @@ export { API_ROUTES } from './api-routes.ts';
 export { CLIENT_TYPES } from './client-type.ts';
 export { INVOICE_DISPLAY_STATUSES, INVOICE_STATUSES } from './invoice-status.ts';
 export { JOB_PRIORITIES } from './job-priority.ts';
+export {
+  JOB_LOCKED_STATUSES,
+  JOB_STATUS_TRANSITIONS,
+  JOB_STATUSES_WITH_CREW,
+} from './job-status-transitions.ts';
 export { JOB_STATUSES } from './job-status.ts';
 export { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from './pagination.ts';
 export { SERVICE_CATEGORIES } from './service-category.ts';
