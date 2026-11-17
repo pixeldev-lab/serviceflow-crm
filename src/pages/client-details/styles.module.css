@@ -1,0 +1,95 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page > header {
+  margin-bottom: 8px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sf-color-text-secondary);
+}
+
+.back:hover {
+  color: var(--sf-color-primary);
+}
+
+.title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.title :global(.ant-tag) {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.name {
+  min-width: 0;
+}
+
+.contacts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
+/* Each contact stays whole; separators go between them. */
+.contact {
+  white-space: nowrap;
+}
+
+.contact + .contact::before {
+  margin-right: 8px;
+  content: '·';
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 991px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575px) {
+  .contacts {
+    flex-direction: column;
+  }
+
+  .contact + .contact::before {
+    content: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .page {
+    gap: 12px;
+  }
+
+  .columns,
+  .column {
+    gap: 12px;
+  }
+}
