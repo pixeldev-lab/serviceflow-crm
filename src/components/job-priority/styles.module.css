@@ -1,0 +1,23 @@
+.priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.priority :global(.anticon) {
+  font-size: 12px;
+}
+
+.high {
+  font-weight: 600;
+  color: var(--sf-color-error);
+}
+
+.medium {
+  color: var(--sf-color-text);
+}
+
+.low {
+  color: var(--sf-color-text-secondary);
+}
