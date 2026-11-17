@@ -28,7 +28,7 @@ export const ClientContactCard = (props: ClientContactCardPropsInterface) => {
       {client.tags.length > 0 && (
         <div className={styles.tags}>
           {client.tags.map((tag) => (
-            <Tag key={tag} bordered={false}>
+            <Tag key={tag} variant="filled">
               {tag}
             </Tag>
           ))}

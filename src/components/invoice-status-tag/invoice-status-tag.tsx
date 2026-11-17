@@ -9,7 +9,7 @@ export const InvoiceStatusTag = (props: InvoiceStatusTagPropsInterface) => {
   const { status } = props;
 
   return (
-    <Tag color={INVOICE_STATUS_COLORS[status]} bordered={false}>
+    <Tag color={INVOICE_STATUS_COLORS[status]} variant="filled">
       {INVOICE_STATUS_LABELS[status]}
     </Tag>
   );

@@ -9,7 +9,7 @@ export const JobStatusTag = (props: JobStatusTagPropsInterface) => {
   const { status } = props;
 
   return (
-    <Tag color={JOB_STATUS_COLORS[status]} bordered={false}>
+    <Tag color={JOB_STATUS_COLORS[status]} variant="filled">
       {JOB_STATUS_LABELS[status]}
     </Tag>
   );
