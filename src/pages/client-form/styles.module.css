@@ -1,0 +1,10 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sf-color-text-secondary);
+}
+
+.back:hover {
+  color: var(--sf-color-primary);
+}
