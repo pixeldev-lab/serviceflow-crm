@@ -7,6 +7,16 @@ export {
   useSaveClientMutation,
 } from './clients';
 export { type ApiRequestErrorCodeType, ApiRequestError, isApiRequestError } from './client';
+export {
+  type JobsFiltersType,
+  useBulkJobsMutation,
+  useChangeJobStatusMutation,
+  useInfiniteJobsQuery,
+  useJobQuery,
+  useJobsQuery,
+  useSaveJobMutation,
+} from './jobs';
 export { QueryProvider } from './query-provider';
 export { useServicesQuery } from './services';
+export { useTeamQuery } from './team';
 export { useResetWorkspaceMutation, useWorkspaceQuery } from './workspace';

@@ -1,0 +1,70 @@
+import type { InfiniteData, QueryClient } from '@tanstack/react-query';
+import type {
+  JobDetailsInterface,
+  JobListItemInterface,
+  JobStatusType,
+  PaginatedResponseInterface,
+} from '@shared/types';
+
+import { clientsQueryKeys } from '../clients';
+import { jobsQueryKeys } from './query-keys';
+
+type JobsPageType = PaginatedResponseInterface<JobListItemInterface>;
+type JobsListDataType = JobsPageType | InfiniteData<JobsPageType>;
+
+const isInfiniteData = (data: JobsListDataType): data is InfiniteData<JobsPageType> =>
+  'pages' in data;
+
+const withStatus = (item: JobListItemInterface, jobId: string, status: JobStatusType) =>
+  item.id === jobId ? { ...item, status } : item;
+
+/** Sets a job's status in every cached list (paged and infinite). */
+export const setStatusInLists = (
+  queryClient: QueryClient,
+  jobId: string,
+  status: JobStatusType,
+) => {
+  queryClient.setQueriesData<JobsListDataType>({ queryKey: jobsQueryKeys.lists() }, (data) => {
+    if (!data) {
+      return data;
+    }
+
+    if (isInfiniteData(data)) {
+      return {
+        ...data,
+        pages: data.pages.map((page) => ({
+          ...page,
+          items: page.items.map((item) => withStatus(item, jobId, status)),
+        })),
+      };
+    }
+
+    return { ...data, items: data.items.map((item) => withStatus(item, jobId, status)) };
+  });
+};
+
+export const setStatusInDetails = (
+  queryClient: QueryClient,
+  jobId: string,
+  status: JobStatusType,
+) => {
+  queryClient.setQueryData<JobDetailsInterface>(jobsQueryKeys.detail(jobId), (details) =>
+    details
+      ? {
+          ...details,
+          job: {
+            ...details.job,
+            status,
+            statusHistory: [...details.job.statusHistory, { status, at: new Date().toISOString() }],
+          },
+        }
+      : details,
+  );
+};
+
+/** Jobs appear in job lists and in client details (job history), so refresh both. */
+export const invalidateJobRelatedQueries = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: jobsQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: clientsQueryKeys.all }),
+  ]);
