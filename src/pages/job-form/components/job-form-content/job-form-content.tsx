@@ -1,11 +1,12 @@
 import { JOB_STATUSES_WITH_CREW } from '@shared/constants';
 import { jobInputSchema } from '@shared/schemas';
 import type { FormRule } from 'antd';
-import { Button, Card, DatePicker, Form, Input, Segmented, Select, TimePicker } from 'antd';
+import { Button, Card, DatePicker, Form, Input, Select, TimePicker } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { isApiRequestError, useSaveJobMutation, useServicesQuery, useTeamQuery } from '@/api';
+import { SegmentedField } from '@/components';
 import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
@@ -160,9 +161,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
         <Form.Item name="title" label="Title" rules={JOB_RULES.title} required>
           <Input placeholder="Spring clean-up, Weekly mowing…" maxLength={80} showCount />
         </Form.Item>
-        <Form.Item name="priority" label="Priority" required>
-          <Segmented options={PRIORITY_SEGMENTS} />
-        </Form.Item>
+        <SegmentedField name="priority" label="Priority" options={PRIORITY_SEGMENTS} />
         <Form.Item name="notes" label="Notes for the crew" rules={JOB_RULES.notes}>
           <Input.TextArea
             autoSize={{ minRows: 3, maxRows: 8 }}

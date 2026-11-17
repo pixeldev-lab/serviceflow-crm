@@ -1,9 +1,10 @@
 import { clientInputSchema } from '@shared/schemas';
-import { Button, Card, Form, Input, Segmented, Select } from 'antd';
+import { Button, Card, Form, Input, Select } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { isApiRequestError, useClientTagsQuery, useSaveClientMutation } from '@/api';
+import { SegmentedField } from '@/components';
 import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
@@ -103,9 +104,7 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
       className={styles.form}
     >
       <Card title="Client details">
-        <Form.Item name="type" label="Client type" required>
-          <Segmented options={CLIENT_TYPE_SEGMENTS} />
-        </Form.Item>
+        <SegmentedField name="type" label="Client type" options={CLIENT_TYPE_SEGMENTS} />
         <div className={styles.grid}>
           <Form.Item
             name="name"
