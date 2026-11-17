@@ -1,3 +1,4 @@
+export { createZodRule } from './create-zod-rule';
 export { formatDate, formatMonthYear } from './format-date';
 export { formatDuration } from './format-duration';
 export { formatMoney } from './format-money';

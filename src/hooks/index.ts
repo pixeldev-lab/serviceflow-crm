@@ -4,3 +4,4 @@ export { type SetListParamsType, useListQueryParams } from './use-list-query-par
 export { useResetDemoData } from './use-reset-demo-data';
 export { useThemeMode } from './use-theme-mode';
 export { useToast } from './use-toast';
+export { useUnsavedChangesGuard } from './use-unsaved-changes-guard';
