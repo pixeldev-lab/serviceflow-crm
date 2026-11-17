@@ -4,6 +4,15 @@
   gap: 8px;
 }
 
+.scrollable {
+  flex-wrap: nowrap;
+  width: max-content;
+}
+
+.scrollable .chip {
+  flex: none;
+}
+
 .chip {
   margin: 0;
   padding: 6px 12px;

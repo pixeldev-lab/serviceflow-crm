@@ -5,13 +5,15 @@ import type { FilterChipsPropsType } from './types';
 
 /** Tap-friendly choice for filter sheets: one option, or several with `isMultiple`. */
 export const FilterChips = <ValueType extends string>(props: FilterChipsPropsType<ValueType>) => {
+  const groupClassName = props.isScrollable ? `${styles.group} ${styles.scrollable}` : styles.group;
+
   if (props.isMultiple) {
     const { options, value, onChange } = props;
 
     return (
       <Tag.CheckableTagGroup<ValueType>
         multiple
-        className={styles.group}
+        className={groupClassName}
         classNames={{ item: styles.chip }}
         options={options}
         value={value}
@@ -32,7 +34,7 @@ export const FilterChips = <ValueType extends string>(props: FilterChipsPropsTyp
 
   return (
     <Tag.CheckableTagGroup<ValueType>
-      className={styles.group}
+      className={groupClassName}
       classNames={{ item: styles.chip }}
       options={options}
       value={value}

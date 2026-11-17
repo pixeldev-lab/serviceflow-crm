@@ -5,6 +5,8 @@ export interface FilterChipOptionInterface<ValueType extends string> {
 
 interface FilterChipsBaseInterface<ValueType extends string> {
   options: FilterChipOptionInterface<ValueType>[];
+  /** One line that scrolls sideways instead of wrapping (chip rows above lists). */
+  isScrollable?: boolean;
 }
 
 export interface SingleFilterChipsPropsInterface<
