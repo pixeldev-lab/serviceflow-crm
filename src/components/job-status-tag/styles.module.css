@@ -1,0 +1,11 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.caret {
+  margin: 0 !important;
+  font-size: 9px;
+  opacity: 0.8;
+}

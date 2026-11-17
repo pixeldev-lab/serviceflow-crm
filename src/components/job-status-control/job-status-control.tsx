@@ -1,4 +1,3 @@
-import { DownOutlined } from '@ant-design/icons';
 import type { JobStatusType } from '@shared/types';
 import type { MenuProps } from 'antd';
 import { Dropdown } from 'antd';
@@ -53,8 +52,7 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
         onClick={stopRowClick}
         aria-label={`Status: ${JOB_STATUS_LABELS[status]}. Change status`}
       >
-        <JobStatusTag status={status} />
-        <DownOutlined className={styles.icon} aria-hidden="true" />
+        <JobStatusTag status={status} hasMenu />
       </button>
     </Dropdown>
   );
