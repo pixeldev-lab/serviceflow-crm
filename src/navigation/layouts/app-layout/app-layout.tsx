@@ -1,6 +1,6 @@
 import { Drawer, Layout } from 'antd';
 import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration } from 'react-router';
 
 import { useFormFactor, useResetDemoData } from '@/hooks';
 
@@ -57,6 +57,8 @@ export const AppLayout = () => {
         </Layout.Content>
       </Layout>
       <WelcomeModal />
+      {/* New pages open at the top; back/forward restores the previous position. */}
+      <ScrollRestoration />
     </Layout>
   );
 };
