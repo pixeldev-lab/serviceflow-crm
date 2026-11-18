@@ -1,7 +1,10 @@
 import { Button, Result } from 'antd';
 import { useNavigate } from 'react-router';
 
+import { Illustration } from '@/components';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
+
+import styles from './styles.module.css';
 
 export const NotFoundPage = () => {
   const navigate = useNavigate();
@@ -12,7 +15,8 @@ export const NotFoundPage = () => {
 
   return (
     <Result
-      status="404"
+      icon={<Illustration name="not-found" />}
+      classNames={{ icon: styles.icon }}
       title="Page not found"
       subTitle="The page you are looking for does not exist or has been moved."
       extra={
