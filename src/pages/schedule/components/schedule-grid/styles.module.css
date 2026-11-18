@@ -111,70 +111,12 @@
   border-radius: 13px;
 }
 
-.cell {
-  height: 112px;
-  padding: 6px;
-  vertical-align: top;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.cell:hover {
-  background: var(--sf-color-fill-quaternary);
-}
-
-.today-cell,
-.today-cell:hover {
-  background: color-mix(in srgb, var(--sf-color-primary-bg) 55%, transparent);
-}
-
-.jobs {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0 0 6px;
-  padding: 0;
-  list-style: none;
-}
-
-/* Visible on hover and keyboard focus; always visible on touch screens. */
-.add {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 28px;
-  padding: 0;
-  color: var(--sf-color-text-secondary);
-  cursor: pointer;
-  background: transparent;
-  border: 1px dashed var(--sf-color-border);
+/* The copy of the card that follows the pointer. */
+.overlay {
+  color: var(--sf-color-text);
+  cursor: grabbing;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-primary);
   border-radius: var(--sf-border-radius);
-  opacity: 0;
-  transition:
-    opacity 0.2s,
-    color 0.2s,
-    border-color 0.2s;
-}
-
-.cell:hover .add,
-.add:focus-visible {
-  opacity: 1;
-}
-
-.add:hover,
-.add:focus-visible {
-  color: var(--sf-color-primary-text);
-  border-color: var(--sf-color-primary);
-}
-
-.add:focus-visible {
-  outline: 2px solid var(--sf-color-primary);
-  outline-offset: 1px;
-}
-
-@media (hover: none) {
-  .add {
-    opacity: 1;
-  }
+  box-shadow: var(--sf-box-shadow-secondary);
 }

@@ -1,36 +1,49 @@
-import { ArrowUpOutlined } from '@ant-design/icons';
+import { useDraggable } from '@dnd-kit/core';
+import { JOB_LOCKED_STATUSES } from '@shared/constants';
 import { Link } from 'react-router';
 
-import { JobStatusTag } from '@/components';
-import { getTimeRange } from '@/helpers';
 import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
+import { JobActionsMenu } from '../../../job-actions-menu';
+import type { DraggedJobDataInterface } from '../../types';
+import { ScheduleJobCardContent } from '../schedule-job-card-content';
 import styles from './styles.module.css';
 import type { ScheduleJobCardPropsInterface } from './types';
 
-/** A job inside a grid cell; the whole card opens the job. */
+/**
+ * A job inside a grid cell: the card opens the job, dragging it moves the job to another cell,
+ * and "⋯" offers the same move without a pointer.
+ */
 export const ScheduleJobCard = (props: ScheduleJobCardPropsInterface) => {
-  const { job } = props;
-  const timeRange = getTimeRange(job.startTime, job.durationMinutes);
+  const { job, isDragDisabled, onMoveRequest } = props;
   const originState = useOriginState('Schedule');
+  const isLocked = JOB_LOCKED_STATUSES.includes(job.status);
+  const data: DraggedJobDataInterface = { job };
+  const { setNodeRef, listeners, isDragging } = useDraggable({
+    id: job.id,
+    data,
+    disabled: isLocked || isDragDisabled,
+  });
 
   return (
-    <Link
-      to={buildPath.jobDetails(job.id)}
-      state={originState}
-      className={styles.card}
-      title={`#${job.number} ${job.title} · ${job.clientName}`}
+    <div
+      ref={setNodeRef}
+      className={`${styles.card} ${isLocked ? '' : styles.draggable} ${isDragging ? styles.dragging : ''}`}
     >
-      <span className={styles.time}>
-        {timeRange}
-        {job.priority === 'high' && (
-          <ArrowUpOutlined className={styles.priority} aria-label="High priority" />
-        )}
-      </span>
-      <span className={styles.client}>{job.clientName}</span>
-      <span className={styles.title}>{job.title}</span>
-      <JobStatusTag status={job.status} />
-    </Link>
+      {/* Only mouse and touch start a drag (keyboard users have "Move to…"), so the link keeps
+          its role and Enter still opens the job. */}
+      <Link
+        {...listeners}
+        to={buildPath.jobDetails(job.id)}
+        state={originState}
+        draggable={false}
+        className={styles.link}
+        title={`#${job.number} ${job.title} · ${job.clientName}`}
+      >
+        <ScheduleJobCardContent job={job} />
+      </Link>
+      <JobActionsMenu job={job} onMoveRequest={onMoveRequest} isCompact className={styles.menu} />
+    </div>
   );
 };

@@ -8,12 +8,13 @@ import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
 import { buildNewJobPath, formatDayLabel } from '../../helpers';
+import { JobActionsMenu } from '../job-actions-menu';
 import styles from './styles.module.css';
 import type { ScheduleAgendaPropsInterface } from './types';
 
 /** Mobile: jobs of one day in time order. */
 export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
-  const { date, jobs } = props;
+  const { date, jobs, onMoveRequest } = props;
   const navigate = useNavigate();
   const newJobPath = buildNewJobPath({ date });
   const originState = useOriginState('Schedule');
@@ -72,7 +73,10 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
                     hasCrew={Boolean(job.crewId)}
                   />
                 </span>
-                {job.priority === 'high' && <JobPriority priority="high" />}
+                <span className={styles.actions}>
+                  {job.priority === 'high' && <JobPriority priority="high" />}
+                  <JobActionsMenu job={job} onMoveRequest={onMoveRequest} />
+                </span>
               </div>
             </li>
           ))}

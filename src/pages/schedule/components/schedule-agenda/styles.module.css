@@ -91,7 +91,15 @@
   font-size: 13px;
 }
 
-.status {
+.status,
+.actions {
   position: relative;
   z-index: 1;
+}
+
+.actions {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
 }

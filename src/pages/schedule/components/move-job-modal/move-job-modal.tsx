@@ -1,0 +1,81 @@
+import { jobScheduleInputSchema } from '@shared/schemas';
+import { DatePicker, Form, Modal, Select, Typography } from 'antd';
+
+import { getTimeRange, toZodFieldErrors } from '@/helpers';
+
+import { MOVE_JOB_DATE_RULE, MOVE_JOB_FORM_ID } from './constants';
+import { getCrewOptions, getInitialValues, isUnchanged, toScheduleInput } from './helpers';
+import styles from './styles.module.css';
+import type { MoveJobFormValuesInterface, MoveJobModalPropsInterface } from './types';
+
+/** "Move to…": another day and crew for a job; the start time is kept. Mounted only while open. */
+export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
+  const { job, crews, onMove, onClose } = props;
+  const [form] = Form.useForm<MoveJobFormValuesInterface>();
+  const initialValues = getInitialValues(job);
+  const values = Form.useWatch([], form) ?? initialValues;
+  const crewOptions = getCrewOptions(crews, job.status);
+  const willBeScheduled = job.status === 'new' && values.crewId !== initialValues.crewId;
+
+  const handleSubmit = () => {
+    // Read every value from the store: onFinish only passes rendered fields.
+    const parsed = jobScheduleInputSchema.safeParse(toScheduleInput(form.getFieldsValue(true)));
+
+    if (!parsed.success) {
+      form.setFields(toZodFieldErrors<MoveJobFormValuesInterface>(parsed.error));
+
+      return;
+    }
+
+    onMove({
+      job,
+      scheduledDate: parsed.data.scheduledDate,
+      crew: crews.find((crew) => crew.id === parsed.data.crewId) ?? null,
+    });
+    onClose();
+  };
+
+  return (
+    <Modal
+      open
+      title={`Move job #${job.number}`}
+      okText="Move"
+      okButtonProps={{
+        htmlType: 'submit',
+        form: MOVE_JOB_FORM_ID,
+        disabled: isUnchanged(values, initialValues),
+      }}
+      onCancel={onClose}
+      width={420}
+    >
+      <div className={styles.summary}>
+        <Typography.Text strong ellipsis>
+          {job.clientName} · {job.title}
+        </Typography.Text>
+        <Typography.Text type="secondary">
+          {getTimeRange(job.startTime, job.durationMinutes)} · the start time is kept
+        </Typography.Text>
+      </div>
+      <Form<MoveJobFormValuesInterface>
+        id={MOVE_JOB_FORM_ID}
+        form={form}
+        layout="vertical"
+        requiredMark="optional"
+        initialValues={initialValues}
+        onFinish={handleSubmit}
+      >
+        <Form.Item name="scheduledDate" label="Date" rules={[MOVE_JOB_DATE_RULE]} required>
+          <DatePicker className={styles.picker} format="MMM D, YYYY" allowClear={false} />
+        </Form.Item>
+        <Form.Item
+          name="crewId"
+          label="Crew"
+          required
+          extra={willBeScheduled ? 'The job will be scheduled for this crew.' : undefined}
+        >
+          <Select options={crewOptions} />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+};

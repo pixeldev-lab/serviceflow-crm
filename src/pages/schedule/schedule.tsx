@@ -1,12 +1,14 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { addDays, getTodayUtc, getWeekDates, getWeekStart } from '@shared/helpers';
+import type { JobListItemInterface } from '@shared/types';
 import { Button, Card } from 'antd';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
-import { useScheduleQuery } from '@/api';
+import { type MoveJobVariablesInterface, useMoveJobMutation, useScheduleQuery } from '@/api';
 import { ErrorState, ListSkeleton, PageHeader } from '@/components';
 import { pluralize } from '@/helpers';
-import { useFormFactor, useOriginState } from '@/hooks';
+import { useFormFactor, useOriginState, useToast } from '@/hooks';
 
 import {
   ScheduleAgenda,
@@ -14,8 +16,15 @@ import {
   ScheduleGrid,
   ScheduleGridSkeleton,
   ScheduleToolbar,
+  MoveJobModal,
 } from './components';
-import { buildNewJobPath, countJobsByDate, getScheduleJobs, getSelectedDate } from './helpers';
+import {
+  buildNewJobPath,
+  countJobsByDate,
+  getMoveConfirmation,
+  getScheduleJobs,
+  getSelectedDate,
+} from './helpers';
 import styles from './styles.module.css';
 
 export const SchedulePage = () => {
@@ -33,6 +42,26 @@ export const SchedulePage = () => {
   // While another week loads, the previous one stays on screen (dimmed) until it arrives.
   const isWeekLoading = scheduleQuery.isPlaceholderData;
   const jobs = schedule ? getScheduleJobs(schedule) : [];
+  const toast = useToast();
+  const moveMutation = useMoveJobMutation();
+  // The job whose "Move to…" dialog is open.
+  const [movingJob, setMovingJob] = useState<JobListItemInterface | null>(null);
+
+  /**
+   * Drops show the result in place; a move from the dialog may land outside the visible day or
+   * week, so it confirms where the job went. `mutateAsync` reports every move, also when several
+   * run at once (per-call `mutate` callbacks fire only for the latest one).
+   */
+  const moveJob = (variables: MoveJobVariablesInterface, isConfirmed: boolean) => {
+    moveMutation.mutateAsync(variables).then(
+      () => {
+        if (isConfirmed) {
+          toast.success(getMoveConfirmation(variables));
+        }
+      },
+      (error: unknown) => toast.error(error),
+    );
+  };
 
   // Today is the default, so it is kept out of the URL.
   const selectDate = (date: string, isReplace = false) => {
@@ -61,11 +90,20 @@ export const SchedulePage = () => {
         <ScheduleAgenda
           date={selectedDate}
           jobs={jobs.filter((job) => job.scheduledDate === selectedDate)}
+          onMoveRequest={setMovingJob}
         />
       );
     }
 
-    return <ScheduleGrid schedule={schedule} today={today} isFetching={isWeekLoading} />;
+    return (
+      <ScheduleGrid
+        schedule={schedule}
+        today={today}
+        isFetching={isWeekLoading}
+        onMove={(variables) => moveJob(variables, false)}
+        onMoveRequest={setMovingJob}
+      />
+    );
   })();
 
   return (
@@ -75,7 +113,7 @@ export const SchedulePage = () => {
         description={
           isMobile
             ? 'Jobs of the day by crew.'
-            : 'Jobs of the week by crew. Click an empty slot to plan a job.'
+            : 'Jobs of the week by crew. Click an empty slot to plan a job, drag a card to move it.'
         }
         extra={
           // On mobile the agenda has its own "Add job" for the selected day.
@@ -116,6 +154,14 @@ export const SchedulePage = () => {
           {content}
         </div>
       </Card>
+      {movingJob && schedule && (
+        <MoveJobModal
+          job={movingJob}
+          crews={schedule.crews}
+          onMove={(variables) => moveJob(variables, true)}
+          onClose={() => setMovingJob(null)}
+        />
+      )}
     </>
   );
 };
