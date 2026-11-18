@@ -1,4 +1,5 @@
 export { buildActivityStatement } from './activity';
+export { createService, listServices, updateService } from './catalog';
 export {
   createClient,
   getClientDetails,
@@ -6,6 +7,7 @@ export {
   listClientTags,
   updateClient,
 } from './clients';
+export { getCompanyProfile, updateCompanyProfile } from './company';
 export { getDashboard } from './dashboard';
 export {
   createInvoice,
