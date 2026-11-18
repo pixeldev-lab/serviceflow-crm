@@ -1,0 +1,104 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 18px;
+  font: inherit;
+  color: var(--sf-color-text);
+  text-align: left;
+  cursor: pointer;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius-lg);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.card:hover {
+  border-color: var(--sf-color-primary-border);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 1px;
+}
+
+.card[aria-pressed='true'] {
+  background: var(--sf-color-primary-bg);
+  border-color: var(--sf-color-primary);
+  box-shadow: inset 0 0 0 1px var(--sf-color-primary);
+}
+
+.label {
+  font-size: 13px;
+  color: var(--sf-color-text-secondary);
+}
+
+.amount {
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.card[data-tone='danger'] .amount {
+  color: var(--sf-color-error-text);
+}
+
+.card[data-tone='success'] .amount {
+  color: var(--sf-color-success-text);
+}
+
+.count {
+  font-size: 12px;
+}
+
+.error {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 991px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* Mobile: one row that scrolls sideways, like the chip rows above lists. */
+@media (max-width: 767px) {
+  .row {
+    display: flex;
+    gap: 8px;
+    margin: 0 -16px 12px;
+    padding: 0 16px 2px;
+    scroll-padding-inline: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .card {
+    flex: 0 0 auto;
+    min-width: 148px;
+    padding: 10px 14px;
+    scroll-snap-align: start;
+  }
+
+  .amount {
+    font-size: 18px;
+  }
+}

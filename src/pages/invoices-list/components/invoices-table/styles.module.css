@@ -1,0 +1,49 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.truncated-cell {
+  max-width: 0;
+  overflow: hidden;
+}
+
+.number,
+.client-name {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--sf-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}
+
+.number:hover,
+.client-name:hover {
+  color: var(--sf-color-primary-text);
+}
+
+.secondary {
+  font-size: 13px;
+}
+
+.row {
+  cursor: pointer;
+}
+
+/* Cells stay on one line; long client names and job titles are truncated. */
+.table :global(.ant-table-cell) {
+  white-space: nowrap;
+}

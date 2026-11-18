@@ -1,7 +1,133 @@
-import { PagePlaceholder } from '@/components';
+import { invoicesListQuerySchema } from '@shared/schemas';
+import type { InvoiceStatusType } from '@shared/types';
+import { Button, Card } from 'antd';
+import { useNavigate } from 'react-router';
+
+import { useInfiniteInvoicesQuery, useInvoicesQuery } from '@/api';
+import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components';
+import { useFormFactor, useListQueryParams } from '@/hooks';
+import { ROUTE_PATHS } from '@/navigation/route-paths';
+
+import {
+  InvoicesCards,
+  InvoicesMobileFilters,
+  InvoicesSummary,
+  InvoicesTable,
+  InvoicesToolbar,
+} from './components';
+import { toInvoicesFilters } from './helpers';
+import styles from './styles.module.css';
 
 export const InvoicesListPage = () => {
+  const navigate = useNavigate();
+  const { isMobile } = useFormFactor();
+  const { params, setParams, setPage, resetFilters, hasActiveFilters } =
+    useListQueryParams(invoicesListQuerySchema);
+  // Only the query for the current layout runs.
+  const pagedQuery = useInvoicesQuery(params, !isMobile);
+  const infiniteQuery = useInfiniteInvoicesQuery(toInvoicesFilters(params), isMobile);
+  const activeQuery = isMobile ? infiniteQuery : pagedQuery;
+  const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
+
+  const handleStatusChange = (status: InvoiceStatusType[]) => {
+    setParams({ status }, { replace: isMobile });
+  };
+
+  const handleOpenJobs = () => {
+    void navigate(`${ROUTE_PATHS.jobs}?status=completed`);
+  };
+
+  const handleRetry = () => {
+    void activeQuery.refetch();
+  };
+
+  const handleLoadMore = () => {
+    void infiniteQuery.fetchNextPage();
+  };
+
+  const renderContent = () => {
+    if (activeQuery.isPending) {
+      return <ListSkeleton rows={8} columns={6} />;
+    }
+
+    if (activeQuery.isError) {
+      return (
+        <ErrorState
+          error={activeQuery.error}
+          onRetry={handleRetry}
+          isRetrying={activeQuery.isRefetching}
+        />
+      );
+    }
+
+    if (total === 0) {
+      return hasActiveFilters ? (
+        <EmptyState
+          title="No invoices match your filters"
+          description="Try a different search or status."
+          action={<Button onClick={resetFilters}>Clear filters</Button>}
+        />
+      ) : (
+        <EmptyState
+          title="No invoices yet"
+          description="Invoices are created from completed jobs."
+          action={
+            <Button type="primary" onClick={handleOpenJobs}>
+              View completed jobs
+            </Button>
+          }
+        />
+      );
+    }
+
+    if (isMobile) {
+      return (
+        <InvoicesCards
+          invoices={infiniteQuery.data?.pages.flatMap((page) => page.items) ?? []}
+          total={total ?? 0}
+          hasMore={infiniteQuery.hasNextPage}
+          isLoadingMore={infiniteQuery.isFetchingNextPage}
+          onLoadMore={handleLoadMore}
+        />
+      );
+    }
+
+    return (
+      <InvoicesTable
+        invoices={pagedQuery.data?.items ?? []}
+        total={total ?? 0}
+        params={params}
+        setParams={setParams}
+        onPageChange={setPage}
+        isFetching={pagedQuery.isPlaceholderData}
+      />
+    );
+  };
+
   return (
-    <PagePlaceholder title="Invoices" description="All invoices with status filters and totals." />
+    <>
+      <PageHeader
+        title="Invoices"
+        description="Billing for completed jobs and payments received."
+      />
+      <InvoicesSummary status={params.status} onStatusChange={handleStatusChange} />
+      <Card className={styles.card}>
+        {isMobile ? (
+          <InvoicesMobileFilters
+            params={params}
+            setParams={setParams}
+            resultCount={total ?? null}
+          />
+        ) : (
+          <InvoicesToolbar
+            params={params}
+            setParams={setParams}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={resetFilters}
+          />
+        )}
+        {renderContent()}
+      </Card>
+    </>
   );
 };
