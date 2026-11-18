@@ -1,0 +1,51 @@
+.table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+
+.row > * {
+  padding: 9px 4px;
+  border-top: 1px solid var(--sf-color-border-secondary);
+  transition: background-color 0.15s;
+}
+
+.row:last-child > * {
+  border-bottom: 1px solid var(--sf-color-border-secondary);
+}
+
+.row[data-active='true'] > * {
+  background: var(--sf-color-fill-quaternary);
+}
+
+.name {
+  font-weight: 400;
+  text-align: left;
+}
+
+.name-content {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.marker {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.amount,
+.share {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.share {
+  width: 1%;
+  padding-left: 16px;
+  color: var(--sf-color-text-secondary);
+}

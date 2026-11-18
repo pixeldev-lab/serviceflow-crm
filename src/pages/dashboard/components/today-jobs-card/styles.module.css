@@ -1,0 +1,119 @@
+.header-link {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto 112px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: var(--sf-border-radius);
+  transition: background-color 0.15s;
+}
+
+.item + .item {
+  box-shadow: 0 -1px 0 var(--sf-color-border-secondary);
+}
+
+.item:hover {
+  background: var(--sf-color-fill-quaternary);
+}
+
+.item:has(.title-link:focus-visible) {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: -2px;
+}
+
+.time {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title-link {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--sf-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title-link:hover {
+  color: var(--sf-color-text);
+}
+
+.title-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.title-link:focus-visible {
+  outline: none;
+}
+
+.line {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--sf-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crew {
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.status {
+  position: relative;
+  z-index: 1;
+  justify-self: end;
+}
+
+/* Narrow: time and status on the first line, title and client below, crew last. */
+@media (max-width: 767px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'time status'
+      'main main'
+      'crew crew';
+    gap: 4px 12px;
+  }
+
+  .time {
+    grid-area: time;
+  }
+
+  .main {
+    grid-area: main;
+  }
+
+  .crew {
+    grid-area: crew;
+  }
+
+  .status {
+    grid-area: status;
+  }
+}

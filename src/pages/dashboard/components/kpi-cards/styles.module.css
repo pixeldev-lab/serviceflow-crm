@@ -1,0 +1,109 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 20px;
+  color: var(--sf-color-text);
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius-lg);
+  transition: border-color 0.2s;
+}
+
+.card:hover {
+  color: var(--sf-color-text);
+  border-color: var(--sf-color-primary-border);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 1px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--sf-color-text-secondary);
+}
+
+.value {
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card[data-tone='danger'] .value {
+  color: var(--sf-color-error-text);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.change {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.change[data-trend='up'] {
+  color: var(--sf-color-success-text);
+}
+
+.change[data-trend='down'] {
+  color: var(--sf-color-error-text);
+}
+
+.note {
+  color: var(--sf-color-text-secondary);
+  white-space: nowrap;
+}
+
+/* Four values of up to "$99,999.99" need about 240px each. */
+@media (max-width: 1199px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .row {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .card {
+    padding: 12px 14px;
+  }
+
+  .value {
+    font-size: 20px;
+  }
+}

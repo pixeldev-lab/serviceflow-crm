@@ -1,0 +1,80 @@
+.card {
+  height: 100%;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 0 0 16px;
+}
+
+/* A thin line joins the icons into a timeline. */
+.item:not(:last-child)::before {
+  position: absolute;
+  top: 30px;
+  bottom: 2px;
+  left: 13px;
+  width: 1px;
+  content: '';
+  background: var(--sf-color-border-secondary);
+}
+
+.item:last-child {
+  padding-bottom: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  color: var(--sf-color-text-secondary);
+  background: var(--sf-color-fill-tertiary);
+  border-radius: 50%;
+}
+
+.icon[data-tone='info'] {
+  color: var(--sf-color-info-text);
+  background: var(--sf-color-info-bg);
+}
+
+.icon[data-tone='success'] {
+  color: var(--sf-color-success-text);
+  background: var(--sf-color-success-bg);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.message {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--sf-color-text);
+}
+
+.message:hover {
+  color: var(--sf-color-primary-text);
+  text-decoration: underline;
+}
+
+.time {
+  font-size: 12px;
+  color: var(--sf-color-text-secondary);
+}

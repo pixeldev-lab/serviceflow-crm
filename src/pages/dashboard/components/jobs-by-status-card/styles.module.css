@@ -1,0 +1,74 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 40px;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 8px;
+  font-size: 14px;
+  color: var(--sf-color-text);
+  border-radius: var(--sf-border-radius);
+  transition: background-color 0.15s;
+}
+
+.row:hover {
+  color: var(--sf-color-text);
+  background: var(--sf-color-fill-quaternary);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 0;
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.track {
+  height: 8px;
+  overflow: hidden;
+  background: var(--sf-color-fill-tertiary);
+  border-radius: 4px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 4px;
+}
+
+.fill[data-status='new'] {
+  background: var(--sf-color-text-tertiary);
+}
+
+.fill[data-status='scheduled'] {
+  background: var(--sf-color-info);
+}
+
+.fill[data-status='in_progress'] {
+  background: var(--sf-color-warning);
+}
+
+.fill[data-status='completed'] {
+  background: var(--sf-color-success);
+}
+
+.fill[data-status='cancelled'] {
+  background: var(--sf-color-error);
+}
+
+.count {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

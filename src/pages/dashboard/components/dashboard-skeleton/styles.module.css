@@ -1,0 +1,55 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.panel {
+  padding: 18px 20px;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius-lg);
+}
+
+.panel[data-area='trend'],
+.panel[data-area='services'] {
+  grid-column: span 6;
+}
+
+.panel[data-area='today'] {
+  grid-column: span 8;
+}
+
+.panel[data-area='activity'] {
+  grid-column: span 4;
+}
+
+@media (max-width: 1199px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid .panel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .root,
+  .kpis,
+  .grid {
+    gap: 12px;
+  }
+}

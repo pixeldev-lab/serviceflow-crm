@@ -1,0 +1,10 @@
+.chart {
+  min-width: 0;
+  margin-left: -8px;
+}
+
+/* Recharts focuses the chart surface on click; the card is not a focus target. */
+.chart :global(.recharts-surface:focus),
+.chart :global(.recharts-wrapper:focus) {
+  outline: none;
+}

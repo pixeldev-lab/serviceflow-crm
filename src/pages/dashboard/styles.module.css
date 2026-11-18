@@ -1,0 +1,55 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Wide desktop: trend | donut, then today + statuses | activity. Below 1200px: one column. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.trend,
+.services {
+  display: flex;
+  grid-column: span 6;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.trend > *,
+.services > * {
+  flex: 1;
+}
+
+.operations {
+  display: flex;
+  grid-column: span 8;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.activity {
+  grid-column: span 4;
+  min-width: 0;
+}
+
+@media (max-width: 1199px) {
+  .trend,
+  .services,
+  .operations,
+  .activity {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .content,
+  .grid,
+  .operations {
+    gap: 12px;
+  }
+}
