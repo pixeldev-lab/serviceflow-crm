@@ -52,6 +52,9 @@ svg {
 
 :focus-visible {
   outline-offset: 2px;
+  /* antd draws focus rings in colorPrimaryBorder, below 3:1 on our surfaces in both themes;
+     use the primary colour, as the app's own rings do. Only the colour is overridden. */
+  outline-color: var(--sf-color-primary) !important;
 }
 
 /* Print on white in both themes; pages decide which parts to print. */

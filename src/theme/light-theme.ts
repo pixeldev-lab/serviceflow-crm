@@ -25,6 +25,8 @@ export const LIGHT_THEME: ThemeConfig = {
     colorPrimaryBg: '#e8f0e6',
     colorPrimaryBgHover: '#d9e7d6',
     colorPrimaryBorder: '#b7d0b9',
+    // Halo around focused inputs and selects; the default is too faint to see.
+    controlOutline: 'rgba(47, 107, 63, 0.3)',
     colorLink: PALETTE.green600,
     colorTextBase: PALETTE.stone900,
     // Solid muted text colours: the default alpha shades are too faint on sand (2.7:1).

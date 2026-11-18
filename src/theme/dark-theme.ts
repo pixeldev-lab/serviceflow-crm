@@ -26,6 +26,8 @@ export const DARK_THEME: ThemeConfig = {
     colorPrimaryBg: '#1a261c',
     colorPrimaryBgHover: '#213224',
     colorPrimaryBorder: '#2f4a35',
+    // Halo around focused inputs and selects; the default is too faint to see.
+    controlOutline: 'rgba(140, 194, 154, 0.35)',
     colorLink: PALETTE.green300,
     colorTextBase: '#ece8e0',
     colorTextTertiary: PALETTE.fog500,
