@@ -1,6 +1,6 @@
 import { PageHeader } from '@/components';
 
-import { CompanyProfile, ServiceCatalog } from './components';
+import { AppearanceCard, CompanyProfile, DemoDataCard, ServiceCatalog } from './components';
 import styles from './styles.module.css';
 
 export const SettingsPage = () => {
@@ -13,6 +13,10 @@ export const SettingsPage = () => {
       <div className={styles.content}>
         <CompanyProfile />
         <ServiceCatalog />
+        <div className={styles.columns}>
+          <AppearanceCard />
+          <DemoDataCard />
+        </div>
       </div>
     </>
   );
