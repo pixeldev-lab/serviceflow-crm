@@ -1,0 +1,15 @@
+.notice {
+  align-items: center;
+}
+
+.link {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Phones: the title and the link are enough. */
+@media (max-width: 767px) {
+  .notice :global(.ant-alert-description) {
+    display: none;
+  }
+}

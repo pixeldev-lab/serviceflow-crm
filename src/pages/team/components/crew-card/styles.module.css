@@ -1,0 +1,26 @@
+.members {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sf-color-border-secondary);
+}
+
+.members-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sf-color-text-secondary);
+}
+
+.member-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-list > li + li {
+  border-top: 1px solid var(--sf-color-border-secondary);
+}

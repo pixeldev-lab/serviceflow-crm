@@ -11,6 +11,7 @@ import type {
 import { clientsQueryKeys } from '../clients';
 import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
+import { teamQueryKeys } from '../team';
 import { jobsQueryKeys } from './query-keys';
 
 type JobsPageType = PaginatedResponseInterface<JobListItemInterface>;
@@ -99,11 +100,12 @@ export const setStatusInDetails = (
   );
 };
 
-/** Jobs appear in job lists, client details (job history), the schedule and the dashboard. */
+/** Jobs appear in job lists, client details (job history), the schedule, the dashboard and team workload. */
 export const invalidateJobRelatedQueries = (queryClient: QueryClient) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: jobsQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: clientsQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: scheduleQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: teamQueryKeys.workload() }),
   ]);

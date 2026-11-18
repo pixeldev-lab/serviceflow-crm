@@ -30,5 +30,5 @@ export {
 export { QueryProvider } from './query-provider';
 export { useScheduleQuery } from './schedule';
 export { useServicesQuery } from './services';
-export { useTeamQuery } from './team';
+export { useTeamQuery, useTeamWorkloadQuery } from './team';
 export { useResetWorkspaceMutation, useWorkspaceQuery } from './workspace';
