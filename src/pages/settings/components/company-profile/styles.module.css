@@ -1,0 +1,5 @@
+@media (max-width: 767px) {
+  .card :global(.ant-card-body) {
+    padding: 16px;
+  }
+}

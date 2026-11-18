@@ -1,0 +1,136 @@
+import { companyInputSchema } from '@shared/schemas';
+import { Button, Form, Input, Select, Typography } from 'antd';
+import { useState } from 'react';
+
+import { isApiRequestError, useSaveCompanyMutation } from '@/api';
+import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import { useToast, useUnsavedChangesGuard } from '@/hooks';
+
+import { COMPANY_RULES, PAYMENT_TERMS_OPTIONS } from './constants';
+import { toCompanyInput, toFormValues, toFormErrorFields } from './helpers';
+import styles from './styles.module.css';
+import type { CompanyFormValuesInterface, CompanyProfileFormPropsInterface } from './types';
+
+export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
+  const { company } = props;
+  const [form] = Form.useForm<CompanyFormValuesInterface>();
+  const toast = useToast();
+  const saveMutation = useSaveCompanyMutation();
+  const [savedValues, setSavedValues] = useState(() => toFormValues(company));
+  const [isDirty, setIsDirty] = useState(false);
+
+  useUnsavedChangesGuard(isDirty);
+
+  const handleValuesChange = () => {
+    setIsDirty(true);
+  };
+
+  const handleDiscard = () => {
+    form.resetFields();
+    form.setFieldsValue(savedValues);
+    setIsDirty(false);
+  };
+
+  const handleFinish = async () => {
+    const parsed = companyInputSchema.safeParse(toCompanyInput(form.getFieldsValue(true)));
+
+    if (!parsed.success) {
+      form.setFields(toFormErrorFields(toZodFieldErrors<CompanyFormValuesInterface>(parsed.error)));
+      toast.error('Please fix the highlighted fields.');
+
+      return;
+    }
+
+    try {
+      const saved = await saveMutation.mutateAsync(parsed.data);
+      const values = toFormValues(saved);
+
+      form.setFieldsValue(values);
+      setSavedValues(values);
+      setIsDirty(false);
+      toast.success('Company profile saved.');
+    } catch (error) {
+      if (isApiRequestError(error) && error.fields.length > 0) {
+        form.setFields(
+          toFormErrorFields(toFormFieldErrors<CompanyFormValuesInterface>(error.fields)),
+        );
+        toast.error('Please fix the highlighted fields.');
+
+        return;
+      }
+
+      toast.error(error);
+    }
+  };
+
+  return (
+    <Form<CompanyFormValuesInterface>
+      form={form}
+      layout="vertical"
+      initialValues={savedValues}
+      onValuesChange={handleValuesChange}
+      onFinish={handleFinish}
+      requiredMark="optional"
+    >
+      <div className={styles.grid}>
+        <Form.Item name="name" label="Company name" rules={COMPANY_RULES.name} required>
+          <Input autoComplete="organization" />
+        </Form.Item>
+        <Form.Item name="website" label="Website" rules={COMPANY_RULES.website} required>
+          <Input autoComplete="url" placeholder="greenleaf.com" />
+        </Form.Item>
+        <Form.Item name="email" label="Email" rules={COMPANY_RULES.email} required>
+          <Input type="email" autoComplete="email" />
+        </Form.Item>
+        <Form.Item name="phone" label="Phone" rules={COMPANY_RULES.phone} required>
+          <Input type="tel" autoComplete="tel" placeholder="(512) 555-0100" />
+        </Form.Item>
+        <Form.Item
+          name="address"
+          label="Address"
+          rules={COMPANY_RULES.address}
+          required
+          className={styles.wide}
+        >
+          <Input autoComplete="street-address" />
+        </Form.Item>
+        <Form.Item
+          name="taxRate"
+          label="Sales tax rate"
+          rules={COMPANY_RULES.taxRate}
+          required
+          extra="Added to the subtotal of new invoices."
+        >
+          <Input inputMode="decimal" suffix="%" placeholder="8.25" />
+        </Form.Item>
+        <Form.Item
+          name="paymentTermsDays"
+          label="Payment terms"
+          rules={COMPANY_RULES.paymentTermsDays}
+          required
+          extra="Sets the due date of new invoices."
+        >
+          <Select options={PAYMENT_TERMS_OPTIONS} />
+        </Form.Item>
+      </div>
+      <div className={styles.footer}>
+        <Typography.Text type="secondary" className={styles.note}>
+          Shown on every invoice. Existing invoices keep their tax and due dates.
+        </Typography.Text>
+        <div className={styles.actions}>
+          <Button onClick={handleDiscard} disabled={!isDirty || saveMutation.isPending}>
+            Discard
+          </Button>
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={saveMutation.isPending}
+            disabled={!isDirty}
+          >
+            Save changes
+          </Button>
+        </div>
+      </div>
+    </Form>
+  );
+};

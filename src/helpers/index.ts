@@ -8,5 +8,9 @@ export { getErrorMessage } from './get-error-message';
 export { getInitials } from './get-initials';
 export { getTimeRange } from './get-time-range';
 export { pluralize } from './pluralize';
-export { toFormFieldErrors, toZodFieldErrors } from './to-form-field-errors';
+export {
+  type FormFieldErrorsType,
+  toFormFieldErrors,
+  toZodFieldErrors,
+} from './to-form-field-errors';
 export { toTelHref } from './to-tel-href';
