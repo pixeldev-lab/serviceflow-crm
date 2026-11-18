@@ -6,6 +6,7 @@ export {
   useInfiniteClientsQuery,
   useSaveClientMutation,
 } from './clients';
+export { useCompanyQuery, useSaveCompanyMutation } from './company';
 export { useDashboardQuery } from './dashboard';
 export { type ApiRequestErrorCodeType, ApiRequestError, isApiRequestError } from './client';
 export {
@@ -29,6 +30,6 @@ export {
 } from './jobs';
 export { QueryProvider } from './query-provider';
 export { useScheduleQuery } from './schedule';
-export { useServicesQuery } from './services';
+export { useSaveServiceMutation, useServicesQuery } from './services';
 export { useTeamQuery, useTeamWorkloadQuery } from './team';
 export { useResetWorkspaceMutation, useWorkspaceQuery } from './workspace';
