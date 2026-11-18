@@ -27,3 +27,15 @@ export const getWeekStart = (date: string): string => {
 /** The seven dates of the week that starts on `weekStart`. */
 export const getWeekDates = (weekStart: string): string[] =>
   Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
+
+/** First day of the month that contains the date. */
+export const getMonthStart = (date: string): string => `${date.slice(0, 7)}-01`;
+
+/** First day of the month `months` away from the month of the date (negative goes back). */
+export const addMonths = (date: string, months: number): string => {
+  const value = toUtcDate(getMonthStart(date));
+
+  value.setUTCMonth(value.getUTCMonth() + months);
+
+  return toDateString(value);
+};

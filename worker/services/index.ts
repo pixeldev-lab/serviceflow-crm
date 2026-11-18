@@ -6,6 +6,7 @@ export {
   listClientTags,
   updateClient,
 } from './clients';
+export { getDashboard } from './dashboard';
 export {
   createInvoice,
   getInvoiceDetails,
