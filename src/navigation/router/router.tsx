@@ -38,6 +38,7 @@ const router = createBrowserRouter([
       { path: ROUTE_PATHS.invoiceDetails, element: <InvoiceDetailsPage /> },
       { path: ROUTE_PATHS.team, element: <TeamPage /> },
       { path: ROUTE_PATHS.settings, element: <SettingsPage /> },
+      { path: ROUTE_PATHS.settingsSection, element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

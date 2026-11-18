@@ -15,6 +15,7 @@ export const ROUTE_PATHS = {
   invoiceDetails: '/invoices/:id',
   team: '/team',
   settings: '/settings',
+  settingsSection: '/settings/:section',
 } as const;
 
 export const buildPath = {
