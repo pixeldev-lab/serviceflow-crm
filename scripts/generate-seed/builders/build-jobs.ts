@@ -26,6 +26,8 @@ const WORK_DAY_END = 17 * 60 + 30;
 const TRAVEL_MINUTES = 30;
 const FIRST_JOB_NUMBER = 1001;
 const TODAY_JOBS = 4;
+/** Commercial sites are larger: line item quantities are multiplied within this range. */
+const COMMERCIAL_SCALE: [number, number] = [2, 4];
 
 interface JobsContextInterface {
   random: RandomInterface;
@@ -82,7 +84,9 @@ const getDayWeight = (today: Date, day: number): number => {
 const buildLineItems = (
   random: RandomInterface,
   mainService: ServiceSeedInterface,
+  isCommercial: boolean,
 ): LineItemSeedInterface[] => {
+  const scale = isCommercial ? random.int(COMMERCIAL_SCALE[0], COMMERCIAL_SCALE[1]) : 1;
   const services = [mainService];
 
   if (random.chance(0.35)) {
@@ -98,7 +102,7 @@ const buildLineItems = (
     serviceId: service.id,
     name: service.name,
     unit: service.unit,
-    quantity: random.int(service.quantity[0], service.quantity[1]),
+    quantity: random.int(service.quantity[0], service.quantity[1]) * scale,
     unitPriceCents: service.unitPriceCents,
   }));
 };
@@ -214,7 +218,7 @@ export const buildJobs = (context: JobsContextInterface): JobSeedInterface[] => 
     );
     const clientProperties = properties.filter((property) => property.clientId === client.id);
     const property = random.pick(clientProperties);
-    const lineItems = buildLineItems(random, mainService);
+    const lineItems = buildLineItems(random, mainService, commercialClientIds.has(client.id));
     const durationMinutes = getDuration(lineItems);
 
     const candidateCrewIds = [
