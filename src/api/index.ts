@@ -21,11 +21,13 @@ export {
 } from './invoices';
 export {
   type JobsFiltersType,
+  type MoveJobVariablesInterface,
   useBulkJobsMutation,
   useChangeJobStatusMutation,
   useInfiniteJobsQuery,
   useJobQuery,
   useJobsQuery,
+  useMoveJobMutation,
   useSaveJobMutation,
 } from './jobs';
 export { QueryProvider } from './query-provider';

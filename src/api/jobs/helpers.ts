@@ -1,5 +1,7 @@
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
+import { getMovedJobStatus } from '@shared/helpers';
 import type {
+  CrewInterface,
   DashboardInterface,
   JobDetailsInterface,
   JobListItemInterface,
@@ -23,12 +25,20 @@ const isInfiniteData = (data: JobsListDataType): data is InfiniteData<JobsPageTy
 const withStatus = (item: JobListItemInterface, jobId: string, status: JobStatusType) =>
   item.id === jobId ? { ...item, status } : item;
 
-/** Sets a job's status in every cached list (paged and infinite). */
-export const setStatusInLists = (
+const byDateAndTime = (a: JobListItemInterface, b: JobListItemInterface) =>
+  a.scheduledDate.localeCompare(b.scheduledDate) ||
+  a.startTime.localeCompare(b.startTime) ||
+  a.number - b.number;
+
+/** Replaces a job in every cached list (paged and infinite). */
+const patchJobInLists = (
   queryClient: QueryClient,
   jobId: string,
-  status: JobStatusType,
+  patch: Partial<JobListItemInterface>,
 ) => {
+  const patchItem = (item: JobListItemInterface) =>
+    item.id === jobId ? { ...item, ...patch } : item;
+
   queryClient.setQueriesData<JobsListDataType>({ queryKey: jobsQueryKeys.lists() }, (data) => {
     if (!data) {
       return data;
@@ -37,14 +47,98 @@ export const setStatusInLists = (
     if (isInfiniteData(data)) {
       return {
         ...data,
-        pages: data.pages.map((page) => ({
-          ...page,
-          items: page.items.map((item) => withStatus(item, jobId, status)),
-        })),
+        pages: data.pages.map((page) => ({ ...page, items: page.items.map(patchItem) })),
       };
     }
 
-    return { ...data, items: data.items.map((item) => withStatus(item, jobId, status)) };
+    return { ...data, items: data.items.map(patchItem) };
+  });
+};
+
+/** Sets a job's status in every cached list (paged and infinite). */
+export const setStatusInLists = (queryClient: QueryClient, jobId: string, status: JobStatusType) =>
+  patchJobInLists(queryClient, jobId, { status });
+
+/** The job as it looks after a move: new day and crew, a new job becomes scheduled. */
+export const toMovedJob = (
+  job: JobListItemInterface,
+  scheduledDate: string,
+  crew: CrewInterface | null,
+): JobListItemInterface => ({
+  ...job,
+  scheduledDate,
+  crewId: crew?.id ?? null,
+  crewName: crew?.name ?? null,
+  crewColor: crew?.color ?? null,
+  status: getMovedJobStatus(job.status, crew?.id ?? null),
+});
+
+/**
+ * Moves a job in every cached schedule week: it leaves its old cell and joins the target crew
+ * (or Unassigned) when the new date falls in that week.
+ */
+export const moveJobInSchedule = (queryClient: QueryClient, movedJob: JobListItemInterface) => {
+  queryClient.setQueriesData<ScheduleInterface>({ queryKey: scheduleQueryKeys.all }, (data) => {
+    if (!data) {
+      return data;
+    }
+
+    const isInWeek =
+      movedJob.scheduledDate >= data.weekStart && movedJob.scheduledDate <= data.weekEnd;
+    const place = (jobs: JobListItemInterface[], crewId: string | null) => {
+      const rest = jobs.filter((item) => item.id !== movedJob.id);
+
+      return isInWeek && movedJob.crewId === crewId
+        ? [...rest, movedJob].sort(byDateAndTime)
+        : rest;
+    };
+
+    return {
+      ...data,
+      crews: data.crews.map((crew) => ({ ...crew, jobs: place(crew.jobs, crew.id) })),
+      unassignedJobs: place(data.unassignedJobs, null),
+    };
+  });
+};
+
+/** Day, crew and status of a moved job in every cached list. */
+export const moveJobInLists = (queryClient: QueryClient, movedJob: JobListItemInterface) =>
+  patchJobInLists(queryClient, movedJob.id, {
+    scheduledDate: movedJob.scheduledDate,
+    crewId: movedJob.crewId,
+    crewName: movedJob.crewName,
+    crewColor: movedJob.crewColor,
+    status: movedJob.status,
+  });
+
+export const moveJobInDetails = (
+  queryClient: QueryClient,
+  movedJob: JobListItemInterface,
+  crew: CrewInterface | null,
+) => {
+  queryClient.setQueryData<JobDetailsInterface>(jobsQueryKeys.detail(movedJob.id), (details) => {
+    if (!details) {
+      return details;
+    }
+
+    const isStatusChanged = details.job.status !== movedJob.status;
+
+    return {
+      ...details,
+      crew,
+      job: {
+        ...details.job,
+        scheduledDate: movedJob.scheduledDate,
+        crewId: movedJob.crewId,
+        status: movedJob.status,
+        statusHistory: isStatusChanged
+          ? [
+              ...details.job.statusHistory,
+              { status: movedJob.status, at: new Date().toISOString() },
+            ]
+          : details.job.statusHistory,
+      },
+    };
   });
 };
 

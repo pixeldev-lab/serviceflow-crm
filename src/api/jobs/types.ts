@@ -1,5 +1,5 @@
 import type { JobInputType, JobsListQueryType } from '@shared/schemas';
-import type { JobStatusType } from '@shared/types';
+import type { CrewInterface, JobListItemInterface, JobStatusType } from '@shared/types';
 
 /** List filters without pagination, for the infinite (mobile) list. */
 export type JobsFiltersType = Omit<JobsListQueryType, 'page' | 'pageSize'>;
@@ -13,4 +13,11 @@ export interface SaveJobVariablesInterface {
 export interface ChangeJobStatusVariablesInterface {
   jobId: string;
   status: JobStatusType;
+}
+
+export interface MoveJobVariablesInterface {
+  job: JobListItemInterface;
+  scheduledDate: string;
+  /** Null moves the job to Unassigned. */
+  crew: CrewInterface | null;
 }

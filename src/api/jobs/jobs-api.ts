@@ -1,5 +1,10 @@
 import { API_ROUTES } from '@shared/constants';
-import type { JobInputType, JobsBulkInputType, JobsListQueryType } from '@shared/schemas';
+import type {
+  JobInputType,
+  JobScheduleInputType,
+  JobsBulkInputType,
+  JobsListQueryType,
+} from '@shared/schemas';
 import type {
   BulkJobsResultInterface,
   JobDetailsInterface,
@@ -34,6 +39,13 @@ export const changeJobStatus = (jobId: string, status: JobStatusType) =>
     method: 'PATCH',
     pathParams: { id: jobId },
     body: { status },
+  });
+
+export const moveJob = (jobId: string, input: JobScheduleInputType) =>
+  apiRequest<JobDetailsInterface>(API_ROUTES.jobSchedule, {
+    method: 'PATCH',
+    pathParams: { id: jobId },
+    body: input,
   });
 
 export const bulkUpdateJobs = (input: JobsBulkInputType) =>
