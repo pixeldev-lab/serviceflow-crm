@@ -1,3 +1,28 @@
+.row {
+  cursor: pointer;
+}
+
+.name-button {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--sf-color-text);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--sf-border-radius-sm);
+}
+
+.name-button:hover {
+  color: var(--sf-color-primary-text);
+}
+
+.name-button:focus-visible {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 2px;
+}
+
 .description {
   max-width: 520px;
   margin: 2px 0 0 !important;

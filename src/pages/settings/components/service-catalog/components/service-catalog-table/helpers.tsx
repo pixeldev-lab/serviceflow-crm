@@ -6,18 +6,28 @@ import { SERVICE_CATEGORY_LABELS } from '@/constants';
 import { formatDuration, formatMoney } from '@/helpers';
 
 import styles from './styles.module.css';
+import type { EditServiceHandlerType } from './types';
 
-/** Below this width the table scrolls horizontally inside its card. */
-export const TABLE_MIN_WIDTH = 760;
-
-export const SERVICE_COLUMNS: ColumnsType<ServiceInterface> = [
+/** Table columns; the service name is a button that opens the edit form (the row click too). */
+export const getServiceColumns = (
+  onEdit: EditServiceHandlerType,
+): ColumnsType<ServiceInterface> => [
   {
     title: 'Service',
     dataIndex: 'name',
     width: 330,
     render: (_, service) => (
       <div>
-        <Typography.Text strong>{service.name}</Typography.Text>
+        <button
+          type="button"
+          className={styles.nameButton}
+          onClick={(event) => {
+            event.stopPropagation();
+            onEdit(service);
+          }}
+        >
+          {service.name}
+        </button>
         <Typography.Paragraph type="secondary" ellipsis className={styles.description}>
           {service.description}
         </Typography.Paragraph>
@@ -46,7 +56,14 @@ export const SERVICE_COLUMNS: ColumnsType<ServiceInterface> = [
     title: 'Duration',
     dataIndex: 'durationMinutes',
     align: 'right',
-    width: 120,
+    width: 110,
     render: (_, service) => formatDuration(service.durationMinutes),
+  },
+  {
+    title: 'Status',
+    dataIndex: 'isActive',
+    width: 110,
+    render: (_, service) =>
+      service.isActive ? <Tag color="success">Active</Tag> : <Tag color="default">Inactive</Tag>,
   },
 ];

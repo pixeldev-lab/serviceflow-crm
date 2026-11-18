@@ -1,4 +1,7 @@
+import { PlusOutlined } from '@ant-design/icons';
+import type { ServiceInterface } from '@shared/types';
 import { Button, Card } from 'antd';
+import { useCallback, useState } from 'react';
 
 import { useServicesQuery } from '@/api';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components';
@@ -9,10 +12,12 @@ import {
   CatalogToolbar,
   ServiceCatalogCards,
   ServiceCatalogTable,
+  ServiceFormModal,
 } from './components';
 import { SERVICE_CATALOG_PARAMS_SCHEMA } from './constants';
 import { filterServices, getPageItems } from './helpers';
 import styles from './styles.module.css';
+import type { ServiceEditorStateType } from './types';
 
 export const ServiceCatalog = () => {
   const { isMobile } = useFormFactor();
@@ -21,14 +26,27 @@ export const ServiceCatalog = () => {
   );
   const servicesQuery = useServicesQuery({ includeInactive: true });
   const filteredServices = servicesQuery.data ? filterServices(servicesQuery.data, params) : null;
+  const [editor, setEditor] = useState<ServiceEditorStateType>(null);
 
   const handleRetry = () => {
     void servicesQuery.refetch();
   };
 
+  const handleAdd = () => {
+    setEditor({ service: null });
+  };
+
+  const handleEdit = useCallback((service: ServiceInterface) => {
+    setEditor({ service });
+  }, []);
+
+  const handleCloseEditor = () => {
+    setEditor(null);
+  };
+
   const renderContent = () => {
     if (servicesQuery.isPending) {
-      return <ListSkeleton rows={6} columns={4} />;
+      return <ListSkeleton rows={6} columns={5} />;
     }
 
     if (servicesQuery.isError) {
@@ -46,6 +64,11 @@ export const ServiceCatalog = () => {
         <EmptyState
           title="No services yet"
           description="Add the services you offer to use them in jobs and invoices."
+          action={
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd}>
+              Add service
+            </Button>
+          }
         />
       );
     }
@@ -66,6 +89,7 @@ export const ServiceCatalog = () => {
         <ServiceCatalogCards
           key={`${params.search}|${params.category ?? ''}`}
           services={filteredServices}
+          onEdit={handleEdit}
         />
       );
     }
@@ -77,12 +101,21 @@ export const ServiceCatalog = () => {
         page={params.page}
         pageSize={params.pageSize}
         onPageChange={setPage}
+        onEdit={handleEdit}
       />
     );
   };
 
   return (
-    <Card title="Service catalog" className={styles.card}>
+    <Card
+      title="Service catalog"
+      extra={
+        <Button icon={<PlusOutlined />} onClick={handleAdd}>
+          {isMobile ? 'Add' : 'Add service'}
+        </Button>
+      }
+      className={styles.card}
+    >
       {isMobile ? (
         <CatalogMobileFilters
           params={params}
@@ -98,6 +131,7 @@ export const ServiceCatalog = () => {
         />
       )}
       {renderContent()}
+      {editor && <ServiceFormModal service={editor.service} onClose={handleCloseEditor} />}
     </Card>
   );
 };

@@ -19,3 +19,6 @@ export interface ServiceCatalogFiltersPropsInterface {
   params: ServiceCatalogParamsType;
   setParams: SetListParamsType<ServiceCatalogParamsType>;
 }
+
+/** `null` = closed; `{ service: null }` = adding a new service. */
+export type ServiceEditorStateType = { service: ServiceInterface | null } | null;
