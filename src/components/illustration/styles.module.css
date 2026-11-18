@@ -1,0 +1,83 @@
+/* Default paint: primary line, no fill. Roles below map shapes to theme tokens. */
+.root {
+  display: block;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--sf-color-primary-text);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The same stroke width at every size. */
+.root * {
+  vector-effect: non-scaling-stroke;
+}
+
+.large {
+  width: 160px;
+}
+
+.compact {
+  width: 88px;
+  stroke-width: 1.5px;
+}
+
+.hero {
+  width: 100%;
+}
+
+.root [data-paint='backdrop'] {
+  fill: var(--sf-color-primary-bg);
+  stroke: none;
+}
+
+.root [data-paint='leaf'] {
+  fill: var(--sf-color-primary-border);
+}
+
+.root [data-paint='paper'] {
+  fill: var(--sf-color-bg-container);
+}
+
+.root [data-paint='glass'] {
+  fill: var(--sf-color-bg-container);
+  fill-opacity: 0.7;
+}
+
+.root [data-paint='earth'] {
+  fill: var(--sf-color-border-secondary);
+}
+
+.root [data-paint='muted'] {
+  fill: var(--sf-color-border);
+  stroke: none;
+}
+
+.root [data-paint='muted-line'],
+.root [data-paint='ground'] {
+  stroke: var(--sf-color-border);
+}
+
+.root [data-paint='handle'] {
+  stroke-width: 4px;
+}
+
+.compact [data-paint='handle'] {
+  stroke-width: 3px;
+}
+
+.root [data-paint='accent'] {
+  fill: var(--sf-color-warning-bg);
+  stroke: var(--sf-color-warning);
+}
+
+.root [data-paint='accent-line'] {
+  stroke: var(--sf-color-warning);
+}
+
+.root [data-paint='accent-dash'] {
+  stroke: var(--sf-color-warning);
+  stroke-dasharray: 4 5;
+}
