@@ -49,6 +49,7 @@ export const TeamPage = () => {
     if (team.crews.length === 0) {
       return (
         <EmptyState
+          illustration="team"
           title="No crews yet"
           description="Crews and their members appear here once they are set up."
         />

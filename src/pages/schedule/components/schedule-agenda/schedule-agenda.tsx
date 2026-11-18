@@ -38,6 +38,7 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
       </div>
       {jobs.length === 0 ? (
         <EmptyState
+          illustration="schedule"
           isCompact
           title="No jobs on this day"
           description="Add a job or pick another day."

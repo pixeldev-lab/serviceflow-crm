@@ -1,5 +1,6 @@
 import { Empty, Typography } from 'antd';
 
+import { Illustration } from '../illustration';
 import styles from './styles.module.css';
 import type { EmptyStatePropsInterface } from './types';
 
@@ -9,7 +10,8 @@ export const EmptyState = (props: EmptyStatePropsInterface) => {
   return (
     <div className={isCompact ? styles.compact : styles.root}>
       <Empty
-        image={illustration ?? Empty.PRESENTED_IMAGE_SIMPLE}
+        image={<Illustration name={illustration} size={isCompact ? 'compact' : 'large'} />}
+        classNames={{ image: styles.image }}
         description={
           <span className={styles.text}>
             <Typography.Text strong className={styles.title}>

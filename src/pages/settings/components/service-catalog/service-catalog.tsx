@@ -62,6 +62,7 @@ export const ServiceCatalog = () => {
     if (servicesQuery.data.length === 0) {
       return (
         <EmptyState
+          illustration="services"
           title="No services yet"
           description="Add the services you offer to use them in jobs and invoices."
           action={
@@ -76,6 +77,7 @@ export const ServiceCatalog = () => {
     if (!filteredServices || filteredServices.length === 0) {
       return (
         <EmptyState
+          illustration="search"
           title="No services match your filters"
           description="Try a different search or category."
           action={<Button onClick={resetFilters}>Clear filters</Button>}

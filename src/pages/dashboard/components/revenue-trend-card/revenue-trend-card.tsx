@@ -40,6 +40,7 @@ export const RevenueTrendCard = (props: RevenueTrendCardPropsInterface) => {
     >
       {total === 0 ? (
         <EmptyState
+          illustration="chart"
           isCompact
           title="No payments yet"
           description="Paid invoices of the last months appear here."

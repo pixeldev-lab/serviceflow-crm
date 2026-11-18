@@ -105,12 +105,14 @@ export const JobsListPage = () => {
     if (total === 0) {
       return hasActiveFilters ? (
         <EmptyState
+          illustration="search"
           title="No jobs match your filters"
           description="Try another status, crew or date range."
           action={<Button onClick={resetFilters}>Clear filters</Button>}
         />
       ) : (
         <EmptyState
+          illustration="jobs"
           title="No jobs yet"
           description="Create a job to schedule work for a client."
           action={

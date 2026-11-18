@@ -16,6 +16,7 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
     <Card title="Before & after">
       {groups.length === 0 ? (
         <EmptyState
+          illustration="photos"
           title="No photos for this job"
           description="Crews add before and after photos from the field."
           isCompact

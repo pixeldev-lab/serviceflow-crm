@@ -30,6 +30,7 @@ export const TodayJobsCard = (props: TodayJobsCardPropsInterface) => {
     >
       {jobs.length === 0 ? (
         <EmptyState
+          illustration="schedule"
           isCompact
           title="No jobs today"
           description="Plan work for the week on the schedule."

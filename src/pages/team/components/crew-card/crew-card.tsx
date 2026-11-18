@@ -27,7 +27,7 @@ export const CrewCard = (props: CrewCardPropsInterface) => {
             ))}
           </ul>
         ) : (
-          <EmptyState title="No members yet" isCompact />
+          <EmptyState illustration="team" title="No members yet" isCompact />
         )}
       </div>
     </SectionCard>

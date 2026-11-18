@@ -23,6 +23,7 @@ export const RevenueByServiceCard = (props: RevenueByServiceCardPropsInterface) 
     >
       {segments.length === 0 ? (
         <EmptyState
+          illustration="chart"
           isCompact
           title="No payments yet"
           description="Revenue by service appears once invoices are paid."

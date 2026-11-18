@@ -63,12 +63,14 @@ export const InvoicesListPage = () => {
     if (total === 0) {
       return hasActiveFilters ? (
         <EmptyState
+          illustration="search"
           title="No invoices match your filters"
           description="Try a different search or status."
           action={<Button onClick={resetFilters}>Clear filters</Button>}
         />
       ) : (
         <EmptyState
+          illustration="invoices"
           title="No invoices yet"
           description="Invoices are created from completed jobs."
           action={

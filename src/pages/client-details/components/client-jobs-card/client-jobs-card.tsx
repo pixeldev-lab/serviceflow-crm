@@ -30,6 +30,7 @@ export const ClientJobsCard = (props: ClientJobsCardPropsInterface) => {
     >
       {jobs.length === 0 ? (
         <EmptyState
+          illustration="jobs"
           title="No jobs yet"
           description="Jobs for this client will appear here."
           isCompact

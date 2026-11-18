@@ -27,6 +27,7 @@ export const RecentActivityCard = (props: RecentActivityCardPropsInterface) => {
     <SectionCard id="recent-activity" title="Recent activity" className={styles.card}>
       {activities.length === 0 ? (
         <EmptyState
+          illustration="checklist"
           isCompact
           title="No activity yet"
           description="New jobs, status changes and payments appear here."

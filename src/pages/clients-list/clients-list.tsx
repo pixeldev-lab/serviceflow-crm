@@ -56,12 +56,14 @@ export const ClientsListPage = () => {
     if (total === 0) {
       return hasActiveFilters ? (
         <EmptyState
+          illustration="search"
           title="No clients match your filters"
           description="Try a different search, type or tag."
           action={<Button onClick={resetFilters}>Clear filters</Button>}
         />
       ) : (
         <EmptyState
+          illustration="clients"
           title="No clients yet"
           description="Add your first client to start scheduling jobs."
           action={

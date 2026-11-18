@@ -26,6 +26,7 @@ export const ClientInvoicesCard = (props: ClientInvoicesCardPropsInterface) => {
     <Card title="Invoices">
       {invoices.length === 0 ? (
         <EmptyState
+          illustration="invoices"
           title="No invoices yet"
           description="Invoices appear here once completed jobs are billed."
           isCompact

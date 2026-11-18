@@ -60,6 +60,7 @@ export const JobFormPage = () => {
     if (JOB_LOCKED_STATUSES.includes(job.status)) {
       return (
         <EmptyState
+          illustration="checklist"
           title={`This job is ${JOB_STATUS_LABELS[job.status].toLowerCase()}`}
           description="Completed and cancelled jobs cannot be edited."
           action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
