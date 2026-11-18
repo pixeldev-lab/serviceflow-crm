@@ -1,0 +1,147 @@
+.card :global(.ant-card-body) {
+  padding: 32px 36px;
+}
+
+.document {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--sf-color-border-secondary);
+}
+
+.company {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--sf-color-text-secondary);
+}
+
+.company-name {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--sf-color-primary-text);
+}
+
+.heading {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.heading :global(.ant-tag) {
+  margin: 4px 0 0;
+}
+
+.kind {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--sf-color-text-secondary);
+  text-transform: uppercase;
+}
+
+.number {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px 24px;
+  margin: 0;
+}
+
+.fact {
+  min-width: 0;
+}
+
+.fact dt {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--sf-color-text-secondary);
+  text-transform: uppercase;
+}
+
+.fact dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.footer {
+  padding-top: 20px;
+  color: var(--sf-color-text-secondary);
+  border-top: 1px solid var(--sf-color-border-secondary);
+}
+
+@media (max-width: 767px) {
+  .card :global(.ant-card-body) {
+    padding: 20px 16px;
+  }
+
+  .document {
+    gap: 22px;
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .heading {
+    align-items: flex-start;
+  }
+}
+
+/* Print: plain black on white whatever the theme, no card frame. */
+@media print {
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .card :global(.ant-card-body) {
+    padding: 0;
+  }
+
+  .document,
+  .document * {
+    color: #1f2620 !important;
+    background: transparent !important;
+    border-color: #c9cfc7 !important;
+  }
+
+  .document a {
+    text-decoration: none;
+  }
+}

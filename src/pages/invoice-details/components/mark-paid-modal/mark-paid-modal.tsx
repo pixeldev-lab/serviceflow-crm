@@ -1,0 +1,83 @@
+import { invoicePaymentInputSchema } from '@shared/schemas';
+import { DatePicker, Form, Modal, Typography } from 'antd';
+
+import { isApiRequestError, usePayInvoiceMutation } from '@/api';
+import { formatDate, formatMoney, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import { useToast } from '@/hooks';
+
+import { PAID_DATE_RULE } from './constants';
+import { getInitialValues, isPaymentDateDisabled, toPaymentInput } from './helpers';
+import styles from './styles.module.css';
+import type { MarkPaidFormValuesInterface, MarkPaidModalPropsInterface } from './types';
+
+export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
+  const { invoice, open, onClose } = props;
+  const [form] = Form.useForm<MarkPaidFormValuesInterface>();
+  const toast = useToast();
+  const { mutate, isPending } = usePayInvoiceMutation();
+
+  const handleSubmit = () => {
+    // Read every value from the store: onFinish only passes rendered fields.
+    const parsed = invoicePaymentInputSchema.safeParse(toPaymentInput(form.getFieldsValue(true)));
+
+    if (!parsed.success) {
+      form.setFields(toZodFieldErrors<MarkPaidFormValuesInterface>(parsed.error));
+
+      return;
+    }
+
+    mutate(
+      { invoiceId: invoice.id, input: parsed.data },
+      {
+        onSuccess: () => {
+          toast.success(`${invoice.number} marked as paid.`);
+          onClose();
+        },
+        onError: (error) => {
+          if (isApiRequestError(error) && error.fields.length > 0) {
+            form.setFields(toFormFieldErrors<MarkPaidFormValuesInterface>(error.fields));
+
+            return;
+          }
+
+          toast.error(error);
+        },
+      },
+    );
+  };
+
+  return (
+    <Modal
+      title={`Mark ${invoice.number} as paid`}
+      open={open}
+      onCancel={onClose}
+      onOk={form.submit}
+      okText="Mark as paid"
+      confirmLoading={isPending}
+      destroyOnHidden
+      width={420}
+    >
+      <Typography.Paragraph type="secondary" className={styles.summary}>
+        Record a payment of <strong>{formatMoney(invoice.totalCents)}</strong>. The invoice was
+        issued on {formatDate(invoice.issueDate)}.
+      </Typography.Paragraph>
+      <Form
+        form={form}
+        layout="vertical"
+        requiredMark="optional"
+        initialValues={getInitialValues()}
+        onFinish={handleSubmit}
+        preserve={false}
+      >
+        <Form.Item name="paidDate" label="Payment date" rules={[PAID_DATE_RULE]} required>
+          <DatePicker
+            className={styles.picker}
+            format="MMM D, YYYY"
+            allowClear={false}
+            disabledDate={isPaymentDateDisabled(invoice.issueDate)}
+          />
+        </Form.Item>
+      </Form>
+    </Modal>
+  );
+};

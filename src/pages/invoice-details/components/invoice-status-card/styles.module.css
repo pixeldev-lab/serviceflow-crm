@@ -1,0 +1,48 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 16px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--sf-color-border-secondary);
+}
+
+.amount {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.status :global(.ant-tag) {
+  margin: 0;
+}
+
+.descriptions :global(.ant-descriptions-item-label) {
+  width: 64px;
+  color: var(--sf-color-text-secondary);
+}
+
+.client {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.client :global(.ant-tag) {
+  margin: 0;
+}
+
+.link {
+  overflow-wrap: anywhere;
+}

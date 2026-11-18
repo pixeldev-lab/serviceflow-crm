@@ -1,0 +1,75 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 10px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th + th,
+.table td + td {
+  padding-left: 16px;
+}
+
+.table thead th {
+  padding-top: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--sf-color-text-secondary);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--sf-color-border);
+}
+
+.table tbody td {
+  border-bottom: 1px solid var(--sf-color-border-secondary);
+}
+
+.table .number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.service {
+  font-weight: 600;
+}
+
+.unit {
+  color: var(--sf-color-text-secondary);
+}
+
+/* Totals line up under the amount column. */
+.table tfoot th {
+  padding-bottom: 0;
+  font-weight: 400;
+  color: var(--sf-color-text-secondary);
+  text-align: right;
+}
+
+.table tfoot td {
+  padding-bottom: 0;
+}
+
+.total th,
+.total td {
+  padding-top: 14px;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--sf-color-text) !important;
+}
+
+@media (max-width: 575px) {
+  .table thead th:nth-child(3),
+  .table tbody td:nth-child(3) {
+    display: none;
+  }
+
+  .table tfoot th {
+    text-align: left;
+  }
+}
