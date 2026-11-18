@@ -1,8 +1,6 @@
 import { taxRatePercentTextSchema } from '@shared/schemas';
 import type { CompanyProfileInterface } from '@shared/types';
 
-import type { FormFieldErrorsType } from '@/helpers';
-
 import type { CompanyFormValuesInterface } from './types';
 
 /** 825 → "8.25", 800 → "8". */
@@ -25,12 +23,3 @@ export const toCompanyInput = (values: CompanyFormValuesInterface): Record<strin
 
   return { ...rest, taxRateBps: parsedRate.success ? parsedRate.data : taxRate };
 };
-
-/** Errors of the API field `taxRateBps` belong to the form field `taxRate`. */
-export const toFormErrorFields = (
-  fields: FormFieldErrorsType<CompanyFormValuesInterface>,
-): FormFieldErrorsType<CompanyFormValuesInterface> =>
-  fields.map((field) =>
-    // Names come from API and zod paths, so they are compared as plain strings.
-    String([field.name].flat()[0]) === 'taxRateBps' ? { ...field, name: ['taxRate'] } : field,
-  );
