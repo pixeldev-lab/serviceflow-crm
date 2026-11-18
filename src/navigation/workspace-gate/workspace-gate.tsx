@@ -3,7 +3,7 @@ import { Spin, Typography } from 'antd';
 import { useWorkspaceQuery } from '@/api';
 import { ErrorState } from '@/components';
 
-import styles from './styles.module.css';
+import { FullScreenState } from '../full-screen-state';
 import type { WorkspaceGatePropsInterface } from './types';
 
 /**
@@ -20,18 +20,18 @@ export const WorkspaceGate = (props: WorkspaceGatePropsInterface) => {
 
   if (isPending) {
     return (
-      <div className={styles.screen} aria-busy="true">
+      <FullScreenState isBusy>
         <Spin size="large" />
         <Typography.Text type="secondary">Preparing your demo workspace…</Typography.Text>
-      </div>
+      </FullScreenState>
     );
   }
 
   if (isError) {
     return (
-      <div className={styles.screen}>
+      <FullScreenState>
         <ErrorState error={error} onRetry={handleRetry} isRetrying={isRefetching} />
-      </div>
+      </FullScreenState>
     );
   }
 
