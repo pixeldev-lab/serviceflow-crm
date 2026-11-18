@@ -54,6 +54,13 @@ export const DARK_THEME: ThemeConfig = {
       itemActiveColor: PALETTE.green300,
       itemActiveColorHover: PALETTE.green300,
     },
+    // Same for the selected tab label and its ink bar.
+    Tabs: {
+      itemSelectedColor: PALETTE.green300,
+      itemActiveColor: PALETTE.green300,
+      itemHoverColor: PALETTE.green300,
+      inkBarColor: PALETTE.green300,
+    },
     Menu: {
       ...BASE_THEME.components?.Menu,
       darkItemBg: PALETTE.night900,
