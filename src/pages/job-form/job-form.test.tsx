@@ -1,0 +1,151 @@
+import type { ClientListItemInterface, JobDetailsInterface } from '@shared/types';
+import { screen, waitFor } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import {
+  apiErrorResponse,
+  chooseSelectOption,
+  createClientDetails,
+  createJobListItem,
+  renderPage,
+  SERVICES,
+  stubApi,
+  TEAM,
+} from '@/testing';
+
+import { JobFormPage } from './job-form';
+
+const clientDetails = createClientDetails();
+const PREFILLED_URL = '/jobs/new?clientId=cli_011&date=2026-11-20&crewId=crew_oak';
+
+const CLIENTS_PAGE = {
+  items: [{ ...clientDetails.client, propertiesCount: 1 } as ClientListItemInterface],
+  total: 1,
+  page: 1,
+  pageSize: 20,
+};
+
+// The page reads only the job and the client of the saved details.
+const toSavedDetails = (id: string, number: number) =>
+  ({
+    job: createJobListItem({ id, number }),
+    client: clientDetails.client,
+  }) as unknown as JobDetailsInterface;
+
+const FIELD_ERROR = '.ant-form-item-explain-error';
+
+let api = stubApi({});
+
+const renderJobForm = (url: string) =>
+  renderPage(<JobFormPage />, {
+    path: '/jobs/new',
+    url,
+    routes: { '/jobs/:id': <h1>Job details</h1> },
+  });
+
+const typeQuantity = async (user: UserEvent, index: number, value: string) => {
+  const input = screen.getByRole('textbox', { name: `Quantity ${index}` });
+
+  await user.clear(input);
+  await user.type(input, value);
+};
+
+beforeEach(() => {
+  api = stubApi({
+    'GET /api/services': () => SERVICES,
+    'GET /api/team': () => TEAM,
+    'GET /api/clients': () => CLIENTS_PAGE,
+    'GET /api/clients/:id': () => clientDetails,
+    'POST /api/jobs': () => toSavedDetails('job_new', 1200),
+  });
+});
+
+describe('JobFormPage', () => {
+  it('prefills from the link and picks the only property', async () => {
+    renderJobForm(PREFILLED_URL);
+
+    expect(await screen.findByText('Home — 12 Elm Street, Austin')).toBeInTheDocument();
+    expect(screen.getByText('Aaron Brennan')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Date' })).toHaveValue('Nov 20, 2026');
+    expect(screen.getByText('Oak Crew')).toBeInTheDocument();
+  });
+
+  it('suggests the title and updates line and job totals while typing', async () => {
+    const { user } = renderJobForm(PREFILLED_URL);
+
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Lawn Mowing');
+
+    await typeQuantity(user, 1, '2');
+    await user.click(screen.getByRole('button', { name: /Add service/ }));
+    await chooseSelectOption(user, 'Service 2', 'Hedge Trimming');
+    await typeQuantity(user, 2, '1.5');
+
+    expect(screen.getByText('$130.00')).toBeInTheDocument();
+    expect(screen.getByText('$68.25')).toBeInTheDocument();
+    expect(screen.getByText('Job total').querySelector('strong')).toHaveTextContent('$198.25');
+  });
+
+  it('shows field errors and focuses the first invalid field', async () => {
+    const { user } = renderJobForm('/jobs/new');
+
+    await user.click(screen.getByRole('button', { name: 'Create job' }));
+
+    expect(
+      await screen.findByText('Choose a client', { selector: FIELD_ERROR }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Choose a service', { selector: FIELD_ERROR })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('combobox', { name: 'Client' })).toHaveFocus();
+    });
+    expect(api.find('POST', '/api/jobs')).toHaveLength(0);
+  });
+
+  it('sends the parsed job and opens it after saving', async () => {
+    const { user, router } = renderJobForm(PREFILLED_URL);
+
+    await screen.findByText('Home — 12 Elm Street, Austin');
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    await typeQuantity(user, 1, '1.5');
+    await user.click(screen.getByRole('button', { name: 'Create job' }));
+
+    expect(await screen.findByRole('heading', { name: 'Job details' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/jobs/job_new');
+    expect(api.find('POST', '/api/jobs')[0]?.body).toEqual({
+      clientId: 'cli_011',
+      propertyId: 'prp_011_1',
+      crewId: 'crew_oak',
+      title: 'Lawn Mowing',
+      scheduledDate: '2026-11-20',
+      startTime: '08:00',
+      durationMinutes: 60,
+      priority: 'medium',
+      lineItems: [{ serviceId: 'svc_mowing', quantity: 1.5 }],
+      notes: '',
+    });
+    expect(await screen.findByText('Job #1200 created.')).toBeInTheDocument();
+  });
+
+  it('shows a server field error on its field and stays on the form', async () => {
+    api = stubApi({
+      'GET /api/services': () => SERVICES,
+      'GET /api/team': () => TEAM,
+      'GET /api/clients': () => CLIENTS_PAGE,
+      'GET /api/clients/:id': () => clientDetails,
+      'POST /api/jobs': () =>
+        apiErrorResponse(422, 'VALIDATION_ERROR', 'Some fields are invalid.', [
+          { path: 'lineItems.0.serviceId', message: 'This service is no longer offered' },
+        ]),
+    });
+    const { user, router } = renderJobForm(PREFILLED_URL);
+
+    await screen.findByText('Home — 12 Elm Street, Austin');
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    await user.click(screen.getByRole('button', { name: 'Create job' }));
+
+    expect(await screen.findByText('This service is no longer offered')).toBeInTheDocument();
+    expect(screen.getByText('Please fix the highlighted fields.')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/jobs/new');
+  });
+});
