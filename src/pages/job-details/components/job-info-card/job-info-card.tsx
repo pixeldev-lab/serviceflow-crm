@@ -2,7 +2,7 @@ import { Card, Descriptions } from 'antd';
 import { Link } from 'react-router';
 
 import { ClientTypeTag, CrewTag, JobPriority } from '@/components';
-import { formatDate, formatDuration, getTimeRange } from '@/helpers';
+import { formatDate, formatDuration, getTimeRange, toTelHref } from '@/helpers';
 import { buildPath } from '@/navigation/route-paths';
 
 import styles from './styles.module.css';
@@ -67,7 +67,7 @@ export const JobInfoCard = (props: JobInfoCardPropsInterface) => {
             children: (
               <span className={styles.contact}>
                 <span>{client.contactName}</span>
-                <a href={`tel:${client.phone.replace(/[^\d+]/g, '')}`} className={styles.nowrap}>
+                <a href={toTelHref(client.phone)} className={styles.nowrap}>
                   {client.phone}
                 </a>
               </span>

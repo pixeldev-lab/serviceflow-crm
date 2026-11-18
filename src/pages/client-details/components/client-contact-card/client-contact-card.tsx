@@ -1,7 +1,7 @@
 import { MailOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons';
 import { Card, Tag, Typography } from 'antd';
 
-import { formatDate } from '@/helpers';
+import { formatDate, toTelHref } from '@/helpers';
 
 import styles from './styles.module.css';
 import type { ClientContactCardPropsInterface } from './types';
@@ -22,7 +22,7 @@ export const ClientContactCard = (props: ClientContactCardPropsInterface) => {
         </li>
         <li className={styles.item}>
           <PhoneOutlined aria-hidden="true" className={styles.icon} />
-          <a href={`tel:${client.phone.replace(/[^\d+]/g, '')}`}>{client.phone}</a>
+          <a href={toTelHref(client.phone)}>{client.phone}</a>
         </li>
       </ul>
       {client.tags.length > 0 && (
