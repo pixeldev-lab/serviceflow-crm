@@ -10,4 +10,6 @@ export interface NavigationItemInterface {
 export interface AppNavigationPropsInterface {
   isCollapsed?: boolean;
   onNavigate?: () => void;
+  /** Shows the collapse / expand button (desktop only). */
+  onToggleCollapse?: () => void;
 }

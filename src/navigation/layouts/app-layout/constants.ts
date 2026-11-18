@@ -4,3 +4,6 @@ export const DRAWER_WIDTH = 280;
 
 /** The page content (`main`); the skip link moves focus here. */
 export const MAIN_CONTENT_ID = 'main-content';
+
+/** Remembers whether the desktop sidebar is collapsed (`'true'` / `'false'`). */
+export const SIDER_COLLAPSED_STORAGE_KEY = 'serviceflow:sidebar-collapsed';

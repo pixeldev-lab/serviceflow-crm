@@ -1,0 +1,61 @@
+import { screen } from '@testing-library/react';
+import { Grid } from 'antd';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { renderPage, stubApi } from '@/testing';
+import { ThemeProvider } from '@/theme';
+
+import { AppLayout } from './app-layout';
+import { SIDER_COLLAPSED_STORAGE_KEY } from './constants';
+
+const DESKTOP_SCREENS = { xs: true, sm: true, md: true, lg: true };
+const TABLET_SCREENS = { xs: true, sm: true, md: true, lg: false };
+
+const renderLayout = () =>
+  renderPage(
+    <ThemeProvider>
+      <AppLayout />
+    </ThemeProvider>,
+    { path: '/', url: '/' },
+  );
+
+describe('AppLayout sidebar', () => {
+  beforeEach(() => {
+    stubApi({
+      'GET /api/workspace': () => ({ id: 'ws_1', createdAt: '2026-11-18T10:00:00Z', isNew: false }),
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('collapses and expands on desktop and remembers the choice', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    const { user, unmount } = renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+
+    const expandButton = screen.getByRole('button', { name: 'Expand sidebar' });
+    expect(expandButton).toHaveFocus();
+    expect(screen.queryByText('Collapse')).not.toBeInTheDocument();
+    expect(localStorage.getItem(SIDER_COLLAPSED_STORAGE_KEY)).toBe('true');
+
+    unmount();
+    renderLayout();
+
+    expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
+  });
+
+  it('keeps the compact sidebar on a tablet without a toggle', () => {
+    localStorage.setItem(SIDER_COLLAPSED_STORAGE_KEY, 'false');
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(TABLET_SCREENS);
+    renderLayout();
+
+    expect(screen.queryByRole('button', { name: /sidebar/ })).not.toBeInTheDocument();
+    expect(document.querySelector('.ant-layout-sider-collapsed')).toBeInTheDocument();
+  });
+});

@@ -2,6 +2,7 @@ import { Menu } from 'antd';
 import { useLocation } from 'react-router';
 
 import { AppLogo } from '../app-logo';
+import { SiderToggle } from './components';
 import { MAIN_NAVIGATION_ITEMS, SECONDARY_NAVIGATION_ITEMS } from './constants';
 import { getSelectedKeys, toMenuItems } from './helpers';
 import styles from './styles.module.css';
@@ -11,7 +12,7 @@ const MAIN_MENU_ITEMS = toMenuItems(MAIN_NAVIGATION_ITEMS);
 const SECONDARY_MENU_ITEMS = toMenuItems(SECONDARY_NAVIGATION_ITEMS);
 
 export const AppNavigation = (props: AppNavigationPropsInterface) => {
-  const { isCollapsed = false, onNavigate } = props;
+  const { isCollapsed = false, onNavigate, onToggleCollapse } = props;
   const { pathname } = useLocation();
   const selectedKeys = getSelectedKeys(pathname);
 
@@ -38,6 +39,7 @@ export const AppNavigation = (props: AppNavigationPropsInterface) => {
         items={SECONDARY_MENU_ITEMS}
         onClick={onNavigate}
       />
+      {onToggleCollapse && <SiderToggle isCollapsed={isCollapsed} onToggle={onToggleCollapse} />}
     </nav>
   );
 };

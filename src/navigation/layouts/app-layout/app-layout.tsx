@@ -6,12 +6,16 @@ import { useFormFactor, useResetDemoData } from '@/hooks';
 
 import { AppHeader, AppNavigation, DemoBanner, SkipLink, WelcomeModal } from './components';
 import { DRAWER_WIDTH, MAIN_CONTENT_ID, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from './constants';
+import { getStoredSiderCollapsed, storeSiderCollapsed } from './helpers';
 import styles from './styles.module.css';
 
 export const AppLayout = () => {
-  const { isMobile, isTablet } = useFormFactor();
+  const { isMobile, isTablet, isDesktop } = useFormFactor();
   const handleReset = useResetDemoData();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  // The desktop choice is remembered; a tablet always gets the compact sidebar.
+  const [isSiderCollapsed, setIsSiderCollapsed] = useState(getStoredSiderCollapsed);
+  const isNavigationCollapsed = isTablet || isSiderCollapsed;
   // Closing by Escape or the mask returns focus to the menu button; closing by a link must
   // not, or it would take focus away from the new page's heading.
   const [shouldRestoreFocus, setShouldRestoreFocus] = useState(true);
@@ -25,6 +29,11 @@ export const AppLayout = () => {
 
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
+  };
+
+  const handleSiderToggle = () => {
+    storeSiderCollapsed(!isSiderCollapsed);
+    setIsSiderCollapsed(!isSiderCollapsed);
   };
 
   const handleDrawerNavigate = () => {
@@ -58,10 +67,13 @@ export const AppLayout = () => {
           className={styles.sider}
           width={SIDER_WIDTH}
           collapsedWidth={SIDER_COLLAPSED_WIDTH}
-          collapsed={isTablet}
+          collapsed={isNavigationCollapsed}
           trigger={null}
         >
-          <AppNavigation isCollapsed={isTablet} />
+          <AppNavigation
+            isCollapsed={isNavigationCollapsed}
+            onToggleCollapse={isDesktop ? handleSiderToggle : undefined}
+          />
         </Layout.Sider>
       )}
       <Layout className={styles.main}>
