@@ -4,6 +4,7 @@ export {
   useBackLink,
   useOriginState,
 } from './use-back-link';
+export { useChartPalette } from './use-chart-palette';
 export { useDebouncedValue } from './use-debounced-value';
 export { useFormFactor } from './use-form-factor';
 export { type SetListParamsType, useListQueryParams } from './use-list-query-params';
