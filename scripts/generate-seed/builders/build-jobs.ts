@@ -26,6 +26,9 @@ const WORK_DAY_END = 17 * 60 + 30;
 const TRAVEL_MINUTES = 30;
 const FIRST_JOB_NUMBER = 1001;
 const TODAY_JOBS = 4;
+/** The next week always has open work, so the schedule's current week is never mostly done. */
+const UPCOMING_DAYS = 7;
+const UPCOMING_JOBS_PER_DAY = 3;
 /** Commercial sites are larger: line item quantities are multiplied within this range. */
 const COMMERCIAL_SCALE: [number, number] = [2, 4];
 
@@ -123,12 +126,9 @@ const getStatus = (random: RandomInterface, day: number, startMinute: number): J
     return random.chance(0.07) ? 'cancelled' : 'completed';
   }
 
+  // Today's first jobs are under way and nothing is finished yet, so every card can be moved.
   if (day === 0) {
-    if (startMinute < 9 * 60) {
-      return 'completed';
-    }
-
-    return startMinute < 12 * 60 ? 'in_progress' : 'scheduled';
+    return startMinute < 9 * 60 ? 'in_progress' : 'scheduled';
   }
 
   return random.chance(0.2) ? 'new' : 'scheduled';
@@ -202,13 +202,18 @@ export const buildJobs = (context: JobsContextInterface): JobSeedInterface[] => 
     clients.filter((client) => client.type === 'commercial').map((client) => client.id),
   );
 
-  const sampledDays = Array.from({ length: TARGET_COUNTS.jobs - TODAY_JOBS }, () =>
+  // Today and the next days always have work, whatever weekday the template is cloned on.
+  const fixedDays = [
+    ...Array.from({ length: TODAY_JOBS }, () => 0),
+    ...Array.from(
+      { length: UPCOMING_DAYS * UPCOMING_JOBS_PER_DAY },
+      (_, index) => Math.floor(index / UPCOMING_JOBS_PER_DAY) + 1,
+    ),
+  ];
+  const sampledDays = Array.from({ length: TARGET_COUNTS.jobs - fixedDays.length }, () =>
     pickWeighted(random, days, (day) => getDayWeight(today, day)),
   );
-  // Today always has work, whatever weekday the template is cloned on.
-  const jobDays = [...sampledDays, ...Array.from({ length: TODAY_JOBS }, () => 0)].sort(
-    (first, second) => first - second,
-  );
+  const jobDays = [...sampledDays, ...fixedDays].sort((first, second) => first - second);
 
   const drafts = jobDays.map((day) => {
     const month = getDateForDay(today, day).getUTCMonth();
