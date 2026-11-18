@@ -1,49 +1,53 @@
+import { Spin } from 'antd';
+import { useEffect } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
-import {
-  ClientDetailsPage,
-  ClientFormPage,
-  ClientsListPage,
-  DashboardPage,
-  InvoiceDetailsPage,
-  InvoicesListPage,
-  JobDetailsPage,
-  JobFormPage,
-  JobsListPage,
-  NotFoundPage,
-  SchedulePage,
-  SettingsPage,
-  TeamPage,
-} from '@/pages';
-
+import { FullScreenState } from '../full-screen-state';
 import { AppLayout } from '../layouts';
+import { RouteError } from '../route-error';
 import { ROUTE_PATHS } from '../route-paths';
+import { PAGE_LOADERS } from './constants';
+import { schedulePagePrefetch } from './helpers';
 
 const router = createBrowserRouter([
   {
     element: <AppLayout />,
+    // Shown only while the first page's chunk loads (it starts with the app, in
+    // parallel with the workspace request, so it is rarely visible).
+    hydrateFallbackElement: (
+      <FullScreenState isBusy>
+        <Spin size="large" />
+      </FullScreenState>
+    ),
     children: [
-      { path: ROUTE_PATHS.dashboard, element: <DashboardPage /> },
-      { path: ROUTE_PATHS.jobs, element: <JobsListPage /> },
-      { path: ROUTE_PATHS.jobNew, element: <JobFormPage /> },
-      { path: ROUTE_PATHS.jobDetails, element: <JobDetailsPage /> },
-      { path: ROUTE_PATHS.jobEdit, element: <JobFormPage /> },
-      { path: ROUTE_PATHS.schedule, element: <SchedulePage /> },
-      { path: ROUTE_PATHS.clients, element: <ClientsListPage /> },
-      { path: ROUTE_PATHS.clientNew, element: <ClientFormPage /> },
-      { path: ROUTE_PATHS.clientDetails, element: <ClientDetailsPage /> },
-      { path: ROUTE_PATHS.clientEdit, element: <ClientFormPage /> },
-      { path: ROUTE_PATHS.invoices, element: <InvoicesListPage /> },
-      { path: ROUTE_PATHS.invoiceDetails, element: <InvoiceDetailsPage /> },
-      { path: ROUTE_PATHS.team, element: <TeamPage /> },
-      { path: ROUTE_PATHS.settings, element: <SettingsPage /> },
-      { path: ROUTE_PATHS.settingsSection, element: <SettingsPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        errorElement: <RouteError />,
+        children: [
+          { path: ROUTE_PATHS.dashboard, lazy: { Component: PAGE_LOADERS.dashboard } },
+          { path: ROUTE_PATHS.jobs, lazy: { Component: PAGE_LOADERS.jobsList } },
+          { path: ROUTE_PATHS.jobNew, lazy: { Component: PAGE_LOADERS.jobForm } },
+          { path: ROUTE_PATHS.jobDetails, lazy: { Component: PAGE_LOADERS.jobDetails } },
+          { path: ROUTE_PATHS.jobEdit, lazy: { Component: PAGE_LOADERS.jobForm } },
+          { path: ROUTE_PATHS.schedule, lazy: { Component: PAGE_LOADERS.schedule } },
+          { path: ROUTE_PATHS.clients, lazy: { Component: PAGE_LOADERS.clientsList } },
+          { path: ROUTE_PATHS.clientNew, lazy: { Component: PAGE_LOADERS.clientForm } },
+          { path: ROUTE_PATHS.clientDetails, lazy: { Component: PAGE_LOADERS.clientDetails } },
+          { path: ROUTE_PATHS.clientEdit, lazy: { Component: PAGE_LOADERS.clientForm } },
+          { path: ROUTE_PATHS.invoices, lazy: { Component: PAGE_LOADERS.invoicesList } },
+          { path: ROUTE_PATHS.invoiceDetails, lazy: { Component: PAGE_LOADERS.invoiceDetails } },
+          { path: ROUTE_PATHS.team, lazy: { Component: PAGE_LOADERS.team } },
+          { path: ROUTE_PATHS.settings, lazy: { Component: PAGE_LOADERS.settings } },
+          { path: ROUTE_PATHS.settingsSection, lazy: { Component: PAGE_LOADERS.settings } },
+          { path: '*', lazy: { Component: PAGE_LOADERS.notFound } },
+        ],
+      },
     ],
   },
 ]);
 
 export const AppRouter = () => {
+  useEffect(schedulePagePrefetch, []);
+
   return <RouterProvider router={router} />;
 };
