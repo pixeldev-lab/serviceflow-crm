@@ -7,17 +7,12 @@ import { useNavigate } from 'react-router';
 
 import { isApiRequestError, useSaveJobMutation, useServicesQuery, useTeamQuery } from '@/api';
 import { SegmentedField } from '@/components';
+import { DURATION_OPTIONS } from '@/constants';
 import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
-import {
-  DURATION_OPTIONS,
-  JOB_RULES,
-  NO_CREW_VALUE,
-  PRIORITY_SEGMENTS,
-  TIME_FORMAT,
-} from '../../constants';
+import { JOB_RULES, NO_CREW_VALUE, PRIORITY_SEGMENTS, TIME_FORMAT } from '../../constants';
 import { getNewJobValues, toFormValues, toJobInputValues } from '../../helpers';
 import type { JobFormValuesInterface } from '../../types';
 import { ClientPropertyFields } from '../client-property-fields';

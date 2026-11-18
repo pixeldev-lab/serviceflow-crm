@@ -1,8 +1,8 @@
 import { JOB_PRIORITIES } from '@shared/constants';
-import { jobInputBaseSchema, JOB_LIMITS, lineItemInputSchema } from '@shared/schemas';
+import { jobInputBaseSchema, lineItemInputSchema } from '@shared/schemas';
 
 import { JOB_PRIORITY_LABELS } from '@/constants';
-import { createZodRule, formatDuration } from '@/helpers';
+import { createZodRule } from '@/helpers';
 
 import type { LineItemFormValuesInterface } from './types';
 
@@ -29,21 +29,6 @@ export const PRIORITY_SEGMENTS = JOB_PRIORITIES.map((priority) => ({
   value: priority,
   label: JOB_PRIORITY_LABELS[priority],
 }));
-
-/** 15 minutes to 10 hours in 15-minute steps. */
-export const DURATION_OPTIONS = Array.from(
-  {
-    length:
-      (JOB_LIMITS.maxDurationMinutes - JOB_LIMITS.minDurationMinutes) /
-        JOB_LIMITS.durationStepMinutes +
-      1,
-  },
-  (_, index) => {
-    const minutes = JOB_LIMITS.minDurationMinutes + index * JOB_LIMITS.durationStepMinutes;
-
-    return { value: minutes, label: formatDuration(minutes) };
-  },
-);
 
 export const DEFAULT_DURATION_MINUTES = 60;
 
