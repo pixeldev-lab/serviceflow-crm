@@ -1,10 +1,10 @@
 import { addDays } from '@shared/helpers';
 import type { DashboardComparisonInterface, DashboardInterface } from '@shared/types';
 
-import { formatMoney, pluralize } from '@/helpers';
+import { buildListPath, formatMoney, pluralize } from '@/helpers';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
-import { buildListPath, getPercentChange } from '../../helpers';
+import { getPercentChange } from '../../helpers';
 import { AVERAGE_JOB_VALUE_DAYS } from './constants';
 import type { KpiCardInterface, KpiChangeInterface } from './types';
 

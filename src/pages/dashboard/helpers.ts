@@ -1,5 +1,3 @@
-import { type SearchParamsRecordType, toSearchParams } from '@shared/helpers';
-
 const COMPACT_MONEY_FORMAT = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -27,10 +25,6 @@ export const getPercentChange = (current: number, previous: number): number | nu
 /** Share in percent of a total, rounded; 0 for an empty total. */
 export const getShare = (value: number, total: number): number =>
   total > 0 ? Math.round((value / total) * 100) : 0;
-
-/** A list page with filters in the URL, as the list query schemas parse them. */
-export const buildListPath = (path: string, params: SearchParamsRecordType): string =>
-  `${path}?${toSearchParams(params).toString()}`;
 
 const MONTH_SHORT_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
 
