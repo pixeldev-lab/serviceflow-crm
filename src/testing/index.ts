@@ -2,6 +2,7 @@ export { chooseSelectOption } from './choose-select-option';
 export { createTestQueryClient } from './create-test-query-client';
 export {
   createClientDetails,
+  createClientProperty,
   createJobListItem,
   HEDGE_SERVICE,
   MOWING_SERVICE,
