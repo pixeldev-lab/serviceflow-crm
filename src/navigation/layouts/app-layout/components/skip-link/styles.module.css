@@ -1,0 +1,18 @@
+/* Hidden above the page until focused with the keyboard. */
+.link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1200;
+  padding: 8px 16px;
+  border-radius: var(--sf-border-radius);
+  background: var(--sf-color-primary);
+  color: var(--sf-color-text-light-solid);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 16px));
+}
+
+.link:focus-visible {
+  transform: none;
+}

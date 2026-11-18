@@ -6,8 +6,10 @@ export {
 } from './use-back-link';
 export { useChartPalette } from './use-chart-palette';
 export { useDebouncedValue } from './use-debounced-value';
+export { useDocumentTitle } from './use-document-title';
 export { useFormFactor } from './use-form-factor';
 export { type SetListParamsType, useListQueryParams } from './use-list-query-params';
+export { usePageHeadingFocus } from './use-page-heading-focus';
 export { useResetDemoData } from './use-reset-demo-data';
 export { useThemeMode } from './use-theme-mode';
 export { useToast } from './use-toast';

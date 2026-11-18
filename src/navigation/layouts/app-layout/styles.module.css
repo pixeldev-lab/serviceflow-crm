@@ -20,6 +20,11 @@
   padding: 24px;
 }
 
+/* Focused by the skip link (not a control), so no focus ring. */
+.content:focus {
+  outline: none;
+}
+
 .container {
   width: 100%;
   max-width: 1440px;

@@ -66,6 +66,7 @@ export const ClientDetailsPage = () => {
     <div className={styles.page}>
       <PageHeader
         eyebrow={<BackLink link={backLink} />}
+        documentTitle={client.name}
         title={
           <span className={styles.title}>
             <ClientAvatar name={client.name} type={client.type} size={44} />

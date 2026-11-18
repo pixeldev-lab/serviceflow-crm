@@ -56,6 +56,7 @@ export const InvoiceDetailsPage = () => {
       <div className={styles.screenOnly}>
         <PageHeader
           eyebrow={<BackLink link={backLink} />}
+          documentTitle={invoice.number}
           title={
             <span className={styles.title}>
               <span>{invoice.number}</span>

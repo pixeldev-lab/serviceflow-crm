@@ -25,6 +25,11 @@
   letter-spacing: -0.02em;
 }
 
+/* Focused by the app after a navigation (not a control), so no focus ring. */
+.title:focus {
+  outline: none;
+}
+
 .description {
   font-size: 14px;
 }

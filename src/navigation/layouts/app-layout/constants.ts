@@ -1,3 +1,6 @@
 export const SIDER_WIDTH = 248;
 export const SIDER_COLLAPSED_WIDTH = 72;
 export const DRAWER_WIDTH = 280;
+
+/** The page content (`main`); the skip link moves focus here. */
+export const MAIN_CONTENT_ID = 'main-content';

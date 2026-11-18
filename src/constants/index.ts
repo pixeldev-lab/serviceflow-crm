@@ -1,3 +1,4 @@
+export { APP_NAME } from './app-name';
 export { DURATION_OPTIONS } from './duration-options';
 export { CLIENT_TYPE_LABELS } from './client-type-labels';
 export { INVOICE_STATUS_LABELS } from './invoice-status-labels';

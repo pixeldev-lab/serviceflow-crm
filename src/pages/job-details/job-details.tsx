@@ -65,6 +65,7 @@ export const JobDetailsPage = () => {
     <div className={styles.page}>
       <PageHeader
         eyebrow={<BackLink link={backLink} />}
+        documentTitle={`Job #${job.number}`}
         title={
           <span className={styles.title}>
             <Typography.Text type="secondary" className={styles.number}>

@@ -51,6 +51,7 @@ export const SettingsPage = () => {
     <>
       <PageHeader
         title="Settings"
+        documentTitle={`${activeSection.label} · Settings`}
         description="Company profile, service catalog, theme and demo data."
       />
       <Tabs
