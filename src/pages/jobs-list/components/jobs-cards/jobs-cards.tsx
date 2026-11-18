@@ -9,6 +9,7 @@ import {
   JobStatusTag,
 } from '@/components';
 import { formatDate, formatMoney, pluralize } from '@/helpers';
+import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
 import styles from './styles.module.css';
@@ -26,6 +27,7 @@ export const JobsCards = (props: JobsCardsPropsInterface) => {
     onToggleSelecting,
     onToggleJob,
   } = props;
+  const linkState = useOriginState('Jobs');
   const countLabel = pluralize(total, 'job');
 
   return (
@@ -92,7 +94,11 @@ export const JobsCards = (props: JobsCardsPropsInterface) => {
                 <div className={styles.card}>
                   <div className={styles.titleRow}>
                     {/* The link stretches over the whole card; the status control sits above it. */}
-                    <Link to={buildPath.jobDetails(job.id)} className={styles.titleLink}>
+                    <Link
+                      to={buildPath.jobDetails(job.id)}
+                      state={linkState}
+                      className={styles.titleLink}
+                    >
                       {job.title}
                     </Link>
                     <span className={styles.status}>

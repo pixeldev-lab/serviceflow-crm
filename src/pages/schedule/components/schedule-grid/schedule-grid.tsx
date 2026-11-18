@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 
 import { CrewTag } from '@/components';
 import { pluralize } from '@/helpers';
+import { useOriginState } from '@/hooks';
 
 import { buildNewJobPath, formatDayLabel, formatDayNumber, formatWeekday } from '../../helpers';
 import { ScheduleJobCard } from './components';
@@ -17,6 +18,7 @@ import type { ScheduleGridPropsInterface } from './types';
 export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
   const { schedule, today, isFetching } = props;
   const navigate = useNavigate();
+  const originState = useOriginState('Schedule');
   const dates = getWeekDates(schedule.weekStart);
   const rows = getScheduleRows(schedule);
 
@@ -75,7 +77,7 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
                 // Cards and the add button handle their own clicks; the rest of the cell adds a job.
                 const handleCellClick = (event: MouseEvent<HTMLTableCellElement>) => {
                   if (!(event.target as HTMLElement).closest('a, button')) {
-                    void navigate(newJobPath);
+                    void navigate(newJobPath, { state: originState });
                   }
                 };
 
@@ -98,7 +100,7 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
                       type="button"
                       className={styles.add}
                       aria-label={`Add job: ${row.name ?? 'Unassigned'}, ${formatDayLabel(date)}`}
-                      onClick={() => void navigate(newJobPath)}
+                      onClick={() => void navigate(newJobPath, { state: originState })}
                     >
                       <PlusOutlined aria-hidden="true" />
                     </button>

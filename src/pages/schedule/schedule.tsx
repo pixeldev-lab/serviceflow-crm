@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useScheduleQuery } from '@/api';
 import { ErrorState, ListSkeleton, PageHeader } from '@/components';
 import { pluralize } from '@/helpers';
-import { useFormFactor } from '@/hooks';
+import { useFormFactor, useOriginState } from '@/hooks';
 
 import {
   ScheduleAgenda,
@@ -20,6 +20,7 @@ import styles from './styles.module.css';
 
 export const SchedulePage = () => {
   const navigate = useNavigate();
+  const originState = useOriginState('Schedule');
   const { isMobile } = useFormFactor();
   const [searchParams, setSearchParams] = useSearchParams();
   const today = getTodayUtc();
@@ -82,7 +83,9 @@ export const SchedulePage = () => {
             <Button
               type="primary"
               icon={<PlusOutlined />}
-              onClick={() => void navigate(buildNewJobPath({ date: selectedDate }))}
+              onClick={() =>
+                void navigate(buildNewJobPath({ date: selectedDate }), { state: originState })
+              }
             >
               New job
             </Button>

@@ -9,7 +9,7 @@ import { isApiRequestError, useSaveJobMutation, useServicesQuery, useTeamQuery }
 import { SegmentedField } from '@/components';
 import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
-import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
+import { buildPath } from '@/navigation/route-paths';
 
 import {
   DURATION_OPTIONS,
@@ -26,7 +26,7 @@ import styles from './styles.module.css';
 import type { JobFormContentPropsInterface } from './types';
 
 export const JobFormContent = (props: JobFormContentPropsInterface) => {
-  const { details, prefill } = props;
+  const { details, prefill, backLink } = props;
   const [form] = Form.useForm<JobFormValuesInterface>();
   const navigate = useNavigate();
   const toast = useToast();
@@ -54,9 +54,14 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   // Navigate after the guard has seen `isDirty = false`, so saving never asks to discard.
   useEffect(() => {
     if (savedJobId) {
-      void navigate(buildPath.jobDetails(savedJobId), { replace: true });
+      // Edit returns to the job with the job's own origin; a new job takes the form's origin
+      // (schedule → new job → saved job → back to the schedule).
+      void navigate(buildPath.jobDetails(savedJobId), {
+        replace: true,
+        state: jobId ? backLink.state : backLink.routeState,
+      });
     }
-  }, [navigate, savedJobId]);
+  }, [backLink, jobId, navigate, savedJobId]);
 
   const handleValuesChange = (changed: Partial<JobFormValuesInterface>) => {
     setIsDirty(true);
@@ -75,7 +80,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   };
 
   const handleCancel = () => {
-    void navigate(jobId ? buildPath.jobDetails(jobId) : ROUTE_PATHS.jobs);
+    void navigate(backLink.path, { state: backLink.state });
   };
 
   const handleFinish = async () => {

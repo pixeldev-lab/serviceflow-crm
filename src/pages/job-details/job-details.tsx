@@ -1,11 +1,12 @@
-import { ArrowLeftOutlined, EditOutlined } from '@ant-design/icons';
+import { EditOutlined } from '@ant-design/icons';
 import { JOB_LOCKED_STATUSES } from '@shared/constants';
 import { Button, Tooltip, Typography } from 'antd';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import { isApiRequestError, useJobQuery } from '@/api';
-import { ErrorState, JobStatusControl, PageHeader } from '@/components';
+import { BackLink, ErrorState, JobStatusControl, PageHeader } from '@/components';
 import { formatDate, getTimeRange } from '@/helpers';
+import { useBackLink, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
@@ -23,17 +24,19 @@ export const JobDetailsPage = () => {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const jobQuery = useJobQuery(id);
+  const backLink = useBackLink(ROUTE_PATHS.jobs, 'Jobs');
+  const originState = useOriginState(jobQuery.data ? `Job #${jobQuery.data.job.number}` : 'Job');
 
   const handleEdit = () => {
-    void navigate(buildPath.jobEdit(id));
+    void navigate(buildPath.jobEdit(id), { state: originState });
   };
 
   const handleRetry = () => {
     void jobQuery.refetch();
   };
 
-  const handleBackToJobs = () => {
-    void navigate(ROUTE_PATHS.jobs);
+  const handleBack = () => {
+    void navigate(backLink.path, { state: backLink.state });
   };
 
   if (jobQuery.isPending) {
@@ -48,7 +51,7 @@ export const JobDetailsPage = () => {
         error={jobQuery.error}
         onRetry={isNotFound ? undefined : handleRetry}
         isRetrying={jobQuery.isRefetching}
-        action={<Button onClick={handleBackToJobs}>Back to jobs</Button>}
+        action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
       />
     );
   }
@@ -60,11 +63,7 @@ export const JobDetailsPage = () => {
   return (
     <div className={styles.page}>
       <PageHeader
-        eyebrow={
-          <Link to={ROUTE_PATHS.jobs} className={styles.back}>
-            <ArrowLeftOutlined aria-hidden="true" /> Jobs
-          </Link>
-        }
+        eyebrow={<BackLink link={backLink} />}
         title={
           <span className={styles.title}>
             <Typography.Text type="secondary" className={styles.number}>
@@ -113,13 +112,17 @@ export const JobDetailsPage = () => {
         </div>
         <div className={styles.column}>
           <div className={styles.infoSlot}>
-            <JobInfoCard details={details} />
+            <JobInfoCard details={details} linkState={originState} />
           </div>
           <div className={styles.timelineSlot}>
             <JobTimelineCard history={job.statusHistory} />
           </div>
           <div className={styles.invoiceSlot}>
-            <JobInvoiceCard invoice={details.invoice} jobStatus={job.status} />
+            <JobInvoiceCard
+              invoice={details.invoice}
+              jobStatus={job.status}
+              linkState={originState}
+            />
           </div>
         </div>
       </div>

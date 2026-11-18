@@ -1,9 +1,10 @@
-import { ArrowLeftOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import { isApiRequestError, useClientQuery } from '@/api';
-import { ClientAvatar, ClientTypeTag, ErrorState, PageHeader } from '@/components';
+import { BackLink, ClientAvatar, ClientTypeTag, ErrorState, PageHeader } from '@/components';
+import { useBackLink, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
@@ -20,24 +21,26 @@ export const ClientDetailsPage = () => {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const clientQuery = useClientQuery(id);
+  const backLink = useBackLink(ROUTE_PATHS.clients, 'Clients');
+  const originState = useOriginState(clientQuery.data?.client.name ?? 'Client');
 
   const handleEdit = () => {
-    void navigate(buildPath.clientEdit(id));
+    void navigate(buildPath.clientEdit(id), { state: originState });
   };
 
   const handleNewJob = () => {
-    void navigate(`${ROUTE_PATHS.jobNew}?clientId=${encodeURIComponent(id)}`);
+    void navigate(`${ROUTE_PATHS.jobNew}?clientId=${encodeURIComponent(id)}`, {
+      state: originState,
+    });
+  };
+
+  const handleBack = () => {
+    void navigate(backLink.path, { state: backLink.state });
   };
 
   const handleRetry = () => {
     void clientQuery.refetch();
   };
-
-  const backLink = (
-    <Link to={ROUTE_PATHS.clients} className={styles.back}>
-      <ArrowLeftOutlined aria-hidden="true" /> Clients
-    </Link>
-  );
 
   if (clientQuery.isPending) {
     return <ClientDetailsSkeleton />;
@@ -52,7 +55,7 @@ export const ClientDetailsPage = () => {
         error={clientQuery.error}
         onRetry={isNotFound ? undefined : handleRetry}
         isRetrying={clientQuery.isRefetching}
-        action={<Button onClick={() => void navigate(ROUTE_PATHS.clients)}>Back to clients</Button>}
+        action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
       />
     );
   }
@@ -62,7 +65,7 @@ export const ClientDetailsPage = () => {
   return (
     <div className={styles.page}>
       <PageHeader
-        eyebrow={backLink}
+        eyebrow={<BackLink link={backLink} />}
         title={
           <span className={styles.title}>
             <ClientAvatar name={client.name} type={client.type} size={44} />
@@ -95,8 +98,13 @@ export const ClientDetailsPage = () => {
       <ClientStats stats={stats} />
       <div className={styles.columns}>
         <div className={styles.column}>
-          <ClientJobsCard jobs={jobs} properties={properties} onNewJob={handleNewJob} />
-          <ClientInvoicesCard invoices={invoices} />
+          <ClientJobsCard
+            jobs={jobs}
+            linkState={originState}
+            properties={properties}
+            onNewJob={handleNewJob}
+          />
+          <ClientInvoicesCard invoices={invoices} linkState={originState} />
         </div>
         <div className={styles.column}>
           <ClientContactCard client={client} />

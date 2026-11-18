@@ -9,12 +9,16 @@ import styles from './styles.module.css';
 import type { JobInvoiceCardPropsInterface } from './types';
 
 export const JobInvoiceCard = (props: JobInvoiceCardPropsInterface) => {
-  const { invoice, jobStatus } = props;
+  const { invoice, jobStatus, linkState } = props;
 
   return (
     <Card title="Invoice">
       {invoice ? (
-        <Link to={buildPath.invoiceDetails(invoice.id)} className={styles.invoice}>
+        <Link
+          to={buildPath.invoiceDetails(invoice.id)}
+          state={linkState}
+          className={styles.invoice}
+        >
           <span className={styles.row}>
             <Typography.Text strong>{invoice.number}</Typography.Text>
             <InvoiceStatusTag status={invoice.status} />

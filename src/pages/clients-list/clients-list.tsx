@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 
 import { useClientsQuery, useClientTagsQuery, useInfiniteClientsQuery } from '@/api';
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components';
-import { useFormFactor, useListQueryParams } from '@/hooks';
+import { useFormFactor, useListQueryParams, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import { ClientsCards, ClientsMobileFilters, ClientsTable, ClientsToolbar } from './components';
@@ -14,6 +14,7 @@ import styles from './styles.module.css';
 
 export const ClientsListPage = () => {
   const navigate = useNavigate();
+  const originState = useOriginState('Clients');
   const { isMobile } = useFormFactor();
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
     useListQueryParams(clientsListQuerySchema);
@@ -26,7 +27,7 @@ export const ClientsListPage = () => {
   const tags = tagsQuery.data ?? [];
 
   const handleNewClient = () => {
-    void navigate(ROUTE_PATHS.clientNew);
+    void navigate(ROUTE_PATHS.clientNew, { state: originState });
   };
 
   const handleRetry = () => {

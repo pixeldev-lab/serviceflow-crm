@@ -1,13 +1,12 @@
-import { ArrowLeftOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import { useClientQuery } from '@/api';
-import { ErrorState, FormSkeleton, PageHeader } from '@/components';
+import { BackLink, ErrorState, FormSkeleton, PageHeader } from '@/components';
+import { useBackLink } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import { ClientFormContent } from './components';
-import styles from './styles.module.css';
 
 /** `/clients/new` and `/clients/:id/edit`. */
 export const ClientFormPage = () => {
@@ -15,19 +14,23 @@ export const ClientFormPage = () => {
   const navigate = useNavigate();
   const clientQuery = useClientQuery(id);
   const isEdit = Boolean(id);
-  const backTo = id ? buildPath.clientDetails(id) : ROUTE_PATHS.clients;
+  // Edit is opened from client details, which passes its own origin.
+  const backLink = useBackLink(
+    id ? buildPath.clientDetails(id) : ROUTE_PATHS.clients,
+    id ? (clientQuery.data?.client.name ?? 'Client') : 'Clients',
+  );
 
   const handleRetry = () => {
     void clientQuery.refetch();
   };
 
-  const handleBackToClients = () => {
-    void navigate(ROUTE_PATHS.clients);
+  const handleBack = () => {
+    void navigate(backLink.path, { state: backLink.state });
   };
 
   const renderContent = () => {
     if (!isEdit) {
-      return <ClientFormContent />;
+      return <ClientFormContent backLink={backLink} />;
     }
 
     if (clientQuery.isPending) {
@@ -40,24 +43,25 @@ export const ClientFormPage = () => {
           error={clientQuery.error}
           onRetry={handleRetry}
           isRetrying={clientQuery.isRefetching}
-          action={<Button onClick={handleBackToClients}>Back to clients</Button>}
+          action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
         />
       );
     }
 
     // Keyed by client, so switching clients starts from fresh initial values.
-    return <ClientFormContent key={clientQuery.data.client.id} details={clientQuery.data} />;
+    return (
+      <ClientFormContent
+        key={clientQuery.data.client.id}
+        details={clientQuery.data}
+        backLink={backLink}
+      />
+    );
   };
 
   return (
     <>
       <PageHeader
-        eyebrow={
-          <Link to={backTo} className={styles.back}>
-            <ArrowLeftOutlined aria-hidden="true" />{' '}
-            {isEdit ? (clientQuery.data?.client.name ?? 'Client') : 'Clients'}
-          </Link>
-        }
+        eyebrow={<BackLink link={backLink} />}
         title={isEdit ? 'Edit client' : 'New client'}
         description={
           isEdit

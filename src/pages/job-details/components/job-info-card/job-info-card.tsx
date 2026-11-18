@@ -9,7 +9,7 @@ import styles from './styles.module.css';
 import type { JobInfoCardPropsInterface } from './types';
 
 export const JobInfoCard = (props: JobInfoCardPropsInterface) => {
-  const { details } = props;
+  const { details, linkState } = props;
   const { job, client, property, crew } = details;
 
   return (
@@ -25,7 +25,9 @@ export const JobInfoCard = (props: JobInfoCardPropsInterface) => {
             label: 'Client',
             children: (
               <span className={styles.client}>
-                <Link to={buildPath.clientDetails(client.id)}>{client.name}</Link>
+                <Link to={buildPath.clientDetails(client.id)} state={linkState}>
+                  {client.name}
+                </Link>
                 <ClientTypeTag type={client.type} />
               </span>
             ),

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { CrewTag, EmptyState, JobPriority, JobStatusControl } from '@/components';
 import { getTimeRange, pluralize } from '@/helpers';
+import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
 import { buildNewJobPath, formatDayLabel } from '../../helpers';
@@ -15,6 +16,7 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
   const { date, jobs } = props;
   const navigate = useNavigate();
   const newJobPath = buildNewJobPath({ date });
+  const originState = useOriginState('Schedule');
 
   return (
     <section className={styles.root} aria-labelledby="schedule-agenda-title">
@@ -27,7 +29,10 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
             {pluralize(jobs.length, 'job')}
           </Typography.Text>
         </div>
-        <Button icon={<PlusOutlined />} onClick={() => void navigate(newJobPath)}>
+        <Button
+          icon={<PlusOutlined />}
+          onClick={() => void navigate(newJobPath, { state: originState })}
+        >
           Add job
         </Button>
       </div>
@@ -48,7 +53,11 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
                 <CrewTag name={job.crewName} color={job.crewColor} />
               </div>
               {/* The link stretches over the whole card; the status control sits above it. */}
-              <Link to={buildPath.jobDetails(job.id)} className={styles.titleLink}>
+              <Link
+                to={buildPath.jobDetails(job.id)}
+                state={originState}
+                className={styles.titleLink}
+              >
                 {job.title}
               </Link>
               <Typography.Text type="secondary" className={styles.line} ellipsis>

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { ClientAvatar, ClientTypeTag, InfiniteScrollFooter } from '@/components';
 import { formatDate, formatMoney, pluralize } from '@/helpers';
+import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
 import styles from './styles.module.css';
@@ -10,6 +11,7 @@ import type { ClientsCardsPropsInterface } from './types';
 
 export const ClientsCards = (props: ClientsCardsPropsInterface) => {
   const { clients, total, hasMore, isLoadingMore, onLoadMore } = props;
+  const linkState = useOriginState('Clients');
   const countLabel = pluralize(total, 'client');
 
   return (
@@ -20,7 +22,7 @@ export const ClientsCards = (props: ClientsCardsPropsInterface) => {
       <ul className={styles.list}>
         {clients.map((client) => (
           <li key={client.id}>
-            <Link to={buildPath.clientDetails(client.id)} className={styles.card}>
+            <Link to={buildPath.clientDetails(client.id)} state={linkState} className={styles.card}>
               <div className={styles.header}>
                 <ClientAvatar name={client.name} type={client.type} />
                 <div className={styles.title}>

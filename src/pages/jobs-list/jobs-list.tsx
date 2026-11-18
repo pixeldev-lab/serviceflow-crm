@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router';
 
 import { useInfiniteJobsQuery, useJobsQuery, useTeamQuery } from '@/api';
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components';
-import { useFormFactor, useListQueryParams } from '@/hooks';
+import { useFormFactor, useListQueryParams, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
@@ -25,6 +25,7 @@ import type { JobsSelectionInterface } from './types';
 
 export const JobsListPage = () => {
   const navigate = useNavigate();
+  const originState = useOriginState('Jobs');
   const { isMobile } = useFormFactor();
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
     useListQueryParams(jobsListQuerySchema);
@@ -75,7 +76,7 @@ export const JobsListPage = () => {
   };
 
   const handleNewJob = () => {
-    void navigate(ROUTE_PATHS.jobNew);
+    void navigate(ROUTE_PATHS.jobNew, { state: originState });
   };
 
   const handleRetry = () => {

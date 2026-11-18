@@ -20,7 +20,7 @@ const getSecondary = (invoice: ClientInvoiceSummaryInterface): string => {
 };
 
 export const ClientInvoicesCard = (props: ClientInvoicesCardPropsInterface) => {
-  const { invoices } = props;
+  const { invoices, linkState } = props;
 
   return (
     <Card title="Invoices">
@@ -36,6 +36,7 @@ export const ClientInvoicesCard = (props: ClientInvoicesCardPropsInterface) => {
             <HistoryRow
               key={invoice.id}
               to={buildPath.invoiceDetails(invoice.id)}
+              state={linkState}
               title={invoice.number}
               secondary={getSecondary(invoice)}
               status={<InvoiceStatusTag status={invoice.status} />}

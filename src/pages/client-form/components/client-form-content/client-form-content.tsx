@@ -7,7 +7,7 @@ import { isApiRequestError, useClientTagsQuery, useSaveClientMutation } from '@/
 import { SegmentedField } from '@/components';
 import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
-import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
+import { buildPath } from '@/navigation/route-paths';
 
 import { CLIENT_RULES, CLIENT_TYPE_SEGMENTS, NEW_CLIENT_VALUES } from '../../constants';
 import { toFormValues } from '../../helpers';
@@ -17,7 +17,7 @@ import styles from './styles.module.css';
 import type { ClientFormContentPropsInterface } from './types';
 
 export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
-  const { details } = props;
+  const { details, backLink } = props;
   const [form] = Form.useForm<ClientFormValuesInterface>();
   const navigate = useNavigate();
   const toast = useToast();
@@ -42,16 +42,20 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
   // Navigate after the guard has seen `isDirty = false`, so saving never asks to discard.
   useEffect(() => {
     if (savedClientId) {
-      void navigate(buildPath.clientDetails(savedClientId), { replace: true });
+      // Edit returns to the client with the client's own origin; a new client takes the form's.
+      void navigate(buildPath.clientDetails(savedClientId), {
+        replace: true,
+        state: clientId ? backLink.state : backLink.routeState,
+      });
     }
-  }, [navigate, savedClientId]);
+  }, [backLink, clientId, navigate, savedClientId]);
 
   const handleValuesChange = () => {
     setIsDirty(true);
   };
 
   const handleCancel = () => {
-    void navigate(clientId ? buildPath.clientDetails(clientId) : ROUTE_PATHS.clients);
+    void navigate(backLink.path, { state: backLink.state });
   };
 
   const handleFinish = async () => {

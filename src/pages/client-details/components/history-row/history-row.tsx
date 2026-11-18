@@ -6,11 +6,11 @@ import type { HistoryRowPropsInterface } from './types';
 
 /** One linked row in the job history and invoices lists. */
 export const HistoryRow = (props: HistoryRowPropsInterface) => {
-  const { to, title, secondary, status, amount } = props;
+  const { to, state, title, secondary, status, amount } = props;
 
   return (
     <li>
-      <Link to={to} className={styles.row}>
+      <Link to={to} state={state} className={styles.row}>
         <div className={styles.main}>
           <Typography.Text strong ellipsis>
             {title}

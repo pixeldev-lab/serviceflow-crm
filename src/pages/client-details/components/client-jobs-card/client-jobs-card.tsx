@@ -10,7 +10,7 @@ import styles from './styles.module.css';
 import type { ClientJobsCardPropsInterface } from './types';
 
 export const ClientJobsCard = (props: ClientJobsCardPropsInterface) => {
-  const { jobs, properties, onNewJob } = props;
+  const { jobs, linkState, properties, onNewJob } = props;
   const propertyLabels = new Map(properties.map((property) => [property.id, property.label]));
   const hasSeveralProperties = properties.length > 1;
 
@@ -40,6 +40,7 @@ export const ClientJobsCard = (props: ClientJobsCardPropsInterface) => {
             <HistoryRow
               key={job.id}
               to={buildPath.jobDetails(job.id)}
+              state={linkState}
               title={job.title}
               secondary={getSecondary(job.number, job.scheduledDate, job.propertyId)}
               status={<JobStatusTag status={job.status} />}

@@ -1,17 +1,16 @@
-import { ArrowLeftOutlined } from '@ant-design/icons';
 import { JOB_LOCKED_STATUSES } from '@shared/constants';
 import { Button } from 'antd';
 import { useMemo } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 
 import { useJobQuery } from '@/api';
-import { EmptyState, ErrorState, FormSkeleton, PageHeader } from '@/components';
+import { BackLink, EmptyState, ErrorState, FormSkeleton, PageHeader } from '@/components';
 import { JOB_STATUS_LABELS } from '@/constants';
+import { useBackLink } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import { JobFormContent } from './components';
 import { getPrefill } from './helpers';
-import styles from './styles.module.css';
 
 /** `/jobs/new` (optionally prefilled from the URL) and `/jobs/:id/edit`. */
 export const JobFormPage = () => {
@@ -21,19 +20,24 @@ export const JobFormPage = () => {
   const jobQuery = useJobQuery(id);
   const isEdit = Boolean(id);
   const prefill = useMemo(() => getPrefill(searchParams), [searchParams]);
-  const backTo = id ? buildPath.jobDetails(id) : ROUTE_PATHS.jobs;
+  const jobNumber = jobQuery.data?.job.number;
+  // Edit is opened from job details, which passes its own origin; new jobs fall back to Jobs.
+  const backLink = useBackLink(
+    id ? buildPath.jobDetails(id) : ROUTE_PATHS.jobs,
+    id ? (jobNumber ? `Job #${jobNumber}` : 'Job') : 'Jobs',
+  );
 
   const handleRetry = () => {
     void jobQuery.refetch();
   };
 
   const handleBack = () => {
-    void navigate(backTo);
+    void navigate(backLink.path, { state: backLink.state });
   };
 
   const renderContent = () => {
     if (!isEdit) {
-      return <JobFormContent prefill={prefill} />;
+      return <JobFormContent prefill={prefill} backLink={backLink} />;
     }
 
     if (jobQuery.isPending) {
@@ -46,7 +50,7 @@ export const JobFormPage = () => {
           error={jobQuery.error}
           onRetry={handleRetry}
           isRetrying={jobQuery.isRefetching}
-          action={<Button onClick={() => void navigate(ROUTE_PATHS.jobs)}>Back to jobs</Button>}
+          action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
         />
       );
     }
@@ -58,24 +62,21 @@ export const JobFormPage = () => {
         <EmptyState
           title={`This job is ${JOB_STATUS_LABELS[job.status].toLowerCase()}`}
           description="Completed and cancelled jobs cannot be edited."
-          action={<Button onClick={handleBack}>Back to job</Button>}
+          action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
         />
       );
     }
 
     // Keyed by job, so switching jobs starts from fresh initial values.
-    return <JobFormContent key={job.id} details={jobQuery.data} prefill={prefill} />;
+    return (
+      <JobFormContent key={job.id} details={jobQuery.data} prefill={prefill} backLink={backLink} />
+    );
   };
 
   return (
     <>
       <PageHeader
-        eyebrow={
-          <Link to={backTo} className={styles.back}>
-            <ArrowLeftOutlined aria-hidden="true" />{' '}
-            {isEdit ? `Job #${jobQuery.data?.job.number ?? ''}` : 'Jobs'}
-          </Link>
-        }
+        eyebrow={<BackLink link={backLink} />}
         title={isEdit ? 'Edit job' : 'New job'}
         description={
           isEdit

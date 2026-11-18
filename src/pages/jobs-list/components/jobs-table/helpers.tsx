@@ -1,25 +1,56 @@
+import type { JobsListQueryType } from '@shared/schemas';
 import type { JobListItemInterface } from '@shared/types';
+import type { TableColumnsType } from 'antd';
 import { Typography } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { ColumnsType, SorterResult } from 'antd/es/table/interface';
 import { Link } from 'react-router';
 
 import { CrewTag, JobPriority, JobStatusControl } from '@/components';
 import { formatDate, formatMoney, getTimeRange } from '@/helpers';
+import type { BackLinkStateInterface } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
+import { SORTABLE_COLUMNS } from './constants';
 import styles from './styles.module.css';
 
-/** Column keys that map to API sort fields. */
-export const SORTABLE_COLUMNS = {
-  number: 'number',
-  clientName: 'clientName',
-  scheduledDate: 'scheduledDate',
-  status: 'status',
-  priority: 'priority',
-  totalCents: 'totalCents',
-} as const;
+type SortFieldType = JobsListQueryType['sortBy'];
 
-export const JOB_COLUMNS: ColumnsType<JobListItemInterface> = [
+const isSortField = (key: unknown): key is SortFieldType =>
+  Object.values<unknown>(SORTABLE_COLUMNS).includes(key);
+
+const toAntOrder = (params: JobsListQueryType) =>
+  params.sortOrder === 'asc' ? ('ascend' as const) : ('descend' as const);
+
+export const withSortOrder = (
+  columns: TableColumnsType<JobListItemInterface>,
+  params: JobsListQueryType,
+): TableColumnsType<JobListItemInterface> =>
+  columns.map((column) =>
+    column.sorter
+      ? { ...column, sortOrder: column.key === params.sortBy ? toAntOrder(params) : null }
+      : column,
+  );
+
+/** Table sorter → URL sort; clearing the sort returns to the default (latest date first). */
+export const toSortParams = (
+  sorter: SorterResult<JobListItemInterface> | SorterResult<JobListItemInterface>[],
+): Pick<JobsListQueryType, 'sortBy' | 'sortOrder'> => {
+  const activeSorter = Array.isArray(sorter) ? sorter[0] : sorter;
+
+  if (!activeSorter?.order || !isSortField(activeSorter.columnKey)) {
+    return { sortBy: 'scheduledDate', sortOrder: 'desc' };
+  }
+
+  return {
+    sortBy: activeSorter.columnKey,
+    sortOrder: activeSorter.order === 'ascend' ? 'asc' : 'desc',
+  };
+};
+
+/** Table columns; links carry `linkState`, so the opened page returns to this list. */
+export const getJobColumns = (
+  linkState: BackLinkStateInterface,
+): ColumnsType<JobListItemInterface> => [
   {
     key: SORTABLE_COLUMNS.number,
     title: 'Job',
@@ -34,6 +65,7 @@ export const JOB_COLUMNS: ColumnsType<JobListItemInterface> = [
           to={buildPath.jobDetails(job.id)}
           className={styles.title}
           title={job.title}
+          state={linkState}
           onClick={(event) => event.stopPropagation()}
         >
           {job.title}
