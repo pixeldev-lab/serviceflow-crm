@@ -55,3 +55,41 @@
     padding: 0;
   }
 }
+
+/* Thin bar while the next page loads; delayed so fast transitions do not flash it. */
+.page-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1100;
+  height: 3px;
+  background: var(--sf-color-primary);
+  transform-origin: left;
+  opacity: 0;
+  animation: page-progress 2s ease-out 150ms forwards;
+  pointer-events: none;
+}
+
+@keyframes page-progress {
+  from {
+    opacity: 1;
+    transform: scaleX(0.1);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-progress {
+    transform: scaleX(0.6);
+    animation: page-progress-appear 1ms linear 150ms forwards;
+  }
+}
+
+@keyframes page-progress-appear {
+  to {
+    opacity: 1;
+  }
+}

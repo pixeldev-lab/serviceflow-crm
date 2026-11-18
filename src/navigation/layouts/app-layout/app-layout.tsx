@@ -1,6 +1,6 @@
 import { Drawer, Layout } from 'antd';
 import { useState } from 'react';
-import { Outlet, ScrollRestoration } from 'react-router';
+import { Outlet, ScrollRestoration, useNavigation } from 'react-router';
 
 import { useFormFactor, useResetDemoData } from '@/hooks';
 
@@ -12,6 +12,8 @@ export const AppLayout = () => {
   const { isMobile, isTablet } = useFormFactor();
   const handleReset = useResetDemoData();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  // A page whose chunk has not been prefetched yet keeps the previous page until it loads.
+  const isPageLoading = useNavigation().state === 'loading';
 
   const handleDrawerOpen = () => {
     setIsDrawerOpen(true);
@@ -23,6 +25,9 @@ export const AppLayout = () => {
 
   return (
     <Layout className={styles.root}>
+      {isPageLoading && (
+        <div className={styles.pageProgress} role="progressbar" aria-label="Loading page" />
+      )}
       {isMobile ? (
         <Drawer
           placement="left"
