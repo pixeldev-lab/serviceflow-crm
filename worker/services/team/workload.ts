@@ -31,6 +31,7 @@ export const getTeamWorkload = async (
   const countRows = (countsResult?.results ?? []) as CrewJobCountsRowInterface[];
 
   return {
+    today,
     weekStart,
     weekEnd,
     completedSince,

@@ -37,12 +37,13 @@ export interface CrewWorkloadInterface {
   capacityMinutes: number;
   /** New, scheduled and in-progress jobs of the crew on any date. */
   openJobCount: number;
-  /** Jobs completed from `completedSince` to today. */
+  /** Jobs completed from `completedSince` to `today`. */
   completedJobCount: number;
 }
 
 /** Workload of every crew this week plus job counts. */
 export interface TeamWorkloadInterface {
+  today: string;
   weekStart: string;
   weekEnd: string;
   completedSince: string;
