@@ -19,6 +19,7 @@ export const API_ROUTES = {
   invoiceSend: '/api/invoices/:id/send',
   invoicePayment: '/api/invoices/:id/payment',
   team: '/api/team',
+  teamWorkload: '/api/team/workload',
   company: '/api/company',
   dashboard: '/api/dashboard',
 } as const;

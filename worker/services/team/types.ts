@@ -14,3 +14,16 @@ export interface CrewMemberRowInterface {
   skills: string;
   color: string;
 }
+
+export interface CrewWorkloadDayRowInterface {
+  crew_id: string;
+  scheduled_date: string;
+  minutes: number;
+  job_count: number;
+}
+
+export interface CrewJobCountsRowInterface {
+  crew_id: string | null;
+  open_count: number;
+  completed_count: number;
+}

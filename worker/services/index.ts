@@ -25,5 +25,5 @@ export {
 } from './jobs';
 export { deleteExpiredRateLimits } from './rate-limit';
 export { getSchedule } from './schedule';
-export { getTeam } from './team';
+export { getTeam, getTeamWorkload } from './team';
 export { deleteExpiredWorkspaces, resetWorkspace, resolveWorkspace } from './workspace';
