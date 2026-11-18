@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router';
 import { isApiRequestError, useSaveJobMutation, useServicesQuery, useTeamQuery } from '@/api';
 import { SegmentedField } from '@/components';
 import { DURATION_OPTIONS } from '@/constants';
-import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
@@ -83,7 +83,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
     const parsed = jobInputSchema.safeParse(toJobInputValues(form.getFieldsValue(true)));
 
     if (!parsed.success) {
-      form.setFields(toZodFieldErrors<JobFormValuesInterface>(parsed.error));
+      showFormErrors(form, toZodFieldErrors<JobFormValuesInterface>(parsed.error));
       toast.error('Please fix the highlighted fields.');
 
       return;
@@ -97,7 +97,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       setSavedJobId(saved.job.id);
     } catch (error) {
       if (isApiRequestError(error) && error.fields.length > 0) {
-        form.setFields(toFormFieldErrors<JobFormValuesInterface>(error.fields));
+        showFormErrors(form, toFormFieldErrors<JobFormValuesInterface>(error.fields));
         toast.error('Please fix the highlighted fields.');
 
         return;
@@ -115,7 +115,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       onValuesChange={handleValuesChange}
       onFinish={handleFinish}
       requiredMark="optional"
-      scrollToFirstError={{ block: 'center', behavior: 'smooth' }}
+      scrollToFirstError={{ block: 'center', behavior: 'smooth', focus: true }}
       className={styles.form}
     >
       <Card title="Client">

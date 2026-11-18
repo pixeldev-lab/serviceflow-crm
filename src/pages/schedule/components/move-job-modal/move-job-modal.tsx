@@ -1,7 +1,7 @@
 import { jobScheduleInputSchema } from '@shared/schemas';
 import { DatePicker, Form, Modal, Select, Typography } from 'antd';
 
-import { getTimeRange, toZodFieldErrors } from '@/helpers';
+import { getTimeRange, showFormErrors, toZodFieldErrors } from '@/helpers';
 
 import { MOVE_JOB_DATE_RULE, MOVE_JOB_FORM_ID } from './constants';
 import { getCrewOptions, getInitialValues, isUnchanged, toScheduleInput } from './helpers';
@@ -22,7 +22,7 @@ export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
     const parsed = jobScheduleInputSchema.safeParse(toScheduleInput(form.getFieldsValue(true)));
 
     if (!parsed.success) {
-      form.setFields(toZodFieldErrors<MoveJobFormValuesInterface>(parsed.error));
+      showFormErrors(form, toZodFieldErrors<MoveJobFormValuesInterface>(parsed.error));
 
       return;
     }
@@ -57,6 +57,7 @@ export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
         </Typography.Text>
       </div>
       <Form<MoveJobFormValuesInterface>
+        scrollToFirstError={{ block: 'center', behavior: 'smooth', focus: true }}
         id={MOVE_JOB_FORM_ID}
         form={form}
         layout="vertical"

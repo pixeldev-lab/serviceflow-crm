@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 
 import { isApiRequestError, useClientTagsQuery, useSaveClientMutation } from '@/api';
 import { SegmentedField } from '@/components';
-import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
@@ -65,7 +65,7 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
     const parsed = clientInputSchema.safeParse(values);
 
     if (!parsed.success) {
-      form.setFields(toZodFieldErrors<ClientFormValuesInterface>(parsed.error));
+      showFormErrors(form, toZodFieldErrors<ClientFormValuesInterface>(parsed.error));
       // Never fail silently, even if the invalid field is not on screen.
       toast.error('Please fix the highlighted fields.');
 
@@ -82,7 +82,8 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
       if (isApiRequestError(error) && error.fields.length > 0) {
         const listErrors = error.fields.filter((field) => field.path === 'properties');
 
-        form.setFields(
+        showFormErrors(
+          form,
           toFormFieldErrors<ClientFormValuesInterface>(
             error.fields.filter((field) => field.path !== 'properties'),
           ),
@@ -104,7 +105,7 @@ export const ClientFormContent = (props: ClientFormContentPropsInterface) => {
       onValuesChange={handleValuesChange}
       onFinish={handleFinish}
       requiredMark="optional"
-      scrollToFirstError={{ block: 'center', behavior: 'smooth' }}
+      scrollToFirstError={{ block: 'center', behavior: 'smooth', focus: true }}
       className={styles.form}
     >
       <Card title="Client details">

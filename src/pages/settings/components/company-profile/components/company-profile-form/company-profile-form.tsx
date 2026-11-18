@@ -3,7 +3,7 @@ import { Button, Form, Input, Select, Typography } from 'antd';
 import { useState } from 'react';
 
 import { isApiRequestError, useSaveCompanyMutation } from '@/api';
-import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 
 import { COMPANY_FIELD_PATHS, COMPANY_RULES, PAYMENT_TERMS_OPTIONS } from './constants';
@@ -35,7 +35,8 @@ export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
     const parsed = companyInputSchema.safeParse(toCompanyInput(form.getFieldsValue(true)));
 
     if (!parsed.success) {
-      form.setFields(
+      showFormErrors(
+        form,
         toZodFieldErrors<CompanyFormValuesInterface>(parsed.error, COMPANY_FIELD_PATHS),
       );
       toast.error('Please fix the highlighted fields.');
@@ -53,7 +54,8 @@ export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
       toast.success('Company profile saved.');
     } catch (error) {
       if (isApiRequestError(error) && error.fields.length > 0) {
-        form.setFields(
+        showFormErrors(
+          form,
           toFormFieldErrors<CompanyFormValuesInterface>(error.fields, COMPANY_FIELD_PATHS),
         );
         toast.error('Please fix the highlighted fields.');
@@ -67,6 +69,7 @@ export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
 
   return (
     <Form<CompanyFormValuesInterface>
+      scrollToFirstError={{ block: 'center', behavior: 'smooth', focus: true }}
       form={form}
       layout="vertical"
       initialValues={savedValues}

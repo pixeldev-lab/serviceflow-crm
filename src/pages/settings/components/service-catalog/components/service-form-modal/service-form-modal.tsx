@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { isApiRequestError, useSaveServiceMutation } from '@/api';
 import { DURATION_OPTIONS } from '@/constants';
-import { toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 
 import { CATEGORY_OPTIONS, SERVICE_FIELD_PATHS, SERVICE_RULES } from './constants';
@@ -50,7 +50,8 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
     const parsed = serviceInputSchema.safeParse(toServiceInput(form.getFieldsValue(true)));
 
     if (!parsed.success) {
-      form.setFields(
+      showFormErrors(
+        form,
         toZodFieldErrors<ServiceFormValuesInterface>(parsed.error, SERVICE_FIELD_PATHS),
       );
       toast.error('Please fix the highlighted fields.');
@@ -65,7 +66,8 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
       onClose();
     } catch (error) {
       if (isApiRequestError(error) && error.fields.length > 0) {
-        form.setFields(
+        showFormErrors(
+          form,
           toFormFieldErrors<ServiceFormValuesInterface>(error.fields, SERVICE_FIELD_PATHS),
         );
         toast.error('Please fix the highlighted fields.');
@@ -89,6 +91,7 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
       className={styles.modal}
     >
       <Form<ServiceFormValuesInterface>
+        scrollToFirstError={{ block: 'center', behavior: 'smooth', focus: true }}
         id={formId}
         form={form}
         layout="vertical"

@@ -2,7 +2,13 @@ import { invoicePaymentInputSchema } from '@shared/schemas';
 import { DatePicker, Form, Modal, Typography } from 'antd';
 
 import { isApiRequestError, usePayInvoiceMutation } from '@/api';
-import { formatDate, formatMoney, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import {
+  formatDate,
+  formatMoney,
+  showFormErrors,
+  toFormFieldErrors,
+  toZodFieldErrors,
+} from '@/helpers';
 import { useToast } from '@/hooks';
 
 import { PAID_DATE_RULE } from './constants';
@@ -21,7 +27,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
     const parsed = invoicePaymentInputSchema.safeParse(toPaymentInput(form.getFieldsValue(true)));
 
     if (!parsed.success) {
-      form.setFields(toZodFieldErrors<MarkPaidFormValuesInterface>(parsed.error));
+      showFormErrors(form, toZodFieldErrors<MarkPaidFormValuesInterface>(parsed.error));
 
       return;
     }
@@ -35,7 +41,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
         },
         onError: (error) => {
           if (isApiRequestError(error) && error.fields.length > 0) {
-            form.setFields(toFormFieldErrors<MarkPaidFormValuesInterface>(error.fields));
+            showFormErrors(form, toFormFieldErrors<MarkPaidFormValuesInterface>(error.fields));
 
             return;
           }
@@ -62,6 +68,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
         issued on {formatDate(invoice.issueDate)}.
       </Typography.Paragraph>
       <Form
+        scrollToFirstError={{ block: 'center', behavior: 'smooth', focus: true }}
         form={form}
         layout="vertical"
         requiredMark="optional"
