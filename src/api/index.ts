@@ -6,6 +6,7 @@ export {
   useInfiniteClientsQuery,
   useSaveClientMutation,
 } from './clients';
+export { useDashboardQuery } from './dashboard';
 export { type ApiRequestErrorCodeType, ApiRequestError, isApiRequestError } from './client';
 export {
   type InvoicesFiltersType,

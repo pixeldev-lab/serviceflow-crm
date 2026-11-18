@@ -2,12 +2,14 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { InvoiceDetailsInterface } from '@shared/types';
 
 import { clientsQueryKeys } from '../clients';
+import { dashboardQueryKeys } from '../dashboard';
 import { jobsQueryKeys } from '../jobs';
 import { invoicesQueryKeys } from './query-keys';
 
 /**
  * Invoices appear in invoice lists and the summary, on job details (invoice card, list
- * `invoiceId`) and on client details (invoices, lifetime value), so refresh all of them.
+ * `invoiceId`), on client details (invoices, lifetime value) and on the dashboard (revenue,
+ * overdue, activity), so refresh all of them.
  */
 export const onInvoiceSaved = async (
   queryClient: QueryClient,
@@ -19,5 +21,6 @@ export const onInvoiceSaved = async (
     queryClient.invalidateQueries({ queryKey: invoicesQueryKeys.summary() }),
     queryClient.invalidateQueries({ queryKey: jobsQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: clientsQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all }),
   ]);
 };

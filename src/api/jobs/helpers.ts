@@ -8,6 +8,7 @@ import type {
 } from '@shared/types';
 
 import { clientsQueryKeys } from '../clients';
+import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
 import { jobsQueryKeys } from './query-keys';
 
@@ -84,10 +85,11 @@ export const setStatusInDetails = (
   );
 };
 
-/** Jobs appear in job lists, client details (job history) and the schedule, so refresh all. */
+/** Jobs appear in job lists, client details (job history), the schedule and the dashboard. */
 export const invalidateJobRelatedQueries = (queryClient: QueryClient) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: jobsQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: clientsQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: scheduleQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all }),
   ]);
