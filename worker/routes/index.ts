@@ -2,6 +2,7 @@ import type { RouteType } from '../router';
 import { CLIENTS_ROUTES } from './clients';
 import { HEALTH_ROUTES } from './health';
 import { JOBS_ROUTES } from './jobs';
+import { SCHEDULE_ROUTES } from './schedule';
 import { SERVICES_ROUTES } from './services';
 import { TEAM_ROUTES } from './team';
 import { WORKSPACE_ROUTES } from './workspace';
@@ -12,5 +13,6 @@ export const ROUTES: RouteType[] = [
   ...SERVICES_ROUTES,
   ...CLIENTS_ROUTES,
   ...JOBS_ROUTES,
+  ...SCHEDULE_ROUTES,
   ...TEAM_ROUTES,
 ];

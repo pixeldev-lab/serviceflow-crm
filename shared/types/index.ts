@@ -43,3 +43,4 @@ export type { PaginatedResponseInterface } from './pagination.ts';
 export type { ServiceInterface } from './service.ts';
 export type { CrewInterface, CrewMemberInterface, TeamInterface } from './team.ts';
 export type { WorkspaceInterface } from './workspace.ts';
+export type { ScheduleCrewInterface, ScheduleInterface } from './schedule.ts';

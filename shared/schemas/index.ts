@@ -38,3 +38,4 @@ export {
   type LineItemInputType,
   lineItemInputSchema,
 } from './job-input.ts';
+export { type ScheduleQueryType, scheduleQuerySchema } from './schedule-query.ts';
