@@ -45,7 +45,8 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
   }
 
   return (
-    <Dropdown menu={{ items, onClick: handleMenuClick }} trigger={['click']}>
+    // autoFocus moves focus into the menu, so arrow keys reach it.
+    <Dropdown menu={{ items, onClick: handleMenuClick }} trigger={['click']} autoFocus>
       <button
         type="button"
         className={styles.trigger}

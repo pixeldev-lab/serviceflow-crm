@@ -49,7 +49,11 @@ export const RevenueTrendCard = (props: RevenueTrendCardPropsInterface) => {
         <>
           <div className={styles.chart} aria-hidden="true">
             <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-              <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+              <BarChart
+                data={data}
+                margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
+                accessibilityLayer={false}
+              >
                 <defs>
                   <linearGradient id={`${gradientId}-past`} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor={palette.bar.from} />

@@ -44,6 +44,7 @@ export const ServiceDonut = (props: ServiceDonutPropsInterface) => {
           paddingAngle={2}
           cornerRadius={6}
           stroke="none"
+          rootTabIndex={-1}
           onMouseEnter={(_, index) => onActiveCategoryChange(segments[index]?.category ?? null)}
           onMouseLeave={() => onActiveCategoryChange(null)}
         >

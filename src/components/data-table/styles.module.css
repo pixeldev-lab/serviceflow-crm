@@ -5,3 +5,15 @@
 .root :global(.ant-table-pagination) {
   margin-bottom: 0 !important;
 }
+
+/* antd keeps a zero-height copy of the header row to measure columns; its select-all
+   checkbox was a hidden Tab stop. visibility keeps the measurement, drops the focus. */
+.root :global(.ant-table-measure-row) {
+  visibility: hidden;
+}
+
+/* Sortable headers are focusable but antd only tints their text. */
+.root :global(.ant-table-thead th[tabindex]:focus-visible) {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: -2px;
+}
