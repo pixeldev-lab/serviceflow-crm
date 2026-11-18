@@ -1,5 +1,6 @@
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import type {
+  DashboardInterface,
   JobDetailsInterface,
   JobListItemInterface,
   JobStatusType,
@@ -62,6 +63,19 @@ export const setStatusInSchedule = (
           })),
           unassignedJobs: data.unassignedJobs.map((item) => withStatus(item, jobId, status)),
         }
+      : data,
+  );
+};
+
+/** Today's jobs on the dashboard; the counts follow when the dashboard is refetched. */
+export const setStatusInDashboard = (
+  queryClient: QueryClient,
+  jobId: string,
+  status: JobStatusType,
+) => {
+  queryClient.setQueryData<DashboardInterface>(dashboardQueryKeys.all, (data) =>
+    data
+      ? { ...data, todayJobs: data.todayJobs.map((item) => withStatus(item, jobId, status)) }
       : data,
   );
 };

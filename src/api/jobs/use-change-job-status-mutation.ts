@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
 import {
   invalidateJobRelatedQueries,
+  setStatusInDashboard,
   setStatusInDetails,
   setStatusInLists,
   setStatusInSchedule,
@@ -12,7 +14,8 @@ import { jobsQueryKeys } from './query-keys';
 import type { ChangeJobStatusVariablesInterface } from './types';
 
 /**
- * Optimistic status change: the new status shows right away in details, lists and the schedule,
+ * Optimistic status change: the new status shows right away in details, lists, the schedule and
+ * the dashboard's today list,
  * and every cached view rolls back if the server refuses it.
  */
 export const useChangeJobStatusMutation = () => {
@@ -25,15 +28,18 @@ export const useChangeJobStatusMutation = () => {
       await Promise.all([
         queryClient.cancelQueries({ queryKey: jobsQueryKeys.all }),
         queryClient.cancelQueries({ queryKey: scheduleQueryKeys.all }),
+        queryClient.cancelQueries({ queryKey: dashboardQueryKeys.all }),
       ]);
       const snapshot = [
         ...queryClient.getQueriesData({ queryKey: jobsQueryKeys.all }),
         ...queryClient.getQueriesData({ queryKey: scheduleQueryKeys.all }),
+        ...queryClient.getQueriesData({ queryKey: dashboardQueryKeys.all }),
       ];
 
       setStatusInDetails(queryClient, jobId, status);
       setStatusInLists(queryClient, jobId, status);
       setStatusInSchedule(queryClient, jobId, status);
+      setStatusInDashboard(queryClient, jobId, status);
 
       return { snapshot };
     },
