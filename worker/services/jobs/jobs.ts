@@ -1,4 +1,8 @@
-import { JOB_LOCKED_STATUSES, JOB_STATUSES_WITH_CREW } from '@shared/constants';
+import {
+  JOB_LOCKED_STATUSES,
+  JOB_MOVE_ERROR_MESSAGES,
+  JOB_STATUSES_WITH_CREW,
+} from '@shared/constants';
 import { getJobMoveError, getJobStatusChangeError, getMovedJobStatus } from '@shared/helpers';
 import type {
   JobInputType,
@@ -45,11 +49,6 @@ const MOVE_DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 });
-
-const MOVE_ERROR_MESSAGES = {
-  locked: 'Completed and cancelled jobs cannot be moved.',
-  needs_crew: 'A scheduled job needs a crew. Choose a crew instead of Unassigned.',
-} as const;
 
 const nowIso = (): string => `${new Date().toISOString().slice(0, 19)}Z`;
 
@@ -402,7 +401,7 @@ export const moveJob = async (
   const moveError = getJobMoveError(row.status, input.crewId);
 
   if (moveError) {
-    throw new ApiError('CONFLICT', MOVE_ERROR_MESSAGES[moveError]);
+    throw new ApiError('CONFLICT', JOB_MOVE_ERROR_MESSAGES[moveError]);
   }
 
   if (row.scheduled_date === input.scheduledDate && row.crew_id === input.crewId) {

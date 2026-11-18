@@ -1,7 +1,5 @@
 import { JOB_LOCKED_STATUSES, JOB_STATUSES_WITH_CREW } from '../constants/index.ts';
-import type { JobStatusType } from '../types/index.ts';
-
-export type JobMoveErrorType = 'locked' | 'needs_crew';
+import type { JobMoveErrorType, JobStatusType } from '../types/index.ts';
 
 /** Why a job cannot be moved to this crew (null = unassigned), or null when it can. */
 export const getJobMoveError = (

@@ -14,6 +14,9 @@ export interface JobPhotosInterface {
   after: string[];
 }
 
+/** Why a job cannot be moved on the schedule. */
+export type JobMoveErrorType = 'locked' | 'needs_crew';
+
 export interface JobInterface {
   id: string;
   number: number;
