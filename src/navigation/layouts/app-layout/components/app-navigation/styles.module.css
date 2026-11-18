@@ -26,6 +26,19 @@
 }
 
 .secondary-menu {
+  position: relative;
   flex: none;
+  padding-top: 9px;
   border-inline-end: none !important;
+}
+
+/* Separates the settings from the main sections. The sidebar is dark in both themes.
+   antd uses this pseudo-element as a clearfix (`display: table`), which would shrink it to 0. */
+.secondary-menu::before {
+  position: absolute;
+  display: block !important;
+  inset: 0 16px auto;
+  height: 1px;
+  background: rgba(245, 241, 234, 0.14);
+  content: '';
 }
