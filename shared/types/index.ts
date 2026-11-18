@@ -26,7 +26,17 @@ export type {
   SortOrderType,
   StoredInvoiceStatusType,
 } from './enums.ts';
-export type { InvoiceInterface } from './invoice.ts';
+export type {
+  InvoiceClientInterface,
+  InvoiceCompanyInterface,
+  InvoiceDetailsInterface,
+  InvoiceInterface,
+  InvoiceJobInterface,
+  InvoiceListItemInterface,
+  InvoiceServiceAddressInterface,
+  InvoicesSummaryInterface,
+  InvoiceSummaryBucketInterface,
+} from './invoice.ts';
 export type {
   BulkJobsResultInterface,
   BulkJobsSkippedInterface,

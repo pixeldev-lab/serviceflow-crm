@@ -7,6 +7,14 @@ export {
   updateClient,
 } from './clients';
 export {
+  createInvoice,
+  getInvoiceDetails,
+  getInvoicesSummary,
+  listInvoices,
+  payInvoice,
+  sendInvoice,
+} from './invoices';
+export {
   bulkUpdateJobs,
   changeJobStatus,
   createJob,

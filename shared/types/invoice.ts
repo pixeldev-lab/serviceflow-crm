@@ -1,4 +1,4 @@
-import type { InvoiceStatusType } from './enums.ts';
+import type { ClientTypeType, InvoiceStatusType } from './enums.ts';
 import type { LineItemInterface } from './line-item.ts';
 
 export interface InvoiceInterface {
@@ -18,4 +18,67 @@ export interface InvoiceInterface {
   status: InvoiceStatusType;
   paidAt: string | null;
   createdAt: string;
+}
+
+export interface InvoiceListItemInterface extends Omit<InvoiceInterface, 'lineItems'> {
+  clientName: string;
+  clientType: ClientTypeType;
+  jobNumber: number;
+  jobTitle: string;
+}
+
+export interface InvoiceSummaryBucketInterface {
+  amountCents: number;
+  count: number;
+}
+
+/** Workspace totals shown above the invoices list; independent of list filters. */
+export interface InvoicesSummaryInterface {
+  /** Sent and overdue. */
+  outstanding: InvoiceSummaryBucketInterface;
+  overdue: InvoiceSummaryBucketInterface;
+  /** Paid during the last 30 days, today included. */
+  paidRecently: InvoiceSummaryBucketInterface;
+  draft: InvoiceSummaryBucketInterface;
+}
+
+export interface InvoiceClientInterface {
+  id: string;
+  name: string;
+  type: ClientTypeType;
+  contactName: string;
+  email: string;
+  phone: string;
+}
+
+export interface InvoiceJobInterface {
+  id: string;
+  number: number;
+  title: string;
+  scheduledDate: string;
+}
+
+export interface InvoiceServiceAddressInterface {
+  label: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+}
+
+export interface InvoiceCompanyInterface {
+  name: string;
+  email: string;
+  phone: string;
+  website: string;
+  address: string;
+  taxRateBps: number;
+}
+
+export interface InvoiceDetailsInterface {
+  invoice: InvoiceInterface;
+  client: InvoiceClientInterface;
+  job: InvoiceJobInterface;
+  serviceAddress: InvoiceServiceAddressInterface;
+  company: InvoiceCompanyInterface;
 }

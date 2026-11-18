@@ -15,6 +15,12 @@ export {
   clientsListQuerySchema,
 } from './clients-list-query.ts';
 export {
+  type InvoiceCreateInputType,
+  invoiceCreateInputSchema,
+  type InvoicePaymentInputType,
+  invoicePaymentInputSchema,
+} from './invoice-input.ts';
+export {
   INVOICES_SORT_FIELDS,
   type InvoicesListQueryType,
   invoicesListQuerySchema,
