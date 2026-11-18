@@ -53,3 +53,11 @@ svg {
 :focus-visible {
   outline-offset: 2px;
 }
+
+/* Print on white in both themes; pages decide which parts to print. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+}
