@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export interface DashboardCardPropsInterface {
+export interface SectionCardPropsInterface {
   /** Unique within the page; labels the section. */
   id: string;
   title: string;

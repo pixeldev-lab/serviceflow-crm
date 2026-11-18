@@ -11,12 +11,11 @@ import {
   YAxis,
 } from 'recharts';
 
-import { EmptyState } from '@/components';
+import { EmptyState, SectionCard } from '@/components';
 import { formatMoney, pluralize } from '@/helpers';
 import { useChartPalette } from '@/hooks';
 
 import { formatCompactMoney, formatWholeMoney, toSvgId } from '../../helpers';
-import { DashboardCard } from '../dashboard-card';
 import { TrendTooltip } from './components';
 import { CHART_HEIGHT } from './constants';
 import { toTrendData } from './helpers';
@@ -34,7 +33,7 @@ export const RevenueTrendCard = (props: RevenueTrendCardPropsInterface) => {
   const tick = { fill: token.colorTextSecondary, fontSize: 12 };
 
   return (
-    <DashboardCard
+    <SectionCard
       id="revenue-trend"
       title="Revenue trend"
       description={`${formatWholeMoney(total)} paid · last ${months.length} months`}
@@ -113,6 +112,6 @@ export const RevenueTrendCard = (props: RevenueTrendCardPropsInterface) => {
           </table>
         </>
       )}
-    </DashboardCard>
+    </SectionCard>
   );
 };

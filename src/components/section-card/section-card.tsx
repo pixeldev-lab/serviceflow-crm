@@ -1,10 +1,10 @@
 import { Typography } from 'antd';
 
 import styles from './styles.module.css';
-import type { DashboardCardPropsInterface } from './types';
+import type { SectionCardPropsInterface } from './types';
 
-/** A titled dashboard panel; the section is labelled by its heading. */
-export const DashboardCard = (props: DashboardCardPropsInterface) => {
+/** A titled panel (dashboard widgets, team crews); the section is labelled by its heading. */
+export const SectionCard = (props: SectionCardPropsInterface) => {
   const { id, title, description, extra, className, children } = props;
   const titleId = `${id}-title`;
 

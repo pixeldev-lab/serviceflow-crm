@@ -1,8 +1,7 @@
 import { useState } from 'react';
 
-import { EmptyState } from '@/components';
+import { EmptyState, SectionCard } from '@/components';
 
-import { DashboardCard } from '../dashboard-card';
 import { ServiceDonut, ServiceLegend } from './components';
 import { toServiceSegments } from './helpers';
 import styles from './styles.module.css';
@@ -17,7 +16,7 @@ export const RevenueByServiceCard = (props: RevenueByServiceCardPropsInterface) 
   const periodLabel = `Last ${periodMonths} months`;
 
   return (
-    <DashboardCard
+    <SectionCard
       id="revenue-by-service"
       title="Revenue by service"
       extra={<span className={styles.period}>{periodLabel}</span>}
@@ -47,6 +46,6 @@ export const RevenueByServiceCard = (props: RevenueByServiceCardPropsInterface) 
           </div>
         </div>
       )}
-    </DashboardCard>
+    </SectionCard>
   );
 };

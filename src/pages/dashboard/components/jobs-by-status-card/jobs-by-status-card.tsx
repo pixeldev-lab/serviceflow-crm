@@ -2,9 +2,9 @@ import { Link } from 'react-router';
 
 import { JOB_STATUS_LABELS } from '@/constants';
 import { pluralize } from '@/helpers';
+import { SectionCard } from '@/components';
 
 import { formatMonthLong, getShare } from '../../helpers';
-import { DashboardCard } from '../dashboard-card';
 import { buildMonthJobsPath } from './helpers';
 import styles from './styles.module.css';
 import type { JobsByStatusCardPropsInterface } from './types';
@@ -16,7 +16,7 @@ export const JobsByStatusCard = (props: JobsByStatusCardPropsInterface) => {
   const max = Math.max(...statuses.map((item) => item.count), 0);
 
   return (
-    <DashboardCard
+    <SectionCard
       id="jobs-by-status"
       title="Jobs this month"
       description={`${pluralize(total, 'job')} · ${formatMonthLong(today.slice(0, 7))}`}
@@ -41,6 +41,6 @@ export const JobsByStatusCard = (props: JobsByStatusCardPropsInterface) => {
           </li>
         ))}
       </ul>
-    </DashboardCard>
+    </SectionCard>
   );
 };

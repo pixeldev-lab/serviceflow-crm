@@ -1,12 +1,11 @@
 import { Button } from 'antd';
 import { Link, useNavigate } from 'react-router';
 
-import { CrewTag, EmptyState, JobStatusControl } from '@/components';
+import { CrewTag, EmptyState, JobStatusControl, SectionCard } from '@/components';
 import { getTimeRange, pluralize } from '@/helpers';
 import { useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
-import { DashboardCard } from '../dashboard-card';
 import { TODAY_FORMAT } from './constants';
 import styles from './styles.module.css';
 import type { TodayJobsCardPropsInterface } from './types';
@@ -19,7 +18,7 @@ export const TodayJobsCard = (props: TodayJobsCardPropsInterface) => {
   const dayLabel = TODAY_FORMAT.format(new Date(`${today}T00:00:00Z`));
 
   return (
-    <DashboardCard
+    <SectionCard
       id="today-jobs"
       title="Today's schedule"
       description={`${dayLabel} · ${pluralize(jobs.length, 'job')}`}
@@ -72,6 +71,6 @@ export const TodayJobsCard = (props: TodayJobsCardPropsInterface) => {
           ))}
         </ul>
       )}
-    </DashboardCard>
+    </SectionCard>
   );
 };

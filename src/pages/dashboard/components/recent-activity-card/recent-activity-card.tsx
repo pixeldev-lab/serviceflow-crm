@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { EmptyState } from '@/components';
+import { EmptyState, SectionCard } from '@/components';
 import { formatDateTime } from '@/helpers';
 import { useOriginState } from '@/hooks';
 
-import { DashboardCard } from '../dashboard-card';
 import { ACTIVITY_APPEARANCE, NOW_REFRESH_MS } from './constants';
 import { formatRelativeTime, getActivityPath } from './helpers';
 import styles from './styles.module.css';
@@ -25,7 +24,7 @@ export const RecentActivityCard = (props: RecentActivityCardPropsInterface) => {
   }, []);
 
   return (
-    <DashboardCard id="recent-activity" title="Recent activity" className={styles.card}>
+    <SectionCard id="recent-activity" title="Recent activity" className={styles.card}>
       {activities.length === 0 ? (
         <EmptyState
           isCompact
@@ -63,6 +62,6 @@ export const RecentActivityCard = (props: RecentActivityCardPropsInterface) => {
           })}
         </ol>
       )}
-    </DashboardCard>
+    </SectionCard>
   );
 };
