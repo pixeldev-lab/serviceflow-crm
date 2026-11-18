@@ -4,9 +4,11 @@ import type {
   JobListItemInterface,
   JobStatusType,
   PaginatedResponseInterface,
+  ScheduleInterface,
 } from '@shared/types';
 
 import { clientsQueryKeys } from '../clients';
+import { scheduleQueryKeys } from '../schedule';
 import { jobsQueryKeys } from './query-keys';
 
 type JobsPageType = PaginatedResponseInterface<JobListItemInterface>;
@@ -43,6 +45,26 @@ export const setStatusInLists = (
   });
 };
 
+/** Sets a job's status in every cached schedule week. */
+export const setStatusInSchedule = (
+  queryClient: QueryClient,
+  jobId: string,
+  status: JobStatusType,
+) => {
+  queryClient.setQueriesData<ScheduleInterface>({ queryKey: scheduleQueryKeys.all }, (data) =>
+    data
+      ? {
+          ...data,
+          crews: data.crews.map((crew) => ({
+            ...crew,
+            jobs: crew.jobs.map((item) => withStatus(item, jobId, status)),
+          })),
+          unassignedJobs: data.unassignedJobs.map((item) => withStatus(item, jobId, status)),
+        }
+      : data,
+  );
+};
+
 export const setStatusInDetails = (
   queryClient: QueryClient,
   jobId: string,
@@ -62,9 +84,10 @@ export const setStatusInDetails = (
   );
 };
 
-/** Jobs appear in job lists and in client details (job history), so refresh both. */
+/** Jobs appear in job lists, client details (job history) and the schedule, so refresh all. */
 export const invalidateJobRelatedQueries = (queryClient: QueryClient) =>
   Promise.all([
     queryClient.invalidateQueries({ queryKey: jobsQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: clientsQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: scheduleQueryKeys.all }),
   ]);
