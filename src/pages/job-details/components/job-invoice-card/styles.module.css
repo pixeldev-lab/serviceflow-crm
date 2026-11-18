@@ -28,3 +28,9 @@
 .amount {
   font-variant-numeric: tabular-nums;
 }
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

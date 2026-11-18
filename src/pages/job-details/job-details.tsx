@@ -10,6 +10,7 @@ import { useBackLink, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
+  CreateInvoiceButton,
   JobDetailsSkeleton,
   JobInfoCard,
   JobInvoiceCard,
@@ -89,6 +90,9 @@ export const JobDetailsPage = () => {
               </Button>
             </Tooltip>
             <JobNextStep job={job} />
+            {job.status === 'completed' && !details.invoice && (
+              <CreateInvoiceButton jobId={job.id} linkState={originState} />
+            )}
           </>
         }
       />
@@ -120,6 +124,7 @@ export const JobDetailsPage = () => {
           <div className={styles.invoiceSlot}>
             <JobInvoiceCard
               invoice={details.invoice}
+              jobId={job.id}
               jobStatus={job.status}
               linkState={originState}
             />

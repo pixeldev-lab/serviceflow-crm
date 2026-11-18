@@ -5,11 +5,12 @@ import { InvoiceStatusTag } from '@/components';
 import { formatDate, formatMoney } from '@/helpers';
 import { buildPath } from '@/navigation/route-paths';
 
+import { CreateInvoiceButton } from '../create-invoice-button';
 import styles from './styles.module.css';
 import type { JobInvoiceCardPropsInterface } from './types';
 
 export const JobInvoiceCard = (props: JobInvoiceCardPropsInterface) => {
-  const { invoice, jobStatus, linkState } = props;
+  const { invoice, jobId, jobStatus, linkState } = props;
 
   return (
     <Card title="Invoice">
@@ -28,11 +29,14 @@ export const JobInvoiceCard = (props: JobInvoiceCardPropsInterface) => {
             <strong className={styles.amount}>{formatMoney(invoice.totalCents)}</strong>
           </span>
         </Link>
+      ) : jobStatus === 'completed' ? (
+        <div className={styles.empty}>
+          <Typography.Text type="secondary">Not invoiced yet.</Typography.Text>
+          <CreateInvoiceButton jobId={jobId} linkState={linkState} type="default" isBlock />
+        </div>
       ) : (
         <Typography.Text type="secondary">
-          {jobStatus === 'completed'
-            ? 'Not invoiced yet.'
-            : 'An invoice can be created once the job is completed.'}
+          An invoice can be created once the job is completed.
         </Typography.Text>
       )}
     </Card>
