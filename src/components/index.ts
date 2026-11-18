@@ -1,3 +1,4 @@
+export { BackLink } from './back-link';
 export { ClientAvatar } from './client-avatar';
 export { ClientTypeTag } from './client-type-tag';
 export { CrewTag } from './crew-tag';
