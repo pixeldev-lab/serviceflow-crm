@@ -6,9 +6,9 @@ import type {
 } from '@shared/types';
 
 import { parseJsonArray, toLikePattern, toPlaceholders } from '../../helpers';
+import type { CompanyRowInterface } from '../company';
 import { INVOICE_SORT_SQL, INVOICE_STATUS_SQL, INVOICE_TIEBREAK_SQL } from './constants';
 import type {
-  CompanyRowInterface,
   InvoiceDetailsRowInterface,
   InvoiceFieldsType,
   InvoiceListRowInterface,

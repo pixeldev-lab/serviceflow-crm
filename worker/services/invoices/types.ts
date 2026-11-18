@@ -47,16 +47,6 @@ export interface InvoiceDetailsRowInterface extends InvoiceRowInterface {
   zip: string;
 }
 
-export interface CompanyRowInterface {
-  name: string;
-  email: string;
-  phone: string;
-  website: string;
-  address: string;
-  tax_rate_bps: number;
-  payment_terms_days: number;
-}
-
 export interface InvoiceJobRowInterface {
   id: string;
   number: number;

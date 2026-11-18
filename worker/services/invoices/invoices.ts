@@ -9,6 +9,7 @@ import type {
 
 import { ApiError, createId } from '../../helpers';
 import { buildActivityStatement } from '../activity';
+import { COMPANY_PROFILE_SQL, type CompanyRowInterface } from '../company';
 import {
   FIRST_INVOICE_NUMBER,
   INVOICE_DETAILS_SQL,
@@ -26,15 +27,11 @@ import {
   toInvoiceListItem,
 } from './helpers';
 import type {
-  CompanyRowInterface,
   InvoiceDetailsRowInterface,
   InvoiceJobRowInterface,
   InvoiceListRowInterface,
   InvoiceSummaryRowInterface,
 } from './types';
-
-const COMPANY_SQL = `SELECT name, email, phone, website, address, tax_rate_bps, payment_terms_days
-  FROM company_profiles WHERE workspace_id = ?1`;
 
 const paymentDateError = (message: string) =>
   new ApiError('VALIDATION_ERROR', 'Some fields are invalid.', [{ path: 'paidDate', message }]);
@@ -87,7 +84,7 @@ export const getInvoicesSummary = async (
 const getInvoiceRow = async (db: D1Database, workspaceId: string, invoiceId: string) => {
   const [invoiceResult, companyResult] = await db.batch<unknown>([
     db.prepare(INVOICE_DETAILS_SQL).bind(workspaceId, invoiceId),
-    db.prepare(COMPANY_SQL).bind(workspaceId),
+    db.prepare(COMPANY_PROFILE_SQL).bind(workspaceId),
   ]);
   const row = invoiceResult?.results[0] as InvoiceDetailsRowInterface | undefined;
   const company = companyResult?.results[0] as CompanyRowInterface | undefined;
@@ -124,7 +121,7 @@ export const createInvoice = async (
          WHERE j.workspace_id = ?1 AND j.id = ?2`,
       )
       .bind(workspaceId, jobId),
-    db.prepare(COMPANY_SQL).bind(workspaceId),
+    db.prepare(COMPANY_PROFILE_SQL).bind(workspaceId),
     db
       .prepare('SELECT number FROM invoices WHERE workspace_id = ?1 AND job_id = ?2 LIMIT 1')
       .bind(workspaceId, jobId),
