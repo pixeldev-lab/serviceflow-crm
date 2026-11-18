@@ -1,0 +1,25 @@
+.root {
+  display: grid;
+  grid-template-columns: 132px repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  background: var(--sf-color-border-secondary);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius-lg);
+}
+
+.cell {
+  min-height: 112px;
+  padding: 10px;
+  background: var(--sf-color-bg-container);
+}
+
+.cell:nth-child(-n + 8) {
+  min-height: 0;
+}
+
+@media (max-width: 991px) {
+  .root {
+    grid-template-columns: 120px repeat(7, minmax(0, 1fr));
+  }
+}

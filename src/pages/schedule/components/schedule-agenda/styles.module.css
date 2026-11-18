@@ -1,0 +1,97 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.count {
+  font-size: 13px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius-lg);
+  transition: border-color 0.2s;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--sf-color-primary-border);
+}
+
+.top,
+.bottom {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.title-link {
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--sf-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Stretched link: the whole card opens the job. */
+.title-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.title-link:focus-visible {
+  outline: none;
+}
+
+.card:has(.title-link:focus-visible) {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 2px;
+}
+
+.line {
+  font-size: 13px;
+}
+
+.status {
+  position: relative;
+  z-index: 1;
+}

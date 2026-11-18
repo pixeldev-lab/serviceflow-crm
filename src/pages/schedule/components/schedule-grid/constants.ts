@@ -1,0 +1,7 @@
+/** Start time for a new job in an empty cell. */
+export const DEFAULT_SLOT_START = '08:00';
+
+/** A new job never starts later than this, even when the day is full. */
+export const LATEST_SLOT_START = '18:00';
+
+export const SLOT_STEP_MINUTES = 15;

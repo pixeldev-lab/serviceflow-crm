@@ -1,0 +1,19 @@
+.card :global(.ant-card-body) {
+  padding: 16px 20px 20px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 767px) {
+  .card :global(.ant-card-body) {
+    padding: 12px;
+  }
+
+  .body {
+    gap: 12px;
+  }
+}
