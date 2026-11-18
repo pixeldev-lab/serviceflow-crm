@@ -39,6 +39,8 @@ export {
   jobInputSchema,
   type JobsBulkInputType,
   jobsBulkInputSchema,
+  jobScheduleInputSchema,
+  type JobScheduleInputType,
   type JobStatusInputType,
   jobStatusInputSchema,
   type LineItemInputType,

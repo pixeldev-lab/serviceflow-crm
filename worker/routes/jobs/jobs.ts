@@ -1,6 +1,7 @@
 import { API_ROUTES } from '@shared/constants';
 import {
   jobInputSchema,
+  jobScheduleInputSchema,
   jobsBulkInputSchema,
   jobsListQuerySchema,
   jobStatusInputSchema,
@@ -14,6 +15,7 @@ import {
   createJob,
   getJobDetails,
   listJobs,
+  moveJob,
   updateJob,
 } from '../../services';
 
@@ -83,6 +85,17 @@ export const JOBS_ROUTES: RouteType[] = [
       const { status } = await parseJsonBody(request, jobStatusInputSchema);
 
       return jsonResponse(await changeJobStatus(env.DB, workspace.id, jobId, status));
+    },
+  },
+  {
+    method: 'PATCH',
+    path: API_ROUTES.jobSchedule,
+    scope: 'workspace',
+    handler: async ({ env, params, request, workspace }) => {
+      const jobId = getJobId(params);
+      const input = await parseJsonBody(request, jobScheduleInputSchema);
+
+      return jsonResponse(await moveJob(env.DB, workspace.id, jobId, input));
     },
   },
 ];

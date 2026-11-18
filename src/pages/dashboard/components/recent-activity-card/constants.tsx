@@ -3,6 +3,7 @@ import {
   DollarOutlined,
   FileAddOutlined,
   PlusOutlined,
+  ScheduleOutlined,
   SendOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
@@ -12,6 +13,7 @@ import type { ActivityAppearanceMapType } from './types';
 export const ACTIVITY_APPEARANCE: ActivityAppearanceMapType = {
   job_created: { icon: <PlusOutlined />, tone: 'neutral' },
   job_status_changed: { icon: <CheckCircleOutlined />, tone: 'info' },
+  job_rescheduled: { icon: <ScheduleOutlined />, tone: 'info' },
   invoice_created: { icon: <FileAddOutlined />, tone: 'neutral' },
   invoice_sent: { icon: <SendOutlined />, tone: 'info' },
   invoice_paid: { icon: <DollarOutlined />, tone: 'success' },

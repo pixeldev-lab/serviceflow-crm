@@ -1,6 +1,11 @@
 import { JOB_LOCKED_STATUSES, JOB_STATUSES_WITH_CREW } from '@shared/constants';
-import { getJobStatusChangeError } from '@shared/helpers';
-import type { JobInputType, JobsBulkInputType, JobsListQueryType } from '@shared/schemas';
+import { getJobMoveError, getJobStatusChangeError, getMovedJobStatus } from '@shared/helpers';
+import type {
+  JobInputType,
+  JobScheduleInputType,
+  JobsBulkInputType,
+  JobsListQueryType,
+} from '@shared/schemas';
 import type {
   BulkJobsResultInterface,
   BulkJobsSkippedInterface,
@@ -33,6 +38,18 @@ const STATUS_LABELS: Record<JobStatusType, string> = {
   completed: 'Completed',
   cancelled: 'Cancelled',
 };
+
+const MOVE_DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const MOVE_ERROR_MESSAGES = {
+  locked: 'Completed and cancelled jobs cannot be moved.',
+  needs_crew: 'A scheduled job needs a crew. Choose a crew instead of Unassigned.',
+} as const;
 
 const nowIso = (): string => `${new Date().toISOString().slice(0, 19)}Z`;
 
@@ -367,6 +384,68 @@ export const changeJobStatus = async (
   }
 
   await db.batch(buildStatusUpdate(db, workspaceId, row, status));
+
+  return getJobDetails(db, workspaceId, jobId);
+};
+
+/**
+ * Moves a job to another day and crew, keeping its start time. A new job moved onto a crew is
+ * scheduled; finished jobs and unassigning a scheduled job are refused.
+ */
+export const moveJob = async (
+  db: D1Database,
+  workspaceId: string,
+  jobId: string,
+  input: JobScheduleInputType,
+): Promise<JobDetailsInterface> => {
+  const row = await getJobRow(db, workspaceId, jobId);
+  const moveError = getJobMoveError(row.status, input.crewId);
+
+  if (moveError) {
+    throw new ApiError('CONFLICT', MOVE_ERROR_MESSAGES[moveError]);
+  }
+
+  if (row.scheduled_date === input.scheduledDate && row.crew_id === input.crewId) {
+    return getJobDetails(db, workspaceId, jobId);
+  }
+
+  const crew = input.crewId
+    ? await db
+        .prepare('SELECT name FROM crews WHERE workspace_id = ?1 AND id = ?2')
+        .bind(workspaceId, input.crewId)
+        .first<{ name: string }>()
+    : null;
+
+  if (input.crewId && !crew) {
+    throw fieldError('crewId', 'Choose a crew from the list');
+  }
+
+  const status = getMovedJobStatus(row.status, input.crewId);
+  const history =
+    status === row.status
+      ? toJob(row).statusHistory
+      : [...toJob(row).statusHistory, { status, at: nowIso() }];
+  const target = `${MOVE_DATE_FORMAT.format(new Date(`${input.scheduledDate}T00:00:00Z`))} · ${crew?.name ?? 'Unassigned'}`;
+  const message =
+    status === row.status
+      ? `Job #${row.number} moved to ${target}`
+      : `Job #${row.number} scheduled for ${target}`;
+
+  await db.batch([
+    db
+      .prepare(
+        `UPDATE jobs SET scheduled_date = ?3, crew_id = ?4, status = ?5, status_history = ?6,
+           updated_at = ${NOW_SQL}
+         WHERE workspace_id = ?1 AND id = ?2`,
+      )
+      .bind(workspaceId, jobId, input.scheduledDate, input.crewId, status, JSON.stringify(history)),
+    buildActivityStatement(db, workspaceId, {
+      type: 'job_rescheduled',
+      entityType: 'job',
+      entityId: jobId,
+      message,
+    }),
+  ]);
 
   return getJobDetails(db, workspaceId, jobId);
 };

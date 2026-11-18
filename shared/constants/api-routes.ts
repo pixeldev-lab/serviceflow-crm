@@ -11,6 +11,7 @@ export const API_ROUTES = {
   jobs: '/api/jobs',
   job: '/api/jobs/:id',
   jobStatus: '/api/jobs/:id/status',
+  jobSchedule: '/api/jobs/:id/schedule',
   jobsBulk: '/api/jobs/bulk',
   schedule: '/api/schedule',
   invoices: '/api/invoices',

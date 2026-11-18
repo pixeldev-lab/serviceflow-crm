@@ -6,6 +6,7 @@ export {
   createJob,
   getJobDetails,
   listJobs,
+  moveJob,
   updateJob,
 } from './jobs';
 export type { JobListRowInterface } from './types';

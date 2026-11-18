@@ -23,6 +23,7 @@ export {
   createJob,
   getJobDetails,
   listJobs,
+  moveJob,
   updateJob,
 } from './jobs';
 export { deleteExpiredRateLimits } from './rate-limit';

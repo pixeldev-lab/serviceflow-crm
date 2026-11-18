@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { JOB_PRIORITIES, JOB_STATUSES } from '../constants/index.ts';
+import { isValidDate } from '../helpers/index.ts';
 
 export const JOB_LIMITS = {
   maxLineItems: 10,
@@ -97,6 +98,12 @@ export const jobStatusInputSchema = z.object({
   status: z.enum(JOB_STATUSES),
 });
 
+/** Moving a job on the schedule: a new day and crew; the start time is kept. */
+export const jobScheduleInputSchema = z.object({
+  scheduledDate: z.string().refine(isValidDate, 'Choose a date'),
+  crewId: idSchema.nullable(),
+});
+
 const jobIdsSchema = z
   .array(idSchema)
   .min(1, 'Select at least one job')
@@ -115,4 +122,5 @@ export const jobsBulkInputSchema = z.discriminatedUnion('action', [
 export type LineItemInputType = z.infer<typeof lineItemInputSchema>;
 export type JobInputType = z.infer<typeof jobInputSchema>;
 export type JobStatusInputType = z.infer<typeof jobStatusInputSchema>;
+export type JobScheduleInputType = z.infer<typeof jobScheduleInputSchema>;
 export type JobsBulkInputType = z.infer<typeof jobsBulkInputSchema>;
