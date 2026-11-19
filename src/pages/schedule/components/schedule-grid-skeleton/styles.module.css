@@ -17,9 +17,3 @@
 .cell:nth-child(-n + 8) {
   min-height: 0;
 }
-
-@media (max-width: 991px) {
-  .root {
-    grid-template-columns: 120px repeat(7, minmax(0, 1fr));
-  }
-}

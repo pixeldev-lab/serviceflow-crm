@@ -6,12 +6,13 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { type MoveJobVariablesInterface, useMoveJobMutation, useScheduleQuery } from '@/api';
-import { ErrorState, ListSkeleton, PageHeader } from '@/components';
+import { ErrorState, PageHeader } from '@/components';
 import { pluralize } from '@/helpers';
 import { useFormFactor, useOriginState, useToast } from '@/hooks';
 
 import {
   ScheduleAgenda,
+  ScheduleAgendaSkeleton,
   ScheduleDayStrip,
   ScheduleGrid,
   ScheduleGridSkeleton,
@@ -30,7 +31,10 @@ import styles from './styles.module.css';
 export const SchedulePage = () => {
   const navigate = useNavigate();
   const originState = useOriginState('Schedule');
-  const { isMobile } = useFormFactor();
+  const { isDesktop } = useFormFactor();
+  // Below 992 px the week grid cannot show seven readable days, so mobile and tablet get the
+  // day strip and the agenda of the selected day; jobs move through the card menu there.
+  const isAgenda = !isDesktop;
   const [searchParams, setSearchParams] = useSearchParams();
   const today = getTodayUtc();
   const selectedDate = getSelectedDate(searchParams);
@@ -70,7 +74,7 @@ export const SchedulePage = () => {
 
   const content = (() => {
     if (scheduleQuery.isPending) {
-      return isMobile ? <ListSkeleton rows={4} /> : <ScheduleGridSkeleton />;
+      return isAgenda ? <ScheduleAgendaSkeleton /> : <ScheduleGridSkeleton />;
     }
 
     if (scheduleQuery.isError || !schedule) {
@@ -83,9 +87,9 @@ export const SchedulePage = () => {
       );
     }
 
-    if (isMobile) {
+    if (isAgenda) {
       return isWeekLoading ? (
-        <ListSkeleton rows={4} />
+        <ScheduleAgendaSkeleton />
       ) : (
         <ScheduleAgenda
           date={selectedDate}
@@ -111,13 +115,13 @@ export const SchedulePage = () => {
       <PageHeader
         title="Schedule"
         description={
-          isMobile
+          isAgenda
             ? 'Jobs of the day by crew.'
             : 'Jobs of the week by crew. Click an empty slot to plan a job, drag a card to move it.'
         }
         extra={
-          // On mobile the agenda has its own "Add job" for the selected day.
-          isMobile ? undefined : (
+          // The agenda has its own "Add job" for the selected day.
+          isAgenda ? undefined : (
             <Button
               type="primary"
               icon={<PlusOutlined />}
@@ -135,14 +139,17 @@ export const SchedulePage = () => {
           <ScheduleToolbar
             weekStart={weekStart}
             weekEnd={weekEnd}
-            summary={schedule && !isWeekLoading ? pluralize(jobs.length, 'job') : undefined}
-            isTodayShown={isMobile ? selectedDate === today : weekStart === getWeekStart(today)}
+            // The agenda counts the jobs of its day; the week total is for the grid.
+            summary={
+              schedule && !isWeekLoading && !isAgenda ? pluralize(jobs.length, 'job') : undefined
+            }
+            isTodayShown={isAgenda ? selectedDate === today : weekStart === getWeekStart(today)}
             isFetching={scheduleQuery.isFetching && !scheduleQuery.isPending}
             onPrevious={() => selectDate(addDays(selectedDate, -7))}
             onNext={() => selectDate(addDays(selectedDate, 7))}
             onToday={() => selectDate(today)}
           />
-          {isMobile && (
+          {isAgenda && (
             <ScheduleDayStrip
               dates={dates}
               selectedDate={selectedDate}

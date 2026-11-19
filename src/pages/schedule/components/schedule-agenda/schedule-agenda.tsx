@@ -12,7 +12,7 @@ import { JobActionsMenu } from '../job-actions-menu';
 import styles from './styles.module.css';
 import type { ScheduleAgendaPropsInterface } from './types';
 
-/** Mobile: jobs of one day in time order. */
+/** Mobile and tablet: jobs of one day in time order (one column on mobile, two on tablet). */
 export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
   const { date, jobs, onMoveRequest } = props;
   const navigate = useNavigate();
