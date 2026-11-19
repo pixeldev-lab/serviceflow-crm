@@ -57,6 +57,18 @@ svg {
   outline-color: var(--sf-color-primary) !important;
 }
 
+/* The input clear button is a 12px icon; widen its hit area to 24px (WCAG 2.5.8) without
+   changing the input layout. */
+.ant-input-clear-icon {
+  position: relative;
+}
+
+.ant-input-clear-icon::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
 /* Print on white in both themes; pages decide which parts to print. */
 @media print {
   html,
