@@ -18,7 +18,11 @@ describe('AppLogo', () => {
     const { container, queryClient } = renderLogo();
 
     expect(findSkeleton(container)).toBeInTheDocument();
-    expect(await screen.findByText('GreenLeaf Landscaping')).toBeInTheDocument();
+    // The name is cut with an ellipsis in a narrow sidebar; the title shows it in full on hover.
+    expect(await screen.findByText('GreenLeaf Landscaping')).toHaveAttribute(
+      'title',
+      'GreenLeaf Landscaping',
+    );
     expect(findSkeleton(container)).not.toBeInTheDocument();
 
     // A profile save or a demo reset refetches the company.

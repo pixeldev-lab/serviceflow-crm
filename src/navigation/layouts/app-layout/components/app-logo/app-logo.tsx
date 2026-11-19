@@ -23,7 +23,11 @@ export const AppLogo = (props: AppLogoPropsInterface) => {
         <span className={styles.text}>
           <span className={styles.name}>ServiceFlow</span>
           {isPending && <span className={styles.companySkeleton} aria-hidden="true" />}
-          {company && <span className={styles.company}>{company.name}</span>}
+          {company && (
+            <span className={styles.company} title={company.name}>
+              {company.name}
+            </span>
+          )}
         </span>
       )}
     </Link>
