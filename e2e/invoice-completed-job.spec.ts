@@ -20,16 +20,11 @@ test('a completed and paid job adds to the revenue on the dashboard', async ({ p
   const heading = page.getByRole('heading', { level: 1 });
 
   await expect(heading.getByRole('button', { name: /^Status: In progress/ })).toBeVisible();
-  // The status changes optimistically; wait for the server before the next step.
-  const statusSaved = page.waitForResponse(
-    (response) => response.url().endsWith('/status') && response.ok(),
-  );
-
   await page.getByRole('button', { name: /Complete job/ }).click();
-  await statusSaved;
   // Completed is final: the status shows as a plain tag.
   await expect(heading).toContainText('Completed');
 
+  // No wait for the status response: the page keeps "Create invoice" disabled until it is saved.
   await page
     .getByRole('button', { name: /Create invoice/ })
     .first()

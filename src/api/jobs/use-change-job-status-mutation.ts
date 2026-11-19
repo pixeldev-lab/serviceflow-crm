@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
+import { CHANGE_JOB_STATUS_MUTATION_KEY } from './constants';
 import {
   invalidateJobRelatedQueries,
   setStatusInDashboard,
@@ -22,6 +23,7 @@ export const useChangeJobStatusMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: CHANGE_JOB_STATUS_MUTATION_KEY,
     mutationFn: ({ jobId, status }: ChangeJobStatusVariablesInterface) =>
       changeJobStatus(jobId, status),
     onMutate: async ({ jobId, status }) => {

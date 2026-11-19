@@ -25,6 +25,7 @@ export {
   useBulkJobsMutation,
   useChangeJobStatusMutation,
   useInfiniteJobsQuery,
+  useIsJobStatusChanging,
   useJobQuery,
   useJobsQuery,
   useMoveJobMutation,
