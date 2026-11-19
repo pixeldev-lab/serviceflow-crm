@@ -5,6 +5,7 @@ import { isApiRequestError, usePayInvoiceMutation } from '@/api';
 import {
   formatDate,
   formatMoney,
+  preventEnterSubmit,
   showFormErrors,
   toFormFieldErrors,
   toZodFieldErrors,
@@ -82,6 +83,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
             format="MMM D, YYYY"
             allowClear={false}
             disabledDate={isPaymentDateDisabled(invoice.issueDate)}
+            onKeyDown={preventEnterSubmit}
           />
         </Form.Item>
       </Form>

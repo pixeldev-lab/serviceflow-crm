@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router';
 import { isApiRequestError, useSaveJobMutation, useServicesQuery, useTeamQuery } from '@/api';
 import { SegmentedField } from '@/components';
 import { DURATION_OPTIONS } from '@/constants';
-import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import { preventEnterSubmit, showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
@@ -125,7 +125,12 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       <Card title="Schedule">
         <div className={styles.grid}>
           <Form.Item name="scheduledDate" label="Date" rules={JOB_RULES.scheduledDate} required>
-            <DatePicker className={styles.full} format="MMM D, YYYY" allowClear={false} />
+            <DatePicker
+              className={styles.full}
+              format="MMM D, YYYY"
+              allowClear={false}
+              onKeyDown={preventEnterSubmit}
+            />
           </Form.Item>
           <Form.Item name="startTime" label="Start time" rules={JOB_RULES.startTime} required>
             <TimePicker
@@ -134,6 +139,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
               minuteStep={15}
               needConfirm={false}
               allowClear={false}
+              onKeyDown={preventEnterSubmit}
             />
           </Form.Item>
           <Form.Item

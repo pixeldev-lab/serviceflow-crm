@@ -127,6 +127,28 @@ describe('JobFormPage', () => {
     expect(await screen.findByText('Job #1200 created.')).toBeInTheDocument();
   });
 
+  it('applies a typed date on Enter without saving the job with the old date', async () => {
+    const { user } = renderJobForm(PREFILLED_URL);
+
+    await screen.findByText('Home — 12 Elm Street, Austin');
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    await typeQuantity(user, 1, '1');
+    const date = screen.getByRole('textbox', { name: 'Date' });
+    await user.clear(date);
+    await user.type(date, 'Nov 24, 2026{Enter}');
+
+    expect(date).toHaveValue('Nov 24, 2026');
+    expect(api.find('POST', '/api/jobs')).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: 'Create job' }));
+
+    await waitFor(() => {
+      expect(api.find('POST', '/api/jobs')[0]?.body).toMatchObject({
+        scheduledDate: '2026-11-24',
+      });
+    });
+  });
+
   it('shows a server field error on its field and stays on the form', async () => {
     api = stubApi({
       'GET /api/services': () => SERVICES,

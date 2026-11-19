@@ -65,6 +65,26 @@ describe('MarkPaidModal', () => {
     expect(await screen.findByText('INV-2142 marked as paid.')).toBeInTheDocument();
   });
 
+  it('applies a typed date on Enter without submitting, then records it', async () => {
+    const { user, onClose } = renderModal();
+    const field = screen.getByRole('textbox', { name: 'Payment date' });
+
+    await user.clear(field);
+    await user.type(field, 'Nov 12, 2026{Enter}');
+
+    expect(field).toHaveValue('Nov 12, 2026');
+    expect(api.find('POST', '/api/invoices/inv_2142/payment')).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: 'Mark as paid' }));
+
+    await waitFor(() => {
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+    expect(api.find('POST', '/api/invoices/inv_2142/payment')[0]?.body).toEqual({
+      paidDate: '2026-11-12',
+    });
+  });
+
   it('shows a refused date under the field and stays open', async () => {
     api = stubApi({
       'POST /api/invoices/:id/payment': () =>

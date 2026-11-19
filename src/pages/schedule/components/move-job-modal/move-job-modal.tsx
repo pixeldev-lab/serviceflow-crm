@@ -1,7 +1,7 @@
 import { jobScheduleInputSchema } from '@shared/schemas';
 import { DatePicker, Form, Modal, Select, Typography } from 'antd';
 
-import { getTimeRange, showFormErrors, toZodFieldErrors } from '@/helpers';
+import { getTimeRange, preventEnterSubmit, showFormErrors, toZodFieldErrors } from '@/helpers';
 
 import { MOVE_JOB_DATE_RULE, MOVE_JOB_FORM_ID } from './constants';
 import { getCrewOptions, getInitialValues, isUnchanged, toScheduleInput } from './helpers';
@@ -66,7 +66,12 @@ export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
         onFinish={handleSubmit}
       >
         <Form.Item name="scheduledDate" label="Date" rules={[MOVE_JOB_DATE_RULE]} required>
-          <DatePicker className={styles.picker} format="MMM D, YYYY" allowClear={false} />
+          <DatePicker
+            className={styles.picker}
+            format="MMM D, YYYY"
+            allowClear={false}
+            onKeyDown={preventEnterSubmit}
+          />
         </Form.Item>
         <Form.Item
           name="crewId"
