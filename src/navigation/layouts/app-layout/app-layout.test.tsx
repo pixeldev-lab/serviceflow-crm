@@ -23,6 +23,7 @@ describe('AppLayout sidebar', () => {
   beforeEach(() => {
     stubApi({
       'GET /api/workspace': () => ({ id: 'ws_1', createdAt: '2026-11-18T10:00:00Z', isNew: false }),
+      'GET /api/company': () => ({ name: 'GreenLeaf Landscaping' }),
     });
   });
 

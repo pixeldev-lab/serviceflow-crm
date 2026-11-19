@@ -46,3 +46,26 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.company-skeleton {
+  width: 120px;
+  /* Same height as the company line (12px × 1.2), so the logo does not shift when it loads. */
+  height: 0.6em;
+  margin: 0.3em 0;
+  font-size: 12px;
+  border-radius: 4px;
+  background: rgba(245, 241, 234, 0.14);
+  animation: company-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes company-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-skeleton {
+    animation: none;
+  }
+}

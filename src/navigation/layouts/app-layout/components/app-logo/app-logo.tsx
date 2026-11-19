@@ -1,11 +1,14 @@
 import { Link } from 'react-router';
 
+import { useCompanyQuery } from '@/api';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
+
 import styles from './styles.module.css';
 import type { AppLogoPropsInterface } from './types';
 
 export const AppLogo = (props: AppLogoPropsInterface) => {
   const { isCompact = false } = props;
+  const { data: company, isPending } = useCompanyQuery();
 
   return (
     <Link to={ROUTE_PATHS.dashboard} className={styles.logo} aria-label="ServiceFlow home">
@@ -19,7 +22,8 @@ export const AppLogo = (props: AppLogoPropsInterface) => {
       {!isCompact && (
         <span className={styles.text}>
           <span className={styles.name}>ServiceFlow</span>
-          <span className={styles.company}>GreenLeaf Landscaping</span>
+          {isPending && <span className={styles.companySkeleton} aria-hidden="true" />}
+          {company && <span className={styles.company}>{company.name}</span>}
         </span>
       )}
     </Link>
