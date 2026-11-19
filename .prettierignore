@@ -4,3 +4,4 @@ coverage
 package-lock.json
 docs
 worker-configuration.d.ts
+public/images/CREDITS.md

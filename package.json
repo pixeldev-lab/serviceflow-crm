@@ -15,7 +15,8 @@
     "cf-typegen": "wrangler types",
     "db:migrate": "node scripts/local-db/local-db.ts migrate",
     "db:seed": "node scripts/generate-seed/generate-seed.ts && wrangler d1 execute serviceflow --local --file=.wrangler/seed/template.sql",
-    "db:reset": "node scripts/local-db/local-db.ts reset"
+    "db:reset": "node scripts/local-db/local-db.ts reset",
+    "images:download": "node scripts/download-images/download-images.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
