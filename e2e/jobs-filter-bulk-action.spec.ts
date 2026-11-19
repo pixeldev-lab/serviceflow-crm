@@ -42,7 +42,7 @@ test('filtered jobs survive a shared link and take a bulk crew assignment', asyn
   await expect.poll(() => readJobNumbers(sharedPage)).toEqual(numbers);
   await sharedPage.close();
 
-  // Assign a crew to the first two jobs; the change is saved (still there after a reload).
+  // Assign a crew to the first two jobs: they become Scheduled, so they leave the New list.
   const selected = numbers.slice(0, 2) as string[];
   const bulkActions = page.getByRole('region', { name: 'Bulk actions' });
 
@@ -53,11 +53,18 @@ test('filtered jobs survive a shared link and take a bulk crew assignment', asyn
   await expect(bulkActions).toContainText('2 jobs selected');
   await bulkActions.getByRole('button', { name: /Assign crew/ }).click();
   await page.getByRole('menuitem', { name: 'Oak Crew' }).click();
-  await expect(page.locator('.ant-message')).toContainText('2 jobs updated');
-
-  await page.reload();
+  await expect(page.locator('.ant-message')).toContainText('2 jobs updated, 2 scheduled.');
 
   for (const number of selected) {
+    await expect(jobRow(page, number)).toHaveCount(0);
+  }
+
+  // The change is saved: each job is found by its number with the crew and the new status.
+  for (const number of selected) {
+    await page.goto(`/jobs?search=${number.slice(1)}`);
     await expect(jobRow(page, number)).toContainText('Oak Crew');
+    await expect(
+      jobRow(page, number).getByRole('button', { name: /^Status: Scheduled\./ }),
+    ).toBeVisible();
   }
 });

@@ -449,7 +449,10 @@ export const moveJob = async (
   return getJobDetails(db, workspaceId, jobId);
 };
 
-/** Applies the action to every job it fits; the rest are reported as skipped. */
+/**
+ * Applies the action to every job it fits; the rest are reported as skipped. A new job that gets a
+ * crew is scheduled, as in the job form and on the schedule.
+ */
 export const bulkUpdateJobs = async (
   db: D1Database,
   workspaceId: string,
@@ -464,6 +467,7 @@ export const bulkUpdateJobs = async (
     .all<JobRowInterface>();
   const skipped: BulkJobsSkippedInterface[] = [];
   const statements: D1PreparedStatement[] = [];
+  let scheduledCount = 0;
 
   if (input.action === 'assign_crew' && input.crewId) {
     const crew = await db
@@ -485,6 +489,8 @@ export const bulkUpdateJobs = async (
       } else if (!input.crewId && JOB_STATUSES_WITH_CREW.includes(row.status)) {
         skip('A scheduled job needs a crew');
       } else if (row.crew_id !== input.crewId) {
+        const status = getMovedJobStatus(row.status, input.crewId);
+
         statements.push(
           db
             .prepare(
@@ -493,6 +499,11 @@ export const bulkUpdateJobs = async (
             )
             .bind(workspaceId, row.id, input.crewId),
         );
+
+        if (status !== row.status) {
+          statements.push(...buildStatusUpdate(db, workspaceId, row, status));
+          scheduledCount += 1;
+        }
       }
 
       return;
@@ -518,5 +529,5 @@ export const bulkUpdateJobs = async (
   const updatedIds = new Set(results.map((row) => row.id));
   skipped.forEach((item) => updatedIds.delete(item.id));
 
-  return { updatedCount: updatedIds.size, skipped };
+  return { updatedCount: updatedIds.size, scheduledCount, skipped };
 };

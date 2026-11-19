@@ -83,5 +83,7 @@ export interface BulkJobsSkippedInterface {
 
 export interface BulkJobsResultInterface {
   updatedCount: number;
+  /** New jobs that became scheduled because they got a crew. */
+  scheduledCount: number;
   skipped: BulkJobsSkippedInterface[];
 }
