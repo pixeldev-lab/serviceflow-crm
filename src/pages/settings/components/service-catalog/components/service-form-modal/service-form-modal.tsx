@@ -87,7 +87,7 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
       okText={service ? 'Save changes' : 'Add service'}
       okButtonProps={{ htmlType: 'submit', form: formId, loading: saveMutation.isPending }}
       onCancel={handleCancel}
-      maskClosable={false}
+      mask={{ closable: false }}
       width={560}
       className={styles.modal}
     >
