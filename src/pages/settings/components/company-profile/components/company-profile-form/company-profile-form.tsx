@@ -1,6 +1,6 @@
 import { companyInputSchema } from '@shared/schemas';
 import { Button, Form, Input, Select, Typography } from 'antd';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { isApiRequestError, useSaveCompanyMutation } from '@/api';
 import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
@@ -16,8 +16,21 @@ export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
   const [form] = Form.useForm<CompanyFormValuesInterface>();
   const toast = useToast();
   const saveMutation = useSaveCompanyMutation();
+  const [shownCompany, setShownCompany] = useState(company);
   const [savedValues, setSavedValues] = useState(() => toFormValues(company));
   const [isDirty, setIsDirty] = useState(false);
+
+  // New server data (a demo data reset, a save in another tab) replaces what the form shows;
+  // otherwise "Save changes" would write the old values back over it.
+  if (company !== shownCompany) {
+    setShownCompany(company);
+    setSavedValues(toFormValues(company));
+    setIsDirty(false);
+  }
+
+  useEffect(() => {
+    form.setFieldsValue(savedValues);
+  }, [form, savedValues]);
 
   useUnsavedChangesGuard(isDirty);
 
