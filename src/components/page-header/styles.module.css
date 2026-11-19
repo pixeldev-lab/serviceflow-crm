@@ -41,6 +41,22 @@
   gap: 8px;
 }
 
+/*
+ * Tablet and desktop: the actions stay on the right and a long description wraps instead. Only
+ * when the text would get narrower than 320 px do the actions move to their own line, still on
+ * the right.
+ */
+@media (min-width: 768px) {
+  .text {
+    flex: 1 1 320px;
+  }
+
+  .extra {
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 767px) {
   .header {
     align-items: stretch;
