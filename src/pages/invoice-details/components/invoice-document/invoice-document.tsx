@@ -69,7 +69,11 @@ export const InvoiceDocument = (props: InvoiceDocumentPropsInterface) => {
               </span>
               <span>
                 For{' '}
-                <Link to={buildPath.jobDetails(job.id)} state={linkState}>
+                <Link
+                  to={buildPath.jobDetails(job.id)}
+                  state={linkState}
+                  className={styles.inlineLink}
+                >
                   Job #{job.number}
                 </Link>{' '}
                 on <span className={styles.nowrap}>{formatDate(job.scheduledDate)}</span>
