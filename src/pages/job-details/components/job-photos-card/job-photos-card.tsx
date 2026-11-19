@@ -2,6 +2,7 @@ import { Card, Image, Typography } from 'antd';
 
 import { EmptyState } from '@/components';
 
+import { getPhotoAlt } from './helpers';
 import styles from './styles.module.css';
 import type { JobPhotosCardPropsInterface } from './types';
 
@@ -22,20 +23,26 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
           isCompact
         />
       ) : (
-        <div className={styles.groups}>
-          {groups.map((group) => (
-            <div key={group.key} className={styles.group}>
-              <Typography.Text type="secondary">{group.label}</Typography.Text>
-              <Image.PreviewGroup>
+        // One preview group, so the full-screen view moves from "before" to "after".
+        <Image.PreviewGroup>
+          <div className={styles.groups}>
+            {groups.map((group) => (
+              <div key={group.key} className={styles.group}>
+                <Typography.Text type="secondary">{group.label}</Typography.Text>
                 <div className={styles.grid}>
-                  {group.urls.map((url) => (
-                    <Image key={url} src={url} alt={`${group.label} photo`} loading="lazy" />
+                  {group.urls.map((url, index) => (
+                    <Image
+                      key={url}
+                      src={url}
+                      alt={getPhotoAlt(group.label, index, group.urls.length)}
+                      loading="lazy"
+                    />
                   ))}
                 </div>
-              </Image.PreviewGroup>
-            </div>
-          ))}
-        </div>
+              </div>
+            ))}
+          </div>
+        </Image.PreviewGroup>
       )}
     </Card>
   );
