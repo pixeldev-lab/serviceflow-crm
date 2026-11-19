@@ -16,4 +16,14 @@ describe('WelcomeModal', () => {
 
     expect(dialog).toContainElement(screen.getByRole('button', { name: 'Start exploring' }));
   });
+
+  it('names the company from the profile', async () => {
+    stubApi({
+      'GET /api/workspace': () => ({ id: 'ws_1', createdAt: '2026-11-18T10:00:00Z', isNew: true }),
+      'GET /api/company': () => ({ name: 'Evergreen Gardens' }),
+    });
+    renderPage(<WelcomeModal />, { path: '/', url: '/' });
+
+    expect(await screen.findByText(/A demo CRM for Evergreen Gardens\./)).toBeInTheDocument();
+  });
 });

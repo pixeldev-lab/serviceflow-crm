@@ -1,7 +1,7 @@
 import { Button, Modal, Typography } from 'antd';
 import { useId, useState } from 'react';
 
-import { useWorkspaceQuery } from '@/api';
+import { useCompanyQuery, useWorkspaceQuery } from '@/api';
 import { Illustration } from '@/components';
 
 import { SUGGESTED_FLOWS } from './constants';
@@ -11,6 +11,7 @@ import styles from './styles.module.css';
 /** Shown once, when the visitor's workspace has just been created. */
 export const WelcomeModal = () => {
   const { data: workspace } = useWorkspaceQuery();
+  const { data: company } = useCompanyQuery();
   const [isDismissed, setIsDismissed] = useState(false);
   const titleId = useId();
 
@@ -41,8 +42,9 @@ export const WelcomeModal = () => {
           Welcome to ServiceFlow
         </Typography.Title>
         <Typography.Paragraph type="secondary" className={styles.lead}>
-          A demo CRM for GreenLeaf Landscaping. You are signed in as Alex Morgan, the office
-          manager. This workspace is your private copy: create, edit and break anything.
+          A demo CRM for {company?.name ?? 'a landscaping company'}. You are signed in as Alex
+          Morgan, the office manager. This workspace is your private copy: create, edit and break
+          anything.
         </Typography.Paragraph>
         <ul className={styles.flows}>
           {SUGGESTED_FLOWS.map((flow) => {
