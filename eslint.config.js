@@ -8,7 +8,14 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist', '.wrangler', 'coverage', 'worker-configuration.d.ts']),
+  globalIgnores([
+    'dist',
+    '.wrangler',
+    'coverage',
+    'playwright-report',
+    'test-results',
+    'worker-configuration.d.ts',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -36,7 +43,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['worker/**/*.ts', 'shared/**/*.ts', 'scripts/**/*.ts'],
+    files: ['worker/**/*.ts', 'shared/**/*.ts', 'scripts/**/*.ts', 'e2e/**/*.ts'],
     languageOptions: { globals: globals.node },
     rules: { 'react-refresh/only-export-components': 'off' },
   },
