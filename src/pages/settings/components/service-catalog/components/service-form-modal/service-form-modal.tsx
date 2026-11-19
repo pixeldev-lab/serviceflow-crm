@@ -7,6 +7,7 @@ import { DURATION_OPTIONS } from '@/constants';
 import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 
+import { ServiceCover } from '../service-cover';
 import { CATEGORY_OPTIONS, SERVICE_FIELD_PATHS, SERVICE_RULES } from './constants';
 import { toFormValues, toServiceInput } from './helpers';
 import styles from './styles.module.css';
@@ -101,6 +102,11 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
         requiredMark="optional"
         className={styles.form}
       >
+        {service?.image && (
+          <div className={styles.cover}>
+            <ServiceCover image={service.image} size="banner" />
+          </div>
+        )}
         <Form.Item name="name" label="Name" rules={SERVICE_RULES.name} required>
           <Input placeholder="Lawn Mowing & Edging" />
         </Form.Item>

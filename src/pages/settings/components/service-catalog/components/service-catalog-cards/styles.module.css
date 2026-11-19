@@ -26,9 +26,8 @@
 
 .header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
 }
 
 .tag {
@@ -53,6 +52,8 @@
 
 /* Stretched over the card: a tap anywhere opens the edit form. */
 .name-button {
+  flex: 1;
+  min-width: 0;
   padding: 0;
   font: inherit;
   font-weight: 600;

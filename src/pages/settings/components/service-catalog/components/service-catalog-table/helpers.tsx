@@ -5,6 +5,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { SERVICE_CATEGORY_LABELS } from '@/constants';
 import { formatDuration, formatMoney } from '@/helpers';
 
+import { ServiceCover } from '../service-cover';
 import styles from './styles.module.css';
 import type { EditServiceHandlerType } from './types';
 
@@ -15,22 +16,25 @@ export const getServiceColumns = (
   {
     title: 'Service',
     dataIndex: 'name',
-    width: 330,
+    width: 400,
     render: (_, service) => (
-      <div>
-        <button
-          type="button"
-          className={styles.nameButton}
-          onClick={(event) => {
-            event.stopPropagation();
-            onEdit(service);
-          }}
-        >
-          {service.name}
-        </button>
-        <Typography.Paragraph type="secondary" ellipsis className={styles.description}>
-          {service.description}
-        </Typography.Paragraph>
+      <div className={styles.nameCell}>
+        <ServiceCover image={service.image} size="thumbnail" />
+        <div className={styles.nameText}>
+          <button
+            type="button"
+            className={styles.nameButton}
+            onClick={(event) => {
+              event.stopPropagation();
+              onEdit(service);
+            }}
+          >
+            {service.name}
+          </button>
+          <Typography.Paragraph type="secondary" ellipsis className={styles.description}>
+            {service.description}
+          </Typography.Paragraph>
+        </div>
       </div>
     ),
   },

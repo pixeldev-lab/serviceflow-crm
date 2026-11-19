@@ -2,6 +2,16 @@
   cursor: pointer;
 }
 
+.name-cell {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.name-text {
+  min-width: 0;
+}
+
 .name-button {
   padding: 0;
   font: inherit;

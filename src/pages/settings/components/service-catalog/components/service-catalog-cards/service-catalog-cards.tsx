@@ -6,6 +6,7 @@ import { SERVICE_CATEGORY_LABELS } from '@/constants';
 import { formatDuration, formatMoney, pluralize } from '@/helpers';
 
 import { MOBILE_BATCH_SIZE } from '../../constants';
+import { ServiceCover } from '../service-cover';
 import styles from './styles.module.css';
 import type { ServiceCatalogCardsPropsInterface } from './types';
 
@@ -32,6 +33,7 @@ export const ServiceCatalogCards = (props: ServiceCatalogCardsPropsInterface) =>
         {visibleServices.map((service) => (
           <li key={service.id} className={styles.card}>
             <div className={styles.header}>
+              <ServiceCover image={service.image} size="thumbnail" />
               <button
                 type="button"
                 className={styles.nameButton}
