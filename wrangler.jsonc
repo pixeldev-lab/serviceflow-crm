@@ -12,7 +12,8 @@
     {
       "binding": "DB",
       "database_name": "serviceflow",
-      "database_id": "local-serviceflow",
+      "database_id": "e07ff9ec-dab4-438e-a3b7-acd3e40b85cc",
+      "preview_database_id": "local-serviceflow",
       "migrations_dir": "./worker/migrations",
     },
   ],
