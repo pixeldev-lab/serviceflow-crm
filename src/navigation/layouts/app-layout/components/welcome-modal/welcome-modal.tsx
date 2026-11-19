@@ -1,16 +1,18 @@
 import { Button, Modal, Typography } from 'antd';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { useWorkspaceQuery } from '@/api';
 import { Illustration } from '@/components';
 
 import { SUGGESTED_FLOWS } from './constants';
+import { labelDialogByHeading } from './helpers';
 import styles from './styles.module.css';
 
 /** Shown once, when the visitor's workspace has just been created. */
 export const WelcomeModal = () => {
   const { data: workspace } = useWorkspaceQuery();
   const [isDismissed, setIsDismissed] = useState(false);
+  const titleId = useId();
 
   const handleClose = () => {
     setIsDismissed(true);
@@ -30,7 +32,12 @@ export const WelcomeModal = () => {
     >
       <div className={styles.content}>
         <Illustration name="welcome" size="hero" />
-        <Typography.Title level={3} className={styles.title}>
+        <Typography.Title
+          id={titleId}
+          ref={labelDialogByHeading}
+          level={3}
+          className={styles.title}
+        >
           Welcome to ServiceFlow
         </Typography.Title>
         <Typography.Paragraph type="secondary" className={styles.lead}>
