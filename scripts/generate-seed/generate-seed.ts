@@ -5,7 +5,15 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { buildActivities, buildClients, buildInvoices, buildJobs } from './builders/index.ts';
+import {
+  buildActivities,
+  buildClients,
+  buildInvoices,
+  buildJobs,
+  buildPropertyPhotos,
+  getJobPhotos,
+  getServiceImage,
+} from './builders/index.ts';
 import {
   COMPANY_PROFILE,
   CREW_MEMBERS,
@@ -40,6 +48,7 @@ const { clients, properties } = buildClients(random);
 const jobs = buildJobs({ random, today, clients, properties });
 const invoices = buildInvoices(random, jobs);
 const activities = buildActivities({ clients, jobs, invoices });
+const propertyPhotos = buildPropertyPhotos(clients, properties);
 
 const statements = [
   ...TEMPLATE_TABLES.map((table) => `DELETE FROM ${table};`),
@@ -82,7 +91,7 @@ const statements = [
       unit: service.unit,
       unit_price_cents: service.unitPriceCents,
       duration_minutes: service.durationMinutes,
-      image: null,
+      image: getServiceImage(service.id),
       is_active: 1,
     })),
   ),
@@ -111,7 +120,7 @@ const statements = [
       state: property.state,
       zip: property.zip,
       area_sqft: property.areaSqft,
-      photo: null,
+      photo: propertyPhotos.get(property.id) ?? null,
     })),
   ),
   ...buildInsertStatements(
@@ -131,7 +140,7 @@ const statements = [
       line_items: JSON.stringify(job.lineItems),
       total_cents: job.totalCents,
       notes: job.notes,
-      photos: JSON.stringify({ before: [], after: [] }),
+      photos: JSON.stringify(getJobPhotos(job)),
       status_history: JSON.stringify(job.statusHistory),
       created_minute: job.createdMinute,
       updated_minute: job.updatedMinute,

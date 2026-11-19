@@ -16,6 +16,9 @@ export const MINUTES_PER_DAY = 24 * 60;
 export const PAST_DAYS = 182;
 export const FUTURE_DAYS = 14;
 
+/** Completed and in-progress jobs of the last N days have before/after photos. */
+export const JOB_PHOTOS_MAX_AGE_DAYS = 60;
+
 export const TARGET_COUNTS = {
   residentialClients: 30,
   commercialClients: 10,
