@@ -4,13 +4,24 @@
  *
  * `wrangler d1 migrations apply` asks for confirmation in a terminal; for the local database
  * that prompt only adds a way to end up with an empty database, so it is skipped (CI=true).
+ * Set SF_LOCAL_STATE_DIR to work on a database in another folder (the dev server reads it too).
  */
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { COMMANDS, DATABASE_NAME, LOCAL_D1_STATE_DIR } from './constants.ts';
+import {
+  COMMANDS,
+  DATABASE_NAME,
+  DEFAULT_LOCAL_STATE_DIR,
+  LOCAL_STATE_DIR_ENV,
+} from './constants.ts';
+import { OUTPUT_FILE as SEED_FILE } from '../generate-seed/constants.ts';
 
 type CommandType = (typeof COMMANDS)[number];
+
+const stateDir = process.env[LOCAL_STATE_DIR_ENV] || DEFAULT_LOCAL_STATE_DIR;
+const localArgs = ['--local', '--persist-to', stateDir];
 
 const run = (command: string, args: string[]) => {
   const result = spawnSync(command, args, {
@@ -25,13 +36,18 @@ const run = (command: string, args: string[]) => {
 };
 
 const migrate = () => {
-  run('npx', ['wrangler', 'd1', 'migrations', 'apply', DATABASE_NAME, '--local']);
+  run('npx', ['wrangler', 'd1', 'migrations', 'apply', DATABASE_NAME, ...localArgs]);
+};
+
+const seed = () => {
+  run('node', ['scripts/generate-seed/generate-seed.ts']);
+  run('npx', ['wrangler', 'd1', 'execute', DATABASE_NAME, ...localArgs, `--file=${SEED_FILE}`]);
 };
 
 const reset = () => {
-  rmSync(LOCAL_D1_STATE_DIR, { recursive: true, force: true });
+  rmSync(join(stateDir, 'v3', 'd1'), { recursive: true, force: true });
   migrate();
-  run('npm', ['run', 'db:seed']);
+  seed();
   console.log('\nLocal database recreated. Restart `npm run dev` if it is running.');
 };
 
