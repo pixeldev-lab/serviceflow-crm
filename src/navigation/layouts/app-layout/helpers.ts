@@ -1,4 +1,6 @@
-import { SIDER_COLLAPSED_STORAGE_KEY } from './constants';
+import type { GetScrollRestorationKeyFunction } from 'react-router';
+
+import { INITIAL_LOCATION_KEY, SIDER_COLLAPSED_STORAGE_KEY } from './constants';
 
 export const getStoredSiderCollapsed = (): boolean => {
   try {
@@ -16,3 +18,11 @@ export const storeSiderCollapsed = (isCollapsed: boolean): void => {
     // The choice still applies for the current session.
   }
 };
+
+/**
+ * Every page load starts on an entry with the same key, so the default key would restore
+ * the last loaded page's position on another page opened by URL. The first entry is keyed
+ * by its URL instead: a reload still restores, a different page opens at the top.
+ */
+export const getScrollRestorationKey: GetScrollRestorationKeyFunction = (location) =>
+  location.key === INITIAL_LOCATION_KEY ? location.pathname + location.search : location.key;

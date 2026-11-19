@@ -6,7 +6,7 @@ import { useFormFactor, useResetDemoData } from '@/hooks';
 
 import { AppHeader, AppNavigation, DemoBanner, SkipLink, WelcomeModal } from './components';
 import { DRAWER_WIDTH, MAIN_CONTENT_ID, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from './constants';
-import { getStoredSiderCollapsed, storeSiderCollapsed } from './helpers';
+import { getScrollRestorationKey, getStoredSiderCollapsed, storeSiderCollapsed } from './helpers';
 import styles from './styles.module.css';
 
 export const AppLayout = () => {
@@ -87,7 +87,7 @@ export const AppLayout = () => {
       </Layout>
       <WelcomeModal />
       {/* New pages open at the top; back/forward restores the previous position. */}
-      <ScrollRestoration />
+      <ScrollRestoration getKey={getScrollRestorationKey} />
     </Layout>
   );
 };

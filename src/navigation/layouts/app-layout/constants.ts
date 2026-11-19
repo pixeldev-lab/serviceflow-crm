@@ -7,3 +7,6 @@ export const MAIN_CONTENT_ID = 'main-content';
 
 /** Remembers whether the desktop sidebar is collapsed (`'true'` / `'false'`). */
 export const SIDER_COLLAPSED_STORAGE_KEY = 'serviceflow:sidebar-collapsed';
+
+/** React Router's `location.key` of the first history entry of every page load. */
+export const INITIAL_LOCATION_KEY = 'default';
