@@ -52,6 +52,18 @@ describe('AppLayout sidebar', () => {
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
   });
 
+  it('moves from the logo straight to the first menu link with Tab', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    const { user } = renderLayout();
+
+    await user.tab(); // Skip link
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'ServiceFlow home' })).toHaveFocus();
+
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveFocus();
+  });
+
   it('keeps the compact sidebar on a tablet without a toggle', () => {
     localStorage.setItem(SIDER_COLLAPSED_STORAGE_KEY, 'false');
     vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(TABLET_SCREENS);

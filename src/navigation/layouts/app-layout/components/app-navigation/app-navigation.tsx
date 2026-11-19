@@ -21,8 +21,10 @@ export const AppNavigation = (props: AppNavigationPropsInterface) => {
       <div className={isCollapsed ? styles.logoCollapsed : styles.logo}>
         <AppLogo isCompact={isCollapsed} />
       </div>
+      {/* Each item is a link and takes its own Tab stop; the list itself must not take one. */}
       <Menu
         className={styles.menu}
+        tabIndex={-1}
         theme="dark"
         mode="inline"
         inlineCollapsed={isCollapsed}
@@ -32,6 +34,7 @@ export const AppNavigation = (props: AppNavigationPropsInterface) => {
       />
       <Menu
         className={styles.secondaryMenu}
+        tabIndex={-1}
         theme="dark"
         mode="inline"
         inlineCollapsed={isCollapsed}
