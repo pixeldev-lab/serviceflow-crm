@@ -17,6 +17,7 @@
       "migrations_dir": "./worker/migrations",
     },
   ],
+  "routes": [{ "pattern": "serviceflow.holorift.party", "custom_domain": true }],
   "triggers": {
     "crons": ["0 * * * *"],
   },
