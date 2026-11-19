@@ -8,7 +8,7 @@ import styles from './styles.module.css';
 import type { AppHeaderPropsInterface } from './types';
 
 export const AppHeader = (props: AppHeaderPropsInterface) => {
-  const { isMobile, isMenuOpen, onMenuClick } = props;
+  const { isMobile, isMenuOpen, onMenuClick, menuButtonRef } = props;
 
   return (
     <Layout.Header className={styles.header}>
@@ -16,6 +16,7 @@ export const AppHeader = (props: AppHeaderPropsInterface) => {
         {isMobile && (
           <>
             <Button
+              ref={menuButtonRef}
               type="text"
               icon={<MenuOutlined />}
               aria-label="Open navigation"

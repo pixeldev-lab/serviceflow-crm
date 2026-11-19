@@ -26,3 +26,15 @@ export const storeSiderCollapsed = (isCollapsed: boolean): void => {
  */
 export const getScrollRestorationKey: GetScrollRestorationKeyFunction = (location) =>
   location.key === INITIAL_LOCATION_KEY ? location.pathname + location.search : location.key;
+
+/**
+ * Whether focus is left in a closed container (its focused link is about to be hidden) or was
+ * already dropped to the page body, so nothing useful has it.
+ */
+export const isFocusLost = (container: HTMLElement | null): boolean => {
+  const { activeElement } = document;
+
+  return (
+    !activeElement || activeElement === document.body || Boolean(container?.contains(activeElement))
+  );
+};

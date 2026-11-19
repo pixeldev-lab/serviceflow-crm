@@ -1,12 +1,17 @@
 import { Drawer, Layout } from 'antd';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Outlet, ScrollRestoration, useNavigation } from 'react-router';
 
 import { useFormFactor, useResetDemoData } from '@/hooks';
 
 import { AppHeader, AppNavigation, DemoBanner, SkipLink, WelcomeModal } from './components';
 import { DRAWER_WIDTH, MAIN_CONTENT_ID, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from './constants';
-import { getScrollRestorationKey, getStoredSiderCollapsed, storeSiderCollapsed } from './helpers';
+import {
+  getScrollRestorationKey,
+  getStoredSiderCollapsed,
+  isFocusLost,
+  storeSiderCollapsed,
+} from './helpers';
 import styles from './styles.module.css';
 
 export const AppLayout = () => {
@@ -19,6 +24,8 @@ export const AppLayout = () => {
   // Closing by Escape or the mask returns focus to the menu button; closing by a link must
   // not, or it would take focus away from the new page's heading.
   const [shouldRestoreFocus, setShouldRestoreFocus] = useState(true);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerNavigationRef = useRef<HTMLDivElement>(null);
   // A page whose chunk has not been prefetched yet keeps the previous page until it loads.
   const isPageLoading = useNavigation().state === 'loading';
 
@@ -29,6 +36,14 @@ export const AppLayout = () => {
 
   const handleDrawerClose = () => {
     setIsDrawerOpen(false);
+  };
+
+  // A link to the page that is already open (or a tab of the same page) mounts no new heading,
+  // so nothing takes focus after the drawer hides the link; return it to the menu button.
+  const handleDrawerOpenChange = (isOpen: boolean) => {
+    if (!isOpen && isFocusLost(drawerNavigationRef.current)) {
+      menuButtonRef.current?.focus();
+    }
   };
 
   const handleSiderToggle = () => {
@@ -56,9 +71,10 @@ export const AppLayout = () => {
           aria-label="Navigation"
           focusable={{ focusTriggerAfterClose: shouldRestoreFocus }}
           onClose={handleDrawerClose}
+          afterOpenChange={handleDrawerOpenChange}
           classNames={{ body: styles.drawerBody }}
         >
-          <Layout.Sider className={styles.drawerSider} width="100%">
+          <Layout.Sider ref={drawerNavigationRef} className={styles.drawerSider} width="100%">
             <AppNavigation onNavigate={handleDrawerNavigate} />
           </Layout.Sider>
         </Drawer>
@@ -78,7 +94,12 @@ export const AppLayout = () => {
       )}
       <Layout className={styles.main}>
         <DemoBanner onReset={handleReset} />
-        <AppHeader isMobile={isMobile} isMenuOpen={isDrawerOpen} onMenuClick={handleDrawerOpen} />
+        <AppHeader
+          isMobile={isMobile}
+          isMenuOpen={isDrawerOpen}
+          onMenuClick={handleDrawerOpen}
+          menuButtonRef={menuButtonRef}
+        />
         <Layout.Content id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.content}>
           <div className={styles.container}>
             <Outlet />

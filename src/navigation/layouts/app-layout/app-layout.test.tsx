@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { Grid } from 'antd';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +10,7 @@ import { SIDER_COLLAPSED_STORAGE_KEY } from './constants';
 
 const DESKTOP_SCREENS = { xs: true, sm: true, md: true, lg: true };
 const TABLET_SCREENS = { xs: true, sm: true, md: true, lg: false };
+const MOBILE_SCREENS = { xs: true, sm: true, md: false, lg: false };
 
 const renderLayout = () =>
   renderPage(
@@ -58,5 +59,16 @@ describe('AppLayout sidebar', () => {
 
     expect(screen.queryByRole('button', { name: /sidebar/ })).not.toBeInTheDocument();
     expect(document.querySelector('.ant-layout-sider-collapsed')).toBeInTheDocument();
+  });
+
+  it('returns focus to the menu button after tapping the current page in the drawer', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(MOBILE_SCREENS);
+    const { user } = renderLayout();
+    const menuButton = screen.getByRole('button', { name: 'Open navigation' });
+
+    await user.click(menuButton);
+    await user.click(await screen.findByRole('link', { name: 'Dashboard' }));
+
+    await waitFor(() => expect(menuButton).toHaveFocus());
   });
 });
