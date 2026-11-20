@@ -19,7 +19,7 @@ import type {
   JobsWhereInterface,
 } from './types';
 
-const parsePhotos = (value: string): JobPhotosInterface => {
+export const parseJobPhotos = (value: string): JobPhotosInterface => {
   const parsed = JSON.parse(value) as Partial<JobPhotosInterface>;
 
   return { before: parsed.before ?? [], after: parsed.after ?? [] };
@@ -40,7 +40,7 @@ export const toJob = (row: JobRowInterface): JobInterface => ({
   lineItems: parseJsonArray<LineItemInterface>(row.line_items),
   totalCents: row.total_cents,
   notes: row.notes,
-  photos: parsePhotos(row.photos),
+  photos: parseJobPhotos(row.photos),
   statusHistory: parseJsonArray<JobStatusHistoryEntryInterface>(row.status_history),
   createdAt: row.created_at,
   updatedAt: row.updated_at,

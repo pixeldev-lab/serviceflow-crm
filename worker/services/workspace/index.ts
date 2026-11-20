@@ -1,1 +1,6 @@
-export { deleteExpiredWorkspaces, resetWorkspace, resolveWorkspace } from './workspace';
+export {
+  deleteExpiredWorkspaces,
+  isWorkspaceId,
+  resetWorkspace,
+  resolveWorkspace,
+} from './workspace';

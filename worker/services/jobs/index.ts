@@ -1,5 +1,5 @@
 export { JOB_LIST_FROM_SQL, JOB_LIST_SELECT_SQL } from './constants';
-export { toJobListItem } from './helpers';
+export { parseJobPhotos, toJobListItem } from './helpers';
 export {
   bulkUpdateJobs,
   changeJobStatus,

@@ -9,6 +9,7 @@ export {
 } from './clients';
 export { getCompanyProfile, updateCompanyProfile } from './company';
 export { getDashboard } from './dashboard';
+export { addJobPhoto, deleteJobPhoto, deleteWorkspacePhotos, getPhotoResponse } from './photos';
 export {
   createInvoice,
   deleteInvoice,
@@ -32,4 +33,9 @@ export {
 export { deleteExpiredRateLimits } from './rate-limit';
 export { getSchedule } from './schedule';
 export { getTeam, getTeamWorkload } from './team';
-export { deleteExpiredWorkspaces, resetWorkspace, resolveWorkspace } from './workspace';
+export {
+  deleteExpiredWorkspaces,
+  isWorkspaceId,
+  resetWorkspace,
+  resolveWorkspace,
+} from './workspace';

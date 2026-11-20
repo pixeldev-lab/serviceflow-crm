@@ -5,4 +5,6 @@ export const RATE_LIMITS = {
   workspaceCreation: 10,
   /** Data resets per workspace per window. */
   workspaceReset: 20,
+  /** Photo uploads per IP per window. */
+  photoUpload: 30,
 } as const;
