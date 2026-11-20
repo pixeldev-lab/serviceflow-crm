@@ -4,6 +4,7 @@ export {
   useBackLink,
   useOriginState,
 } from './use-back-link';
+export { useCanHover } from './use-can-hover';
 export { useChartPalette } from './use-chart-palette';
 export {
   type ScheduleOverlapInterface,

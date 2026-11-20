@@ -1,7 +1,8 @@
 import { ArrowRightOutlined } from '@ant-design/icons';
 import { getJobStatusChangeError } from '@shared/helpers';
-import { Button, Tooltip } from 'antd';
+import { Button } from 'antd';
 
+import { HoverTooltip } from '@/components';
 import { useChangeJobStatusMutation } from '@/api';
 import { JOB_STATUS_LABELS } from '@/constants';
 import { useToast } from '@/hooks';
@@ -38,7 +39,7 @@ export const JobNextStep = (props: JobNextStepPropsInterface) => {
   };
 
   return (
-    <Tooltip title={needsCrew ? 'Assign a crew first (Edit the job)' : undefined}>
+    <HoverTooltip title={needsCrew ? 'Assign a crew first (Edit the job)' : undefined}>
       <Button
         type="primary"
         icon={<ArrowRightOutlined />}
@@ -48,6 +49,6 @@ export const JobNextStep = (props: JobNextStepPropsInterface) => {
       >
         {step.label}
       </Button>
-    </Tooltip>
+    </HoverTooltip>
   );
 };

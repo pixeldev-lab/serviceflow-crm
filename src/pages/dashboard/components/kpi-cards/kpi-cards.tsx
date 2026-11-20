@@ -1,7 +1,7 @@
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
-import { Tooltip } from 'antd';
 import { Link } from 'react-router';
 
+import { HoverTooltip } from '@/components';
 import { buildKpiCards } from './helpers';
 import styles from './styles.module.css';
 import type { KpiCardsPropsInterface } from './types';
@@ -20,7 +20,7 @@ export const KpiCards = (props: KpiCardsPropsInterface) => {
             <span className={styles.value}>{card.value}</span>
             <span className={styles.footer}>
               {card.change && (
-                <Tooltip title={card.change.description}>
+                <HoverTooltip title={card.change.description}>
                   <span
                     className={styles.change}
                     data-trend={card.change.percent >= 0 ? 'up' : 'down'}
@@ -32,7 +32,7 @@ export const KpiCards = (props: KpiCardsPropsInterface) => {
                     )}
                     {Math.abs(card.change.percent)}% {card.change.label}
                   </span>
-                </Tooltip>
+                </HoverTooltip>
               )}
               <span className={styles.note}>{card.note}</span>
             </span>

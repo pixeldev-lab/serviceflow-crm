@@ -1,6 +1,7 @@
 import { SearchOutlined } from '@ant-design/icons';
-import { Button, Tooltip } from 'antd';
+import { Button } from 'antd';
 
+import { HoverTooltip } from '@/components';
 import { PALETTE_ARIA_KEYSHORTCUTS } from '../../constants';
 import type { SearchTriggerPropsInterface } from './types';
 
@@ -9,7 +10,7 @@ export const SearchTrigger = (props: SearchTriggerPropsInterface) => {
   const { shortcutLabel, isOpen, onClick, onPreload, buttonRef } = props;
 
   return (
-    <Tooltip title={`Search (${shortcutLabel})`}>
+    <HoverTooltip title={`Search (${shortcutLabel})`}>
       <Button
         ref={buttonRef}
         type="text"
@@ -22,6 +23,6 @@ export const SearchTrigger = (props: SearchTriggerPropsInterface) => {
         onPointerEnter={onPreload}
         onFocus={onPreload}
       />
-    </Tooltip>
+    </HoverTooltip>
   );
 };

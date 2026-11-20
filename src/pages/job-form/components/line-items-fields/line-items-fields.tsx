@@ -1,8 +1,9 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { JOB_LIMITS } from '@shared/schemas';
-import { Button, Card, Form, Input, Select, Tooltip, Typography } from 'antd';
+import { Button, Card, Form, Input, Select, Typography } from 'antd';
 import { useMemo } from 'react';
 
+import { HoverTooltip } from '@/components';
 import { useServicesQuery } from '@/api';
 import { formatMoney } from '@/helpers';
 
@@ -102,7 +103,7 @@ export const LineItemsFields = (props: LineItemsFieldsPropsInterface) => {
                       {formatMoney(getLineTotalCents(item, services, savedItems))}
                     </strong>
                   </div>
-                  <Tooltip
+                  <HoverTooltip
                     title={
                       fields.length === 1 ? 'A job needs at least one service' : 'Remove service'
                     }
@@ -115,7 +116,7 @@ export const LineItemsFields = (props: LineItemsFieldsPropsInterface) => {
                       disabled={fields.length === 1}
                       onClick={() => remove(field.name)}
                     />
-                  </Tooltip>
+                  </HoverTooltip>
                 </div>
               );
             })}

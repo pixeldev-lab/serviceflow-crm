@@ -1,6 +1,7 @@
 import { CheckCircleOutlined, RocketOutlined } from '@ant-design/icons';
-import { Badge, Button, Tooltip } from 'antd';
+import { Badge, Button } from 'antd';
 
+import { HoverTooltip } from '@/components';
 import { useGettingStarted } from '@/hooks';
 
 import {
@@ -36,7 +37,7 @@ export const GettingStartedButton = (props: GettingStartedButtonPropsInterface) 
 
   if (isCompact) {
     return (
-      <Tooltip title={label}>
+      <HoverTooltip title={label}>
         <Badge count={progress} size="small" color="var(--sf-color-primary)" offset={[-4, 4]}>
           <Button
             id={GETTING_STARTED_BUTTON_ID}
@@ -48,7 +49,7 @@ export const GettingStartedButton = (props: GettingStartedButtonPropsInterface) 
             onClick={handleClick}
           />
         </Badge>
-      </Tooltip>
+      </HoverTooltip>
     );
   }
 

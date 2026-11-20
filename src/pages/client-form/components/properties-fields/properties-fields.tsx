@@ -1,7 +1,8 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { CLIENT_LIMITS } from '@shared/schemas';
-import { Button, Card, Form, Input, Tooltip } from 'antd';
+import { Button, Card, Form, Input } from 'antd';
 
+import { HoverTooltip } from '@/components';
 import { EMPTY_PROPERTY, PROPERTY_RULES } from '../../constants';
 import { getRemoveHint } from './helpers';
 import styles from './styles.module.css';
@@ -38,7 +39,7 @@ export const PropertiesFields = (props: PropertiesFieldsPropsInterface) => {
                 <fieldset key={field.key} className={styles.property}>
                   <div className={styles.header}>
                     <legend className={styles.legend}>Property {index + 1}</legend>
-                    <Tooltip title={removeHint}>
+                    <HoverTooltip title={removeHint}>
                       <Button
                         type="text"
                         icon={<DeleteOutlined />}
@@ -46,7 +47,7 @@ export const PropertiesFields = (props: PropertiesFieldsPropsInterface) => {
                         disabled={jobsCount > 0 || fields.length === 1}
                         onClick={() => remove(field.name)}
                       />
-                    </Tooltip>
+                    </HoverTooltip>
                   </div>
                   <Form.Item name={[field.name, 'id']} hidden>
                     <Input />
