@@ -8,8 +8,12 @@
   top: 0;
   height: 100vh;
   height: 100dvh;
-  overflow-y: auto;
   border-inline-end: 1px solid var(--sf-color-border-secondary);
+}
+
+/* The scroll area is the inner element, so the collapse toggle can stick out over the edge. */
+.sider :global(.ant-layout-sider-children) {
+  overflow-y: auto;
 }
 
 .main {

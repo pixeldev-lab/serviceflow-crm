@@ -18,11 +18,11 @@ export const AppNavigation = (props: AppNavigationPropsInterface) => {
 
   return (
     <nav className={styles.navigation} aria-label="Main navigation">
-      {/* The collapse toggle sits next to the logo; in the narrow sidebar it goes below the mark. */}
       <div className={isCollapsed ? styles.headerCollapsed : styles.header}>
         <AppLogo isCompact={isCollapsed} />
-        {onToggleCollapse && <SiderToggle isCollapsed={isCollapsed} onToggle={onToggleCollapse} />}
       </div>
+      {/* Sits on the sidebar's right edge (positioned by the Sider), so the logo keeps its width. */}
+      {onToggleCollapse && <SiderToggle isCollapsed={isCollapsed} onToggle={onToggleCollapse} />}
       {/* Each item is a link and takes its own Tab stop; the list itself must not take one. */}
       <Menu
         className={styles.menu}

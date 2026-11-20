@@ -1,31 +1,41 @@
-/* Icon button on the dark sidebar (dark in both themes); hover like the menu items. */
+/*
+ * Round button half over the sidebar's right edge, level with the logo (agreed option, Nov 20).
+ * Positioned against the Sider (sticky), outside the sidebar's scroll area, so it is not clipped.
+ * The sidebar's own background in both themes; above the sticky app header (z-index 10).
+ */
 .toggle {
+  position: absolute;
+  top: 20px;
+  right: -12px;
+  z-index: 11;
   display: inline-flex;
-  flex: none;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   padding: 0;
+  font-size: 10px;
   color: rgba(245, 241, 234, 0.72);
-  background: transparent;
-  border: none;
-  border-radius: 8px;
+  background: var(--sf-layout-sider-bg);
+  border: 1px solid rgba(245, 241, 234, 0.24);
+  border-radius: 50%;
   cursor: pointer;
   transition:
     background-color 0.3s,
-    color 0.3s;
+    color 0.3s,
+    border-color 0.3s;
 }
 
 .toggle:hover {
   color: #ffffff;
-  background: rgba(245, 241, 234, 0.08);
+  background: color-mix(in srgb, var(--sf-layout-sider-bg), #f5f1ea 12%);
+  border-color: rgba(245, 241, 234, 0.48);
 }
 
-.icon {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
+/* Half of the button lies over the page, light or dark: the ring is drawn inside it. */
+.toggle:focus-visible {
+  outline: none;
+  color: #ffffff;
+  border-color: #f5f1ea;
+  box-shadow: inset 0 0 0 1px #f5f1ea;
 }
