@@ -71,6 +71,7 @@ export interface CatalogServiceRowInterface {
   name: string;
   unit: string;
   unit_price_cents: number;
+  is_active: number;
 }
 
 export interface JobsWhereInterface {

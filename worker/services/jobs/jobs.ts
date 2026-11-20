@@ -162,7 +162,8 @@ export const getJobDetails = async (
 
 /**
  * Checks client, property and crew ids and builds line items from the catalog, so names and
- * prices never come from the request. Prices already on the job are kept as they were.
+ * prices never come from the request. Prices already on the job are kept as they were, and so
+ * are its services that were deactivated later; new lines take only active services.
  */
 const resolveJobInput = async (
   db: D1Database,
@@ -184,7 +185,7 @@ const resolveJobInput = async (
       .bind(workspaceId, input.crewId ?? ''),
     db
       .prepare(
-        `SELECT id, name, unit, unit_price_cents FROM services
+        `SELECT id, name, unit, unit_price_cents, is_active FROM services
          WHERE workspace_id = ?1 AND id IN (${toPlaceholders(serviceIds.length, 2)})`,
       )
       .bind(workspaceId, ...serviceIds),
@@ -212,6 +213,13 @@ const resolveJobInput = async (
 
     if (!service) {
       throw fieldError(`lineItems.${index}.serviceId`, 'Choose a service from the catalog');
+    }
+
+    if (!service.is_active && !currentPrices.has(service.id)) {
+      throw fieldError(
+        `lineItems.${index}.serviceId`,
+        'This service is inactive. Choose another one',
+      );
     }
 
     return {
