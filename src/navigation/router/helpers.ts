@@ -1,3 +1,5 @@
+import { runWhenIdle } from '@/helpers';
+
 import {
   PAGE_LOADERS,
   PREFETCH_IDLE_TIMEOUT_MS,
@@ -11,22 +13,6 @@ const prefetchPages = () => {
     // A failed prefetch is retried by the route itself on navigation.
     loadPage().catch(() => undefined);
   });
-};
-
-const runWhenIdle = (callback: VoidFunction): VoidFunction => {
-  if ('requestIdleCallback' in globalThis) {
-    const handle = requestIdleCallback(callback, { timeout: PREFETCH_IDLE_TIMEOUT_MS });
-
-    return () => {
-      cancelIdleCallback(handle);
-    };
-  }
-
-  const timeout = setTimeout(callback, PREFETCH_IDLE_TIMEOUT_MS);
-
-  return () => {
-    clearTimeout(timeout);
-  };
 };
 
 const isFirstPageLoaded = (router: PrefetchRouterType) =>
@@ -56,7 +42,7 @@ export const schedulePagePrefetch = (options: PagePrefetchOptionsInterface): Voi
 
     isStarted = true;
     clear();
-    cleanups.add(runWhenIdle(prefetch));
+    cleanups.add(runWhenIdle(prefetch, PREFETCH_IDLE_TIMEOUT_MS));
   };
 
   const waitForQueries = () => {
