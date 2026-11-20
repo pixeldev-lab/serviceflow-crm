@@ -7,6 +7,7 @@ import {
   WORKSPACE_TTL_HOURS,
 } from '../../constants';
 import { getClientIpHash } from '../../helpers';
+import { deleteWorkspacePhotos } from '../photos';
 import { enforceRateLimit } from '../rate-limit';
 import { buildCloneStatements, buildDeleteDataStatements, toIsoSeconds } from './helpers';
 import type { WorkspaceRowInterface } from './types';
@@ -66,8 +67,8 @@ export const resolveWorkspace = async (
   return { id: row.id, createdAt: row.created_at, isNew: false };
 };
 
-/** Replaces all workspace data with a fresh copy of the template. */
-export const resetWorkspace = async (db: D1Database, workspaceId: string) => {
+/** Replaces all workspace data with a fresh copy of the template and deletes its uploads. */
+export const resetWorkspace = async (db: D1Database, bucket: R2Bucket, workspaceId: string) => {
   await enforceRateLimit(db, `workspace-reset:${workspaceId}`, RATE_LIMITS.workspaceReset);
 
   await db.batch([
@@ -77,10 +78,17 @@ export const resetWorkspace = async (db: D1Database, workspaceId: string) => {
       .prepare('UPDATE workspaces SET last_seen_at = ?2 WHERE id = ?1')
       .bind(workspaceId, toIsoSeconds(new Date())),
   ]);
+  await deleteWorkspacePhotos(bucket, workspaceId);
 };
 
-/** Deletes workspaces inactive for longer than the TTL. Returns how many were deleted. */
-export const deleteExpiredWorkspaces = async (db: D1Database): Promise<number> => {
+/**
+ * Deletes workspaces inactive for longer than the TTL with their uploads. Returns how many were
+ * deleted.
+ */
+export const deleteExpiredWorkspaces = async (
+  db: D1Database,
+  bucket: R2Bucket,
+): Promise<number> => {
   const expiredBefore = toIsoSeconds(new Date(Date.now() - WORKSPACE_TTL_HOURS * 60 * 60_000));
   const { results } = await db
     .prepare('SELECT id FROM workspaces WHERE last_seen_at < ?1 ORDER BY last_seen_at LIMIT ?2')
@@ -92,6 +100,7 @@ export const deleteExpiredWorkspaces = async (db: D1Database): Promise<number> =
       ...buildDeleteDataStatements(db, id),
       db.prepare('DELETE FROM workspaces WHERE id = ?1').bind(id),
     ]);
+    await deleteWorkspacePhotos(bucket, id);
   }
 
   return results.length;
