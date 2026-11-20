@@ -1,18 +1,5 @@
 import type { ReactNode } from 'react';
 
-export interface PaletteNavigateActionInterface {
-  type: 'navigate';
-  path: string;
-  /** Passes the current page as the back origin (details and form pages). */
-  hasOrigin: boolean;
-}
-
-export interface PaletteToggleThemeActionInterface {
-  type: 'toggle-theme';
-}
-
-export type PaletteActionType = PaletteNavigateActionInterface | PaletteToggleThemeActionInterface;
-
 export interface PaletteOptionInterface {
   /** Unique within the palette; part of the option's DOM id. */
   id: string;
@@ -21,9 +8,10 @@ export interface PaletteOptionInterface {
   icon: ReactNode;
   /** Right-aligned facts: status tag, amount. */
   extra?: ReactNode;
-  /** Extra words a command is found by ("create", "dark"). */
-  keywords?: string;
-  action: PaletteActionType;
+  /** In-app path the option opens. */
+  path: string;
+  /** Passes the current page as the back origin (details pages). */
+  hasOrigin: boolean;
 }
 
 export interface PaletteGroupInterface {

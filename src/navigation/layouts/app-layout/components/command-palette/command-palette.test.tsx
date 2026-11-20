@@ -23,10 +23,10 @@ const EMPTY_RESULTS: SearchResultsInterface = {
   invoices: { items: [], total: 0 },
 };
 
-const renderPalette = () =>
+const renderPalette = (isCompact = false) =>
   renderPage(
     <ThemeProvider>
-      <CommandPalette />
+      <CommandPalette isCompact={isCompact} />
     </ThemeProvider>,
     { path: '/schedule', url: '/schedule?date=2026-11-18' },
   );
@@ -45,49 +45,39 @@ describe('CommandPalette', () => {
     document.title = '';
   });
 
-  it('opens with Ctrl+K and lists actions and pages; typing filters them', async () => {
-    stubApi({ 'GET /api/search': () => EMPTY_RESULTS });
-    const { user, router } = renderPalette();
+  it('opens with Ctrl+K as a bare search field and shows results only for a search', async () => {
+    const api = stubApi({ 'GET /api/search': () => EMPTY_RESULTS });
+    const { user } = renderPalette();
 
     await user.keyboard('{Control>}k{/Control}');
 
     const dialog = await findDialog();
-    expect(dialog).toHaveAccessibleName('Search and commands');
-    expect(within(dialog).getByRole('group', { name: 'Actions' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('option', { name: 'New job' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-
     const input = within(dialog).getByRole('combobox');
+    expect(dialog).toHaveAccessibleName('Search');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(within(dialog).queryByRole('listbox')).not.toBeInTheDocument();
+    // Desktop closes with Escape or a click outside.
+    expect(within(dialog).queryByRole('button', { name: 'Close search' })).not.toBeInTheDocument();
+
     await user.type(input, 'i');
 
-    expect(
-      within(dialog).getByText('Type at least 2 characters', { exact: false }),
-    ).toBeInTheDocument();
+    expect(within(dialog).queryByRole('listbox')).not.toBeInTheDocument();
 
     await user.type(input, 'nv');
 
-    expect(
-      within(dialog)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['Invoices']);
-    expect(
-      await within(dialog).findByText('No clients, jobs or invoices match', { exact: false }),
-    ).toBeInTheDocument();
-
-    await user.keyboard('{Enter}');
-
-    expect(router.state.location.pathname).toBe('/invoices');
+    expect(await within(dialog).findByText('No matches for “inv”')).toBeInTheDocument();
+    expect(api.find('GET', '/api/search').map((request) => request.query.get('search'))).toEqual([
+      'inv',
+    ]);
   });
 
   it('starts empty when reopened, even before the close animation ends', async () => {
     stubApi({ 'GET /api/search': () => EMPTY_RESULTS });
-    const { user } = renderPalette();
+    const { user } = renderPalette(true);
 
     await user.keyboard('{Control>}k{/Control}');
     await user.type(within(await findDialog()).getByRole('combobox'), 'inv');
+    // Phones have no Escape key: the palette has a close button there.
     await user.click(within(getDialog()).getByRole('button', { name: 'Close search' }));
 
     expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute(
@@ -98,10 +88,7 @@ describe('CommandPalette', () => {
     await user.keyboard('{Control>}k{/Control}');
 
     expect(within(getDialog()).getByRole('combobox')).toHaveValue('');
-    expect(within(getDialog()).getByRole('option', { name: 'New job' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(within(getDialog()).queryByRole('listbox')).not.toBeInTheDocument();
   });
 
   it('searches records and opens "See all" with the search in the list URL', async () => {
@@ -132,8 +119,7 @@ describe('CommandPalette', () => {
     await user.type(input, 'job');
     await within(getDialog()).findByRole('group', { name: 'Jobs' });
 
-    // "job" also matches the "New job" action and the Jobs page, which come first.
-    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    await user.keyboard('{ArrowDown}');
     const active = within(getDialog()).getByRole('option', { selected: true });
     expect(input).toHaveAttribute('aria-activedescendant', active.id);
     expect(active).toHaveTextContent('#1181 · Job 1');

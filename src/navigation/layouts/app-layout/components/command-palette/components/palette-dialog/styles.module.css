@@ -19,7 +19,6 @@
   gap: 4px;
   align-items: center;
   padding: 8px 12px 8px 4px;
-  border-bottom: 1px solid var(--sf-color-border-secondary);
 }
 
 .input {
@@ -28,6 +27,7 @@
 
 .results {
   max-height: min(60vh, 480px);
+  border-top: 1px solid var(--sf-color-border-secondary);
   padding: 4px 8px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;

@@ -1,11 +1,4 @@
-import {
-  FileTextOutlined,
-  MoonOutlined,
-  PlusOutlined,
-  RightOutlined,
-  SunOutlined,
-  ToolOutlined,
-} from '@ant-design/icons';
+import { FileTextOutlined, RightOutlined, ToolOutlined } from '@ant-design/icons';
 import type { SearchResultsInterface } from '@shared/types';
 
 import { ClientAvatar, InvoiceStatusTag, JobStatusTag } from '@/components';
@@ -13,72 +6,8 @@ import { CLIENT_TYPE_LABELS } from '@/constants';
 import { buildListPath, formatMoney, formatShortDay, pluralize } from '@/helpers';
 import { ROUTE_PATHS, buildPath } from '@/navigation/route-paths';
 
-import { MAIN_NAVIGATION_ITEMS, SECONDARY_NAVIGATION_ITEMS } from '../../../app-navigation';
 import type { PaletteGroupInterface, PaletteOptionInterface } from '../../types';
 import styles from './styles.module.css';
-
-export const buildCommandGroups = (isDarkTheme: boolean): PaletteGroupInterface[] => [
-  {
-    id: 'actions',
-    title: 'Actions',
-    options: [
-      {
-        id: 'new-job',
-        title: 'New job',
-        icon: <PlusOutlined />,
-        keywords: 'create add schedule',
-        action: { type: 'navigate', path: ROUTE_PATHS.jobNew, hasOrigin: true },
-      },
-      {
-        id: 'new-client',
-        title: 'New client',
-        icon: <PlusOutlined />,
-        keywords: 'create add customer',
-        action: { type: 'navigate', path: ROUTE_PATHS.clientNew, hasOrigin: true },
-      },
-      {
-        id: 'toggle-theme',
-        title: isDarkTheme ? 'Switch to light theme' : 'Switch to dark theme',
-        icon: isDarkTheme ? <SunOutlined /> : <MoonOutlined />,
-        keywords: 'theme mode appearance dark light',
-        action: { type: 'toggle-theme' },
-      },
-    ],
-  },
-  {
-    id: 'pages',
-    title: 'Go to',
-    options: [...MAIN_NAVIGATION_ITEMS, ...SECONDARY_NAVIGATION_ITEMS].map((item) => ({
-      id: `page-${item.key}`,
-      title: item.label,
-      icon: <item.icon />,
-      keywords: 'go to open page',
-      action: { type: 'navigate', path: item.path, hasOrigin: false },
-    })),
-  },
-];
-
-const matchesText = (option: PaletteOptionInterface, text: string): boolean =>
-  `${option.title} ${option.keywords ?? ''}`.toLowerCase().includes(text);
-
-/** Commands whose title or keywords contain the text (case-insensitive); empty groups are dropped. */
-export const filterCommandGroups = (
-  groups: PaletteGroupInterface[],
-  text: string,
-): PaletteGroupInterface[] => {
-  const query = text.trim().toLowerCase();
-
-  if (!query) {
-    return groups;
-  }
-
-  return groups
-    .map((group) => ({
-      ...group,
-      options: group.options.filter((option) => matchesText(option, query)),
-    }))
-    .filter((group) => group.options.length > 0);
-};
 
 const buildSeeAllOption = (
   id: string,
@@ -94,7 +23,8 @@ const buildSeeAllOption = (
           id: `see-all-${id}`,
           title: `See all ${pluralize(total, noun)}`,
           icon: <RightOutlined />,
-          action: { type: 'navigate', path: buildListPath(path, { search }), hasOrigin: false },
+          path: buildListPath(path, { search }),
+          hasOrigin: false,
         },
       ]
     : [];
@@ -117,11 +47,8 @@ export const buildRecordGroups = (
             .filter(Boolean)
             .join(' · '),
           icon: <ClientAvatar name={client.name} type={client.type} size={24} />,
-          action: {
-            type: 'navigate' as const,
-            path: buildPath.clientDetails(client.id),
-            hasOrigin: true,
-          },
+          path: buildPath.clientDetails(client.id),
+          hasOrigin: true,
         })),
         ...buildSeeAllOption(
           'clients',
@@ -143,11 +70,8 @@ export const buildRecordGroups = (
           description: `${job.clientName} · ${formatShortDay(job.scheduledDate)}`,
           icon: <ToolOutlined />,
           extra: <JobStatusTag status={job.status} />,
-          action: {
-            type: 'navigate' as const,
-            path: buildPath.jobDetails(job.id),
-            hasOrigin: true,
-          },
+          path: buildPath.jobDetails(job.id),
+          hasOrigin: true,
         })),
         ...buildSeeAllOption(
           'jobs',
@@ -174,11 +98,8 @@ export const buildRecordGroups = (
               <InvoiceStatusTag status={invoice.status} />
             </>
           ),
-          action: {
-            type: 'navigate' as const,
-            path: buildPath.invoiceDetails(invoice.id),
-            hasOrigin: true,
-          },
+          path: buildPath.invoiceDetails(invoice.id),
+          hasOrigin: true,
         })),
         ...buildSeeAllOption(
           'invoices',

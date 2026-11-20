@@ -15,7 +15,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useSearchQuery } from '@/api';
 import { EmptyState, ErrorState } from '@/components';
 import { pluralize } from '@/helpers';
-import { useDebouncedValue, useOriginState, useThemeMode } from '@/hooks';
+import { useDebouncedValue, useOriginState } from '@/hooks';
 
 import { labelDialogByHeading } from '../../../../helpers';
 import {
@@ -27,26 +27,20 @@ import {
 import { getOptionElementId } from '../../helpers';
 import type { PaletteOptionInterface } from '../../types';
 import { PaletteResults } from '../palette-results';
-import {
-  buildCommandGroups,
-  buildRecordGroups,
-  filterCommandGroups,
-  getGroupOptions,
-} from './helpers';
+import { buildRecordGroups, getGroupOptions } from './helpers';
 import styles from './styles.module.css';
 import type { PaletteDialogPropsInterface } from './types';
 
 /**
- * The palette itself (loaded on first use): actions and pages filtered by the text, plus
- * clients, jobs and invoices from `GET /api/search`. Combobox pattern: focus stays in the
- * input, arrows move the active option, Enter opens it, Escape closes. Mounted anew for every
- * opening, so it always starts empty.
+ * The search palette (loaded on first use), like Spotlight: only the input until the text has
+ * results — clients, jobs and invoices from `GET /api/search`. Combobox pattern: focus stays in
+ * the input, arrows move the active option, Enter opens it, Escape or a click outside closes.
+ * Mounted anew for every opening, so it always starts empty.
  */
 export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
   const { isOpen, isCompact, originLabel, onClose, onAfterClose } = props;
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { themeMode, toggleThemeMode } = useThemeMode();
   const originState = useOriginState(originLabel);
   const [text, setText] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -61,15 +55,10 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
   const searchQuery = useSearchQuery(isSearching ? searchText : '');
   const results = isSearching ? searchQuery.data : undefined;
 
-  const commandGroups = useMemo(
-    () => filterCommandGroups(buildCommandGroups(themeMode === 'dark'), trimmedText),
-    [themeMode, trimmedText],
-  );
-  const recordGroups = useMemo(
+  const groups = useMemo(
     () => (results ? buildRecordGroups(results, searchText) : []),
     [results, searchText],
   );
-  const groups = useMemo(() => [...commandGroups, ...recordGroups], [commandGroups, recordGroups]);
   const options = useMemo(() => getGroupOptions(groups), [groups]);
   const activeOption = options.find((option) => option.id === activeId) ?? options[0];
 
@@ -77,7 +66,8 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
   const isError = isSearching && searchQuery.isError && !results;
   const isRefreshing = isSearching && (searchQuery.isPlaceholderData || searchText !== trimmedText);
   const isWaitingForRecords = isLoading || isRefreshing;
-  const hasNoRecords = Boolean(results) && recordGroups.length === 0 && !isRefreshing;
+  const hasNoRecords = Boolean(results) && groups.length === 0 && !isRefreshing;
+  const hasResultsArea = options.length > 0 || isLoading || isError || hasNoRecords;
 
   useEffect(() => {
     if (isOpen && activeOption) {
@@ -88,20 +78,12 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
   }, [isOpen, activeOption]);
 
   const handleSelect = (option: PaletteOptionInterface) => {
-    const { action } = option;
-
-    if (action.type === 'toggle-theme') {
-      toggleThemeMode();
-      onClose();
-      return;
-    }
-
     // A record opened from its own page gets no back link to itself.
-    const isSamePage = action.path.split('?')[0] === pathname;
-    const state = action.hasOrigin && originLabel && !isSamePage ? originState : undefined;
+    const isSamePage = option.path.split('?')[0] === pathname;
+    const state = option.hasOrigin && originLabel && !isSamePage ? originState : undefined;
 
     hasNavigatedRef.current = true;
-    navigate(action.path, { state });
+    navigate(option.path, { state });
     onClose();
   };
 
@@ -180,7 +162,7 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
       footer={null}
     >
       <h2 id={PALETTE_HEADING_ID} ref={labelDialogByHeading} className="visually-hidden">
-        Search and commands
+        Search
       </h2>
       <div className={styles.searchBar}>
         <Input
@@ -189,12 +171,12 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
           variant="borderless"
           size="large"
           prefix={<SearchOutlined aria-hidden="true" />}
-          placeholder="Search clients, jobs, invoices or commands…"
+          placeholder="Search clients, jobs, invoices…"
           value={text}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           role="combobox"
-          aria-label="Search clients, jobs, invoices or commands"
+          aria-label="Search clients, jobs and invoices"
           aria-autocomplete="list"
           aria-expanded={options.length > 0}
           aria-controls={options.length > 0 ? PALETTE_LISTBOX_ID : undefined}
@@ -203,44 +185,46 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
           spellCheck={false}
           className={styles.input}
         />
-        <Button type="text" icon={<CloseOutlined />} aria-label="Close search" onClick={onClose} />
-      </div>
-      <div className={styles.results}>
-        {options.length > 0 && (
-          <PaletteResults
-            groups={groups}
-            activeOptionId={activeOption?.id}
-            isBusy={isRefreshing && recordGroups.length > 0}
-            onSelect={handleSelect}
-            onHover={handleHover}
-          />
-        )}
-        {trimmedText.length === 1 && (
-          <p className={styles.note}>
-            Type at least 2 characters to search clients, jobs and invoices.
-          </p>
-        )}
-        {isLoading && <p className={styles.note}>Searching clients, jobs and invoices…</p>}
-        {isError && (
-          <ErrorState
-            error={searchQuery.error}
-            onRetry={() => void searchQuery.refetch()}
-            isRetrying={searchQuery.isFetching}
-            isCompact
-          />
-        )}
-        {hasNoRecords && options.length > 0 && (
-          <p className={styles.note}>No clients, jobs or invoices match “{searchText}”.</p>
-        )}
-        {hasNoRecords && options.length === 0 && (
-          <EmptyState
-            title={`No matches for “${searchText}”`}
-            description="Try a client name, a city, a job number like #1181 or an invoice number."
-            illustration="search"
-            isCompact
+        {/* Desktop closes with Escape or a click outside; phones have no Escape key. */}
+        {isCompact && (
+          <Button
+            type="text"
+            icon={<CloseOutlined />}
+            aria-label="Close search"
+            onClick={onClose}
           />
         )}
       </div>
+      {hasResultsArea && (
+        <div className={styles.results}>
+          {options.length > 0 && (
+            <PaletteResults
+              groups={groups}
+              activeOptionId={activeOption?.id}
+              isBusy={isRefreshing}
+              onSelect={handleSelect}
+              onHover={handleHover}
+            />
+          )}
+          {isLoading && <p className={styles.note}>Searching clients, jobs and invoices…</p>}
+          {isError && (
+            <ErrorState
+              error={searchQuery.error}
+              onRetry={() => void searchQuery.refetch()}
+              isRetrying={searchQuery.isFetching}
+              isCompact
+            />
+          )}
+          {hasNoRecords && (
+            <EmptyState
+              title={`No matches for “${searchText}”`}
+              description="Try a client name, a city, a job number like #1181 or an invoice number."
+              illustration="search"
+              isCompact
+            />
+          )}
+        </div>
+      )}
       <div role="status" className="visually-hidden">
         {getStatusText()}
       </div>
