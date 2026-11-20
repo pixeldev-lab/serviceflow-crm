@@ -1,18 +1,11 @@
-import { EditOutlined, InfoCircleOutlined, MoreOutlined } from '@ant-design/icons';
+import { EditOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { JOB_LOCKED_STATUSES } from '@shared/constants';
 import { Button, Typography } from 'antd';
 import { useId } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import { isApiRequestError, useJobQuery } from '@/api';
-import {
-  BackLink,
-  ErrorState,
-  HoverTooltip,
-  JobStatusControl,
-  JobStatusTag,
-  PageHeader,
-} from '@/components';
+import { BackLink, ErrorState, HoverTooltip, JobStatusControl, PageHeader } from '@/components';
 import { formatDate, getTimeRange } from '@/helpers';
 import { useBackLink, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
@@ -85,7 +78,13 @@ export const JobDetailsPage = () => {
               #{job.number}
             </Typography.Text>
             <span>{job.title}</span>
-            <JobStatusTag status={job.status} />
+            {/* The primary button is the next step, so the menu offers the other transitions. */}
+            <JobStatusControl
+              jobId={job.id}
+              status={job.status}
+              hasCrew={Boolean(job.crewId)}
+              excludedStatuses={nextStep ? [nextStep.status] : undefined}
+            />
           </span>
         }
         description={
@@ -106,14 +105,6 @@ export const JobDetailsPage = () => {
                   Edit
                 </Button>
               </HoverTooltip>
-              {/* The primary button is the next step; the other transitions sit in this menu. */}
-              <JobStatusControl
-                jobId={job.id}
-                status={job.status}
-                hasCrew={Boolean(job.crewId)}
-                excludedStatuses={nextStep ? [nextStep.status] : undefined}
-                trigger={<Button icon={<MoreOutlined />} aria-label="Change status" />}
-              />
               <JobNextStep job={job} hintId={crewHintId} />
               {job.status === 'completed' && !details.invoice && (
                 <CreateInvoiceButton jobId={job.id} linkState={originState} />

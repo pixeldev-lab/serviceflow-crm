@@ -5,19 +5,19 @@ import type { MouseEvent } from 'react';
 
 import { useChangeJobStatusMutation } from '@/api';
 import { JOB_STATUS_LABELS } from '@/constants';
-import { useToast } from '@/hooks';
+import { useMenuAutoFocus, useToast } from '@/hooks';
 
 import { JobStatusTag } from '../job-status-tag';
-import { CHANGE_STATUS_GROUP_KEY } from './constants';
 import { getStatusMenuItems } from './helpers';
 import styles from './styles.module.css';
 import type { JobStatusControlPropsInterface } from './types';
 
-/** Status tag (or a custom trigger) that opens the allowed status changes; applies at once. */
+/** Status tag that opens the allowed status changes; the change shows at once. */
 export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
-  const { jobId, status, hasCrew, excludedStatuses, trigger } = props;
+  const { jobId, status, hasCrew, excludedStatuses } = props;
   const toast = useToast();
   const { mutate } = useChangeJobStatusMutation();
+  const { autoFocus, onTriggerClick } = useMenuAutoFocus();
   const items = getStatusMenuItems(status, hasCrew, excludedStatuses);
 
   const handleMenuClick: MenuProps['onClick'] = ({ key, domEvent }) => {
@@ -37,43 +37,23 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
     );
   };
 
-  const stopRowClick = (event: MouseEvent) => {
+  const handleTriggerClick = (event: MouseEvent) => {
+    // A row or card around the control must not open the job.
     event.stopPropagation();
+    onTriggerClick(event);
   };
 
   if (items.length === 0) {
-    return trigger ? null : <JobStatusTag status={status} />;
-  }
-
-  if (trigger) {
-    const groupedItems = [
-      {
-        key: CHANGE_STATUS_GROUP_KEY,
-        type: 'group' as const,
-        label: 'Change status',
-        children: items,
-      },
-    ];
-
-    return (
-      <Dropdown
-        menu={{ items: groupedItems, onClick: handleMenuClick }}
-        trigger={['click']}
-        placement="bottomRight"
-        autoFocus
-      >
-        {trigger}
-      </Dropdown>
-    );
+    return <JobStatusTag status={status} />;
   }
 
   return (
-    // autoFocus moves focus into the menu, so arrow keys reach it.
-    <Dropdown menu={{ items, onClick: handleMenuClick }} trigger={['click']} autoFocus>
+    // Opened from the keyboard, focus moves into the menu, so arrow keys reach it.
+    <Dropdown menu={{ items, onClick: handleMenuClick }} trigger={['click']} autoFocus={autoFocus}>
       <button
         type="button"
         className={styles.trigger}
-        onClick={stopRowClick}
+        onClick={handleTriggerClick}
         aria-label={`Status: ${JOB_STATUS_LABELS[status]}. Change status`}
       >
         <JobStatusTag status={status} hasMenu />

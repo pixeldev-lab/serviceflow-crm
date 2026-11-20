@@ -109,16 +109,14 @@ describe('JobDetailsPage: invoice right after completing the job', () => {
 });
 
 describe('JobDetailsPage: status actions', () => {
-  it('shows the status as a tag and offers the other transitions next to Edit', async () => {
+  it('changes the status from the header tag without the primary next step', async () => {
     stubApi({ 'GET /api/jobs/:id': () => createDetails('in_progress') });
     const { user } = renderJobDetails();
 
     const heading = await screen.findByRole('heading', { level: 1 });
-    expect(heading).toHaveTextContent('In progress');
-    expect(within(heading).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Complete job/ })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Change status' }));
+    await user.click(within(heading).getByRole('button', { name: /^Status: In progress/ }));
     const menu = await screen.findByRole('menu');
 
     // Completed is the primary button, so the menu holds only the step back.
@@ -129,12 +127,12 @@ describe('JobDetailsPage: status actions', () => {
     ).toEqual(['Mark as Scheduled']);
   });
 
-  it('has no status menu for a completed job', async () => {
+  it('shows the status of a completed job as a plain tag', async () => {
     stubApi({ 'GET /api/jobs/:id': () => createDetails('completed', INVOICE) });
     renderJobDetails();
 
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Completed');
-    expect(screen.queryByRole('button', { name: 'Change status' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Status:/ })).not.toBeInTheDocument();
   });
 
   it('says in text why the next step waits for a crew', async () => {

@@ -26,21 +26,19 @@ describe('JobStatusControl', () => {
     expect(within(menu).getByRole('menuitem', { name: 'Mark as Cancelled' })).toBeInTheDocument();
   });
 
-  it('opens from a custom trigger with a title and without the excluded statuses', async () => {
+  it('leaves out the excluded statuses', async () => {
     const { user } = renderControl(
       <JobStatusControl
         jobId="job_1"
         status="scheduled"
         hasCrew
         excludedStatuses={['in_progress']}
-        trigger={<button type="button">More</button>}
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: 'More' }));
+    await user.click(screen.getByRole('button', { name: /^Status: Scheduled/ }));
     const menu = await screen.findByRole('menu');
 
-    expect(within(menu).getByText('Change status')).toBeInTheDocument();
     expect(
       within(menu)
         .getAllByRole('menuitem')
@@ -48,17 +46,22 @@ describe('JobStatusControl', () => {
     ).toEqual(['Mark as New', 'Mark as Cancelled']);
   });
 
-  it('renders nothing with a custom trigger when no status is left', () => {
+  it('is a plain tag when every transition is excluded', () => {
     renderControl(
-      <JobStatusControl
-        jobId="job_1"
-        status="cancelled"
-        hasCrew
-        excludedStatuses={['new']}
-        trigger={<button type="button">More</button>}
-      />,
+      <JobStatusControl jobId="job_1" status="cancelled" hasCrew excludedStatuses={['new']} />,
     );
 
-    expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+  });
+
+  it('leaves focus on the tag when opened with the mouse, so no item looks hovered', async () => {
+    const { user } = renderControl(<JobStatusControl jobId="job_1" status="scheduled" hasCrew />);
+    const trigger = screen.getByRole('button', { name: /^Status: Scheduled/ });
+
+    await user.click(trigger);
+    await screen.findByRole('menu');
+
+    expect(trigger).toHaveFocus();
   });
 });
