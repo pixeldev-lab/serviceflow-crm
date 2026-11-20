@@ -40,6 +40,26 @@ describe('apiRequest', () => {
     });
   });
 
+  it('sends form data as is, without a JSON content type', async () => {
+    const fetchMock = stubFetch(Response.json({ ok: true }));
+    const form = new FormData();
+    form.set('group', 'before');
+
+    await apiRequest('/api/jobs/:id/photos', {
+      method: 'POST',
+      pathParams: { id: 'job_1' },
+      body: form,
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/jobs/job_1/photos', {
+      method: 'POST',
+      signal: undefined,
+      credentials: 'same-origin',
+      headers: undefined,
+      body: form,
+    });
+  });
+
   it('keeps code, message and field errors of an API error', async () => {
     stubFetch(
       Response.json(

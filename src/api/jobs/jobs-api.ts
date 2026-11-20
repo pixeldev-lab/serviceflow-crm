@@ -1,4 +1,4 @@
-import { API_ROUTES } from '@shared/constants';
+import { API_ROUTES, JOB_PHOTO_UPLOAD_FIELDS } from '@shared/constants';
 import type {
   JobInputType,
   JobScheduleInputType,
@@ -14,6 +14,7 @@ import type {
 } from '@shared/types';
 
 import { apiRequest } from '../client';
+import type { JobPhotoUploadInterface } from './types';
 
 export const fetchJobs = (params: JobsListQueryType, signal?: AbortSignal) =>
   apiRequest<PaginatedResponseInterface<JobListItemInterface>>(API_ROUTES.jobs, {
@@ -50,3 +51,22 @@ export const moveJob = (jobId: string, input: JobScheduleInputType) =>
 
 export const bulkUpdateJobs = (input: JobsBulkInputType) =>
   apiRequest<BulkJobsResultInterface>(API_ROUTES.jobsBulk, { method: 'POST', body: input });
+
+export const addJobPhoto = (jobId: string, upload: JobPhotoUploadInterface) => {
+  const form = new FormData();
+  form.set(JOB_PHOTO_UPLOAD_FIELDS.group, upload.group);
+  form.set(JOB_PHOTO_UPLOAD_FIELDS.photo, upload.photo, 'photo');
+  form.set(JOB_PHOTO_UPLOAD_FIELDS.thumb, upload.thumb, 'thumb');
+
+  return apiRequest<JobDetailsInterface>(API_ROUTES.jobPhotos, {
+    method: 'POST',
+    pathParams: { id: jobId },
+    body: form,
+  });
+};
+
+export const deleteJobPhoto = (jobId: string, photoId: string) =>
+  apiRequest<JobDetailsInterface>(API_ROUTES.jobPhoto, {
+    method: 'DELETE',
+    pathParams: { id: jobId, photoId },
+  });

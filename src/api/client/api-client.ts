@@ -3,13 +3,17 @@ import { NETWORK_ERROR_MESSAGE } from './constants';
 import { buildQueryString, fillPath, toResponseError } from './helpers';
 import type { ApiRequestOptionsInterface } from './types';
 
-/** Typed JSON request to the Worker API. Throws ApiRequestError on any failure. */
+/**
+ * Typed request to the Worker API: JSON bodies, or `FormData` as multipart (the browser sets the
+ * boundary). Throws ApiRequestError on any failure.
+ */
 export const apiRequest = async <ResponseType>(
   path: string,
   options: ApiRequestOptionsInterface = {},
 ): Promise<ResponseType> => {
   const { method = 'GET', pathParams, query, body, signal } = options;
   const url = `${fillPath(path, pathParams)}${buildQueryString(query)}`;
+  const isJson = body !== undefined && !(body instanceof FormData);
   let response: Response;
 
   try {
@@ -17,8 +21,8 @@ export const apiRequest = async <ResponseType>(
       method,
       signal,
       credentials: 'same-origin',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: isJson ? { 'Content-Type': 'application/json' } : undefined,
+      body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
     });
   } catch (error) {
     // Let TanStack Query see cancellations as aborts, not as failures.

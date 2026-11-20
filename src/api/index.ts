@@ -30,8 +30,10 @@ export {
 export {
   type JobsFiltersType,
   type MoveJobVariablesInterface,
+  useAddJobPhotoMutation,
   useBulkJobsMutation,
   useChangeJobStatusMutation,
+  useDeleteJobPhotoMutation,
   useInfiniteJobsQuery,
   useIsJobStatusChanging,
   useJobQuery,

@@ -16,12 +16,14 @@ export const toRequest = async (
 ): Promise<Omit<ApiStubRequestInterface, 'pathParams'>> => {
   const url = new URL(String(input), 'http://localhost');
   const text = typeof init.body === 'string' ? init.body : '';
+  // Multipart uploads stay a FormData, so a test can read the fields and files.
+  const body = init.body instanceof FormData ? init.body : undefined;
 
   return {
     method: init.method ?? 'GET',
     path: url.pathname,
     query: url.searchParams,
-    body: text ? (JSON.parse(text) as unknown) : undefined,
+    body: text ? (JSON.parse(text) as unknown) : body,
   };
 };
 
