@@ -6,7 +6,7 @@ import { App, Button, Dropdown } from 'antd';
 import { useBulkJobsMutation } from '@/api';
 import { JobStatusOption } from '@/components';
 import { pluralize } from '@/helpers';
-import { useToast } from '@/hooks';
+import { useMenuAutoFocus, useToast } from '@/hooks';
 
 import { STATUS_OPTIONS } from '../../constants';
 import { UNASSIGN_KEY } from './constants';
@@ -19,6 +19,8 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
   const { notification } = App.useApp();
   const toast = useToast();
   const { mutate, isPending } = useBulkJobsMutation();
+  const crewMenuFocus = useMenuAutoFocus();
+  const statusMenuFocus = useMenuAutoFocus();
 
   const crewItems: MenuProps['items'] = [
     ...(team?.crews ?? []).map((crew) => ({ key: crew.id, label: crew.name })),
@@ -69,13 +71,26 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
 
   return (
     <div className={styles.actions}>
-      <Dropdown menu={{ items: crewItems, onClick: handleAssignCrew }} trigger={['click']}>
-        <Button icon={<TeamOutlined />} loading={isPending} size={isCompact ? 'middle' : undefined}>
+      <Dropdown
+        menu={{ items: crewItems, onClick: handleAssignCrew }}
+        trigger={['click']}
+        autoFocus={crewMenuFocus.autoFocus}
+      >
+        <Button
+          icon={<TeamOutlined />}
+          loading={isPending}
+          size={isCompact ? 'middle' : undefined}
+          onClick={crewMenuFocus.onTriggerClick}
+        >
           Assign crew <DownOutlined className={styles.caret} />
         </Button>
       </Dropdown>
-      <Dropdown menu={{ items: statusItems, onClick: handleChangeStatus }} trigger={['click']}>
-        <Button loading={isPending}>
+      <Dropdown
+        menu={{ items: statusItems, onClick: handleChangeStatus }}
+        trigger={['click']}
+        autoFocus={statusMenuFocus.autoFocus}
+      >
+        <Button loading={isPending} onClick={statusMenuFocus.onTriggerClick}>
           Change status <DownOutlined className={styles.caret} />
         </Button>
       </Dropdown>

@@ -4,7 +4,7 @@ import type { MenuProps } from 'antd';
 import { Button, Dropdown } from 'antd';
 import { useNavigate } from 'react-router';
 
-import { useOriginState } from '@/hooks';
+import { useMenuAutoFocus, useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
 import { JOB_ACTION_ITEMS } from './constants';
@@ -16,6 +16,7 @@ export const JobActionsMenu = (props: JobActionsMenuPropsInterface) => {
   const { job, onMoveRequest, isCompact = false, className } = props;
   const navigate = useNavigate();
   const originState = useOriginState('Schedule');
+  const { autoFocus, onTriggerClick } = useMenuAutoFocus();
 
   // Finished jobs cannot be moved or edited, so they have no actions.
   if (JOB_LOCKED_STATUSES.includes(job.status)) {
@@ -41,8 +42,8 @@ export const JobActionsMenu = (props: JobActionsMenuPropsInterface) => {
       menu={{ items: JOB_ACTION_ITEMS, onClick: handleMenuClick }}
       trigger={['click']}
       placement="bottomRight"
-      // Moves focus into the menu, so arrow keys and Enter work for keyboard users.
-      autoFocus
+      // Opened from the keyboard, focus moves into the menu, so arrow keys and Enter work.
+      autoFocus={autoFocus}
     >
       <Button
         type="text"
@@ -50,6 +51,7 @@ export const JobActionsMenu = (props: JobActionsMenuPropsInterface) => {
         icon={<MoreOutlined />}
         className={`${styles.trigger} ${className ?? ''}`}
         aria-label={`Actions for job #${job.number}`}
+        onClick={onTriggerClick}
       />
     </Dropdown>
   );

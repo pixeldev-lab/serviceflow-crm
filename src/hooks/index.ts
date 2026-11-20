@@ -20,6 +20,7 @@ export {
   useGettingStarted,
 } from './use-getting-started';
 export { type SetListParamsType, useListQueryParams } from './use-list-query-params';
+export { useMenuAutoFocus } from './use-menu-auto-focus';
 export { usePageHeadingFocus } from './use-page-heading-focus';
 export { useResetDemoData } from './use-reset-demo-data';
 export { useThemeMode } from './use-theme-mode';
