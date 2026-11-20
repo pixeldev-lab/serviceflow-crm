@@ -160,6 +160,7 @@ const statements = [
       tax_cents: invoice.taxCents,
       total_cents: invoice.totalCents,
       status: invoice.status,
+      sent_minute: invoice.sentMinute,
       paid_minute: invoice.paidMinute,
       created_minute: invoice.createdMinute,
     })),

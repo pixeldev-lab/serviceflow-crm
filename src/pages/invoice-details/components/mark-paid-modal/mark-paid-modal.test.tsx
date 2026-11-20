@@ -18,6 +18,7 @@ const invoice: InvoiceInterface = {
   taxCents: 1650,
   totalCents: 21_650,
   status: 'sent',
+  sentAt: '2026-11-04T09:05:00Z',
   paidAt: null,
   createdAt: '2026-11-04T09:00:00Z',
 };

@@ -131,6 +131,7 @@ export interface InvoiceSeedInterface {
   taxCents: number;
   totalCents: number;
   status: StoredInvoiceStatusType;
+  sentMinute: number | null;
   paidMinute: number | null;
   createdMinute: number;
 }

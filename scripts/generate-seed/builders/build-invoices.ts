@@ -45,6 +45,9 @@ export const buildInvoices = (
       const dueDay = issueDay + COMPANY_PROFILE.paymentTermsDays;
       const subtotalCents = job.totalCents;
       const taxCents = Math.round((subtotalCents * COMPANY_PROFILE.taxRateBps) / 10_000);
+      // Same order of random calls as before sentMinute existed, so the rest of the data is stable.
+      const createdMinute = getBusinessMinute(random, issueDay);
+      const statusAndPaidMinute = getStatusAndPaidMinute(random, issueDay, dueDay);
 
       return {
         jobId: job.id,
@@ -55,8 +58,10 @@ export const buildInvoices = (
         subtotalCents,
         taxCents,
         totalCents: subtotalCents + taxCents,
-        createdMinute: getBusinessMinute(random, issueDay),
-        ...getStatusAndPaidMinute(random, issueDay, dueDay),
+        createdMinute,
+        ...statusAndPaidMinute,
+        // Demo invoices are sent when created (the activity feed says the same).
+        sentMinute: statusAndPaidMinute.status === 'draft' ? null : createdMinute,
       };
     })
     .sort((first, second) => first.createdMinute - second.createdMinute)

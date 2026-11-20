@@ -52,9 +52,10 @@ export const CLONE_TEMPLATE_STATEMENTS = [
 
   `INSERT INTO invoices
      (workspace_id, id, number, job_id, client_id, issue_date, due_date, line_items,
-      subtotal_cents, tax_cents, total_cents, status, paid_at, created_at)
+      subtotal_cents, tax_cents, total_cents, status, sent_at, paid_at, created_at)
    SELECT ?1, id, number, job_id, client_id, ${ON_DAY('issue_day')}, ${ON_DAY('due_day')},
      line_items, subtotal_cents, tax_cents, total_cents, status,
+     CASE WHEN sent_minute IS NULL THEN NULL ELSE ${AT('sent_minute')} END,
      CASE WHEN paid_minute IS NULL THEN NULL ELSE ${AT('paid_minute')} END,
      ${AT('created_minute')}
    FROM tpl_invoices`,

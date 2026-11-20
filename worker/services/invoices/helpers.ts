@@ -31,6 +31,7 @@ const toInvoiceFields = (row: Omit<InvoiceRowInterface, 'line_items'>): InvoiceF
   taxCents: row.tax_cents,
   totalCents: row.total_cents,
   status: row.status,
+  sentAt: row.sent_at,
   paidAt: row.paid_at,
   createdAt: row.created_at,
 });

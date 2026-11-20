@@ -160,8 +160,8 @@ export const createInvoice = async (
     db
       .prepare(
         `INSERT INTO invoices (workspace_id, id, number, job_id, client_id, issue_date, due_date,
-           line_items, subtotal_cents, tax_cents, total_cents, status, paid_at, created_at)
-         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'draft', NULL, ${NOW_SQL}
+           line_items, subtotal_cents, tax_cents, total_cents, status, sent_at, paid_at, created_at)
+         SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'draft', NULL, NULL, ${NOW_SQL}
          WHERE NOT EXISTS (SELECT 1 FROM invoices WHERE workspace_id = ?1 AND job_id = ?4)`,
       )
       .bind(
@@ -206,7 +206,8 @@ export const sendInvoice = async (
   await db.batch([
     db
       .prepare(
-        "UPDATE invoices SET status = 'sent' WHERE workspace_id = ?1 AND id = ?2 AND status = 'draft'",
+        `UPDATE invoices SET status = 'sent', sent_at = ${NOW_SQL}
+         WHERE workspace_id = ?1 AND id = ?2 AND status = 'draft'`,
       )
       .bind(workspaceId, invoiceId),
     buildActivityStatement(db, workspaceId, {

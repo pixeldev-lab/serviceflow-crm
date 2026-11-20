@@ -16,6 +16,8 @@ export interface InvoiceInterface {
   totalCents: number;
   /** Includes the derived `overdue` status. */
   status: InvoiceStatusType;
+  /** When it was marked as sent; null for drafts. */
+  sentAt: string | null;
   paidAt: string | null;
   createdAt: string;
 }

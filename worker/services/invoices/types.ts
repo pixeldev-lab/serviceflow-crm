@@ -20,6 +20,7 @@ export interface InvoiceRowInterface {
   /** Derived status (`overdue` included). */
   status: InvoiceStatusType;
   stored_status: StoredInvoiceStatusType;
+  sent_at: string | null;
   paid_at: string | null;
   created_at: string;
 }

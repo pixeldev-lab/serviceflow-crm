@@ -11,7 +11,7 @@ export const INVOICE_STATUS_SQL = invoiceStatusSql('i');
 
 export const INVOICE_COLUMNS_SQL = `i.id, i.number, i.job_id, i.client_id, i.issue_date, i.due_date,
   i.subtotal_cents, i.tax_cents, i.total_cents, ${INVOICE_STATUS_SQL} AS status,
-  i.status AS stored_status, i.paid_at, i.created_at`;
+  i.status AS stored_status, i.sent_at, i.paid_at, i.created_at`;
 
 /** Clients and jobs are primary-key lookups. The first `?` is the workspace id. */
 export const INVOICE_LIST_FROM_SQL = `
