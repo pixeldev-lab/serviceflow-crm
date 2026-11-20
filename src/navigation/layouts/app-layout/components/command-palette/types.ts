@@ -33,6 +33,6 @@ export interface PaletteGroupInterface {
 }
 
 export interface CommandPalettePropsInterface {
-  /** Phones: an icon trigger and a full-screen palette. */
+  /** Phones: a full-screen palette. */
   isCompact?: boolean;
 }

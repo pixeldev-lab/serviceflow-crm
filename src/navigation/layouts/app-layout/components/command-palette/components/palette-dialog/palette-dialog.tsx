@@ -1,4 +1,4 @@
-import { SearchOutlined } from '@ant-design/icons';
+import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
 import { SEARCH_MIN_LENGTH } from '@shared/constants';
 import { Button, Input, type InputRef, Modal } from 'antd';
 import {
@@ -175,24 +175,9 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
       closable={false}
       width={isCompact ? '100%' : PALETTE_WIDTH}
       className={isCompact ? styles.fullScreen : styles.palette}
-      classNames={{ container: styles.container, body: styles.body, footer: styles.footer }}
+      classNames={{ container: styles.container, body: styles.body }}
       focusable={{ focusTriggerAfterClose: false }}
-      footer={
-        isCompact ? null : (
-          <div className={styles.hints} aria-hidden="true">
-            <span>
-              <kbd className={styles.key}>↑</kbd>
-              <kbd className={styles.key}>↓</kbd> to move
-            </span>
-            <span>
-              <kbd className={styles.key}>↵</kbd> to open
-            </span>
-            <span>
-              <kbd className={styles.key}>Esc</kbd> to close
-            </span>
-          </div>
-        )
-      }
+      footer={null}
     >
       <h2 id={PALETTE_HEADING_ID} ref={labelDialogByHeading} className="visually-hidden">
         Search and commands
@@ -218,11 +203,7 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
           spellCheck={false}
           className={styles.input}
         />
-        {isCompact && (
-          <Button type="text" onClick={onClose}>
-            Cancel
-          </Button>
-        )}
+        <Button type="text" icon={<CloseOutlined />} aria-label="Close search" onClick={onClose} />
       </div>
       <div className={styles.results}>
         {options.length > 0 && (

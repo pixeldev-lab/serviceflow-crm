@@ -30,10 +30,9 @@ export const AppHeader = (props: AppHeaderPropsInterface) => {
             </span>
           </>
         )}
-        {!isMobile && <CommandPalette />}
       </div>
       <div className={styles.end}>
-        {isMobile && <CommandPalette isCompact />}
+        <CommandPalette isCompact={isMobile} />
         <GettingStartedButton isCompact={isMobile} />
         <ThemeToggle />
         <UserBadge isCompact={isMobile} />

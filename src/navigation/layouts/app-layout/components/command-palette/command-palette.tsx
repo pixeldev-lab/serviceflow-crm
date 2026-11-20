@@ -32,8 +32,12 @@ export const CommandPalette = (props: CommandPalettePropsInterface) => {
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   const openPalette = () => {
+    const { activeElement } = document;
+    // Opened by the shortcut with nothing focused: focus goes back to the search button.
     restoreFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      activeElement instanceof HTMLElement && activeElement !== document.body
+        ? activeElement
+        : null;
     setOriginLabel(getPageLabel(document.title));
     setOpenCount((count) => count + 1);
     setIsOpen(true);
@@ -83,7 +87,6 @@ export const CommandPalette = (props: CommandPalettePropsInterface) => {
   return (
     <>
       <SearchTrigger
-        isCompact={isCompact}
         shortcutLabel={shortcutLabel}
         isOpen={isOpen}
         onClick={openPalette}

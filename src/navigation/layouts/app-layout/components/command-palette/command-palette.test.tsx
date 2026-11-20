@@ -88,7 +88,13 @@ describe('CommandPalette', () => {
 
     await user.keyboard('{Control>}k{/Control}');
     await user.type(within(await findDialog()).getByRole('combobox'), 'inv');
-    await user.keyboard('{Escape}');
+    await user.click(within(getDialog()).getByRole('button', { name: 'Close search' }));
+
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
     await user.keyboard('{Control>}k{/Control}');
 
     expect(within(getDialog()).getByRole('combobox')).toHaveValue('');
@@ -102,7 +108,7 @@ describe('CommandPalette', () => {
     const api = stubApi({ 'GET /api/search': () => RESULTS });
     const { user, router } = renderPalette();
 
-    await user.click(screen.getByRole('button', { name: /Search clients, jobs, invoices/ }));
+    await user.click(screen.getByRole('button', { name: 'Search' }));
     await findDialog();
     await user.type(within(getDialog()).getByRole('combobox'), 'brenn');
 

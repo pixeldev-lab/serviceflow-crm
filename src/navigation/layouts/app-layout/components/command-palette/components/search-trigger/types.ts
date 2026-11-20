@@ -1,9 +1,7 @@
 import type { Ref } from 'react';
 
 export interface SearchTriggerPropsInterface {
-  /** Phones: an icon button. */
-  isCompact?: boolean;
-  /** "⌘K" or "Ctrl K". */
+  /** "⌘K" or "Ctrl K", shown in the tooltip. */
   shortcutLabel: string;
   isOpen: boolean;
   onClick: () => void;

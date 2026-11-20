@@ -39,33 +39,6 @@
   color: var(--sf-color-text-secondary);
 }
 
-.footer {
-  margin: 0;
-  padding: 8px 16px;
-  border-top: 1px solid var(--sf-color-border-secondary);
-}
-
-.hints {
-  display: flex;
-  gap: 16px;
-  font-size: 12px;
-  color: var(--sf-color-text-secondary);
-}
-
-.key {
-  display: inline-block;
-  min-width: 20px;
-  margin-right: 2px;
-  padding: 0 4px;
-  font-family: inherit;
-  font-size: 12px;
-  line-height: 18px;
-  text-align: center;
-  background: var(--sf-color-fill-quaternary);
-  border: 1px solid var(--sf-color-border-secondary);
-  border-radius: var(--sf-border-radius-sm);
-}
-
 .amount {
   font-variant-numeric: tabular-nums;
   color: var(--sf-color-text);
