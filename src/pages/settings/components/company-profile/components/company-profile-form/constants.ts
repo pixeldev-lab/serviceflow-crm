@@ -15,10 +15,5 @@ export const COMPANY_RULES = {
   paymentTermsDays: [createZodRule(companyFields.paymentTermsDays)],
 };
 
-export const PAYMENT_TERMS_OPTIONS = [
-  { value: 0, label: 'Due on receipt' },
-  ...[7, 14, 15, 30, 45, 60, 90].map((days) => ({ value: days, label: `Net ${days} days` })),
-];
-
 /** The API field `taxRateBps` is typed as `taxRate` (percent) in the form. */
 export const COMPANY_FIELD_PATHS = { taxRateBps: 'taxRate' };

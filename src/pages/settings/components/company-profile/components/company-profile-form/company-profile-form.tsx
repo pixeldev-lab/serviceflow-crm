@@ -3,10 +3,11 @@ import { Button, Form, Input, Select, Typography } from 'antd';
 import { useEffect, useState } from 'react';
 
 import { isApiRequestError, useSaveCompanyMutation } from '@/api';
+import { PAYMENT_TERMS_OPTIONS } from '@/constants';
 import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 
-import { COMPANY_FIELD_PATHS, COMPANY_RULES, PAYMENT_TERMS_OPTIONS } from './constants';
+import { COMPANY_FIELD_PATHS, COMPANY_RULES } from './constants';
 import { toCompanyInput, toFormValues } from './helpers';
 import styles from './styles.module.css';
 import type { CompanyFormValuesInterface, CompanyProfileFormPropsInterface } from './types';
