@@ -6,6 +6,7 @@ import {
   PlusOutlined,
   ScheduleOutlined,
   SendOutlined,
+  UndoOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
 
@@ -18,6 +19,7 @@ export const ACTIVITY_APPEARANCE: ActivityAppearanceMapType = {
   invoice_created: { icon: <FileAddOutlined />, tone: 'neutral' },
   invoice_sent: { icon: <SendOutlined />, tone: 'info' },
   invoice_paid: { icon: <DollarOutlined />, tone: 'success' },
+  invoice_payment_undone: { icon: <UndoOutlined />, tone: 'neutral' },
   invoice_deleted: { icon: <DeleteOutlined />, tone: 'neutral' },
   client_created: { icon: <UserAddOutlined />, tone: 'neutral' },
 };

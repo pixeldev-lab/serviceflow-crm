@@ -22,6 +22,7 @@ import {
   listInvoices,
   payInvoice,
   sendInvoice,
+  undoInvoicePayment,
   updateInvoice,
 } from '../../services';
 
@@ -106,5 +107,12 @@ export const INVOICES_ROUTES: RouteType[] = [
 
       return jsonResponse(await payInvoice(env.DB, workspace.id, invoiceId, input));
     },
+  },
+  {
+    method: 'DELETE',
+    path: API_ROUTES.invoicePayment,
+    scope: 'workspace',
+    handler: async ({ env, params, workspace }) =>
+      jsonResponse(await undoInvoicePayment(env.DB, workspace.id, getInvoiceId(params))),
   },
 ];

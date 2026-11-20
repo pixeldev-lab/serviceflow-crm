@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ApiError } from '../../helpers';
 import type { CompanyRowInterface } from '../company';
-import { deleteInvoice, updateInvoice } from './invoices';
+import { deleteInvoice, undoInvoicePayment, updateInvoice } from './invoices';
 import type { InvoiceDetailsRowInterface } from './types';
 
 interface RecordedStatementInterface {
@@ -173,5 +173,46 @@ describe('deleteInvoice', () => {
     const { db } = createFakeDb(createInvoiceRow('draft'), 0);
 
     await expect(deleteInvoice(db, 'ws_1', 'inv_1')).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+});
+
+describe('undoInvoicePayment', () => {
+  it('moves a paid invoice back to sent and logs the undo after the update', async () => {
+    const { db, writes } = createFakeDb(createInvoiceRow('paid'));
+
+    await undoInvoicePayment(db, 'ws_1', 'inv_1');
+
+    const [updateStatement, insertEvent] = writes[0] ?? [];
+
+    expect(updateStatement?.sql).toMatch(
+      /SET status = 'sent', paid_at = NULL[\s\S]*AND status = 'paid'/,
+    );
+    expect(updateStatement?.params).toEqual(['ws_1', 'inv_1']);
+    expect(insertEvent?.sql).toContain("'invoice_payment_undone', 'invoice', ?2");
+    expect(insertEvent?.sql).toContain('WHERE changes() = 1');
+    expect(insertEvent?.params).toEqual([
+      'ws_1',
+      'inv_1',
+      expect.stringMatching(/^act_/),
+      'Payment for INV-2142 undone (Aaron Brennan, $216.50)',
+    ]);
+  });
+
+  it.each(['draft', 'sent'] as const)('refuses an invoice that is %s', async (status) => {
+    const { db, writes } = createFakeDb(createInvoiceRow(status));
+
+    await expect(undoInvoicePayment(db, 'ws_1', 'inv_1')).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'Invoice INV-2142 has no payment to undo.',
+    });
+    expect(writes).toHaveLength(0);
+  });
+
+  it('reports a conflict when the payment was undone before the update ran', async () => {
+    const { db } = createFakeDb(createInvoiceRow('paid'), 0);
+
+    await expect(undoInvoicePayment(db, 'ws_1', 'inv_1')).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
   });
 });

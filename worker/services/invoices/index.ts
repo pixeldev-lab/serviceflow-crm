@@ -6,5 +6,6 @@ export {
   listInvoices,
   payInvoice,
   sendInvoice,
+  undoInvoicePayment,
   updateInvoice,
 } from './invoices';

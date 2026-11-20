@@ -278,6 +278,51 @@ export const payInvoice = async (
   return getInvoiceDetails(db, workspaceId, invoiceId);
 };
 
+/**
+ * Paid only: back to Sent (Overdue is derived from the due date again). The earlier "paid"
+ * event stays in the feed as history; an "undone" event follows it.
+ */
+export const undoInvoicePayment = async (
+  db: D1Database,
+  workspaceId: string,
+  invoiceId: string,
+): Promise<InvoiceDetailsInterface> => {
+  const { row } = await getInvoiceRow(db, workspaceId, invoiceId);
+
+  if (row.stored_status !== 'paid') {
+    throw new ApiError('CONFLICT', `Invoice ${row.number} has no payment to undo.`);
+  }
+
+  // `changes()` is the row count of the update just before it, so a second undo that lost a
+  // race writes no event. The guarded insert cannot use `buildActivityStatement`.
+  const [updateResult] = await db.batch([
+    db
+      .prepare(
+        `UPDATE invoices SET status = 'sent', paid_at = NULL
+         WHERE workspace_id = ?1 AND id = ?2 AND status = 'paid'`,
+      )
+      .bind(workspaceId, invoiceId),
+    db
+      .prepare(
+        `INSERT INTO activities (workspace_id, id, type, entity_type, entity_id, message, created_at)
+         SELECT ?1, ?3, 'invoice_payment_undone', 'invoice', ?2, ?4, ${NOW_SQL}
+         WHERE changes() = 1`,
+      )
+      .bind(
+        workspaceId,
+        invoiceId,
+        createId('act'),
+        `Payment for ${row.number} undone (${row.client_name}, ${formatMoney(row.total_cents)})`,
+      ),
+  ]);
+
+  if (!updateResult?.meta.changes) {
+    throw new ApiError('CONFLICT', `Invoice ${row.number} has no payment to undo.`);
+  }
+
+  return getInvoiceDetails(db, workspaceId, invoiceId);
+};
+
 /** Draft only: issue date (job date … today), payment terms → due date, and the note. */
 export const updateInvoice = async (
   db: D1Database,
