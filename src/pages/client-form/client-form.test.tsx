@@ -59,7 +59,10 @@ describe('ClientFormPage', () => {
     const { user, router } = renderClientForm('/clients/:id/edit', '/clients/cli_011/edit');
 
     expect(await screen.findByDisplayValue('Cabin')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remove property 1' })).toBeDisabled();
+    const removeFirst = screen.getByRole('button', { name: 'Remove property 1' });
+    expect(removeFirst).toBeDisabled();
+    // The reason is visible text, not a tooltip a touch screen cannot open.
+    expect(removeFirst).toHaveAccessibleDescription('Has 3 jobs, so it cannot be removed');
 
     await user.click(screen.getByRole('button', { name: 'Remove property 2' }));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));

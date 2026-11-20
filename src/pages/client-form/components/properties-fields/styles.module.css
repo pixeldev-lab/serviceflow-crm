@@ -16,14 +16,34 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 4px;
 }
 
-.legend {
+/* The hint wraps within 60% of the row; the legend keeps the rest. */
+.remove {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  max-width: 60%;
+}
+
+.remove-hint {
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--sf-color-text-secondary);
+}
+
+/* antd's `.ant-form legend` (full width, 24px margin, a bottom border) beats a single class. */
+.header .legend {
   float: left;
+  width: auto;
   margin: 0;
   padding: 0;
   font-weight: 600;
+  border: 0;
 }
 
 .grid {
