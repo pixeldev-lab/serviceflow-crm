@@ -6,9 +6,9 @@ export const JOB_PHOTO_LIMITS = {
   perJob: 6,
   /** Uploaded photos per workspace (demo photos do not count). */
   perWorkspace: 30,
-  /** Largest stored file; the browser resizes before upload, so real files are far smaller. */
-  maxPhotoBytes: 2 * 1024 * 1024,
-  maxThumbBytes: 200 * 1024,
+  /** Largest stored file; the browser resizes before upload, so real files are 0.2–0.4 MB. */
+  maxPhotoBytes: 1024 * 1024,
+  maxThumbBytes: 100 * 1024,
   /** Longest side after the browser resize. */
   photoMaxSide: 1600,
   thumbMaxSide: 320,
