@@ -6,6 +6,8 @@ export interface PaletteResultsPropsInterface {
   activeOptionId: string | undefined;
   /** Records from the previous text are shown while the next ones load. */
   isBusy: boolean;
+  /** Desktop: one line per row. */
+  isSingleLine: boolean;
   onSelect: PaletteOptionHandlerType;
   onHover: PaletteOptionHandlerType;
 }

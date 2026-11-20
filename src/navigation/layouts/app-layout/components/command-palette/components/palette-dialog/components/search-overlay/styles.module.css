@@ -5,6 +5,11 @@
   z-index: 1000;
   display: flex;
   flex-direction: column;
+  /* Outside every antd element: take the theme's text settings, not the body's 16 px. */
+  font-family: var(--sf-font-family);
+  font-size: var(--sf-font-size);
+  line-height: var(--sf-line-height);
+  color: var(--sf-color-text);
 }
 
 .mask {
@@ -40,8 +45,10 @@
   font-size: 16px;
 }
 
-.cancel {
+/* 44 px: Apple's minimum touch target (the bar is 64 px high). */
+.bar .cancel {
   flex: none;
+  height: 44px;
 }
 
 .panel {

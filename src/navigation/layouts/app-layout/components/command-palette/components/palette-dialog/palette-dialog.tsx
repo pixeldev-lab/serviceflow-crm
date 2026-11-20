@@ -194,6 +194,7 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
           groups={groups}
           activeOptionId={activeOption?.id}
           isBusy={isRefreshing}
+          isSingleLine={!isCompact}
           onSelect={handleSelect}
           onHover={handleHover}
         />
@@ -242,7 +243,7 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
       closable={false}
       width={PALETTE_WIDTH}
       className={styles.palette}
-      classNames={{ container: styles.container }}
+      classNames={{ container: styles.container, body: styles.body }}
       focusable={{ focusTriggerAfterClose: false }}
       footer={null}
     >

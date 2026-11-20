@@ -100,6 +100,14 @@ describe('CommandPalette', () => {
 
     const jobs = await within(getDialog()).findByRole('group', { name: 'Jobs' });
     expect(within(jobs).getAllByRole('option')).toHaveLength(6);
+    // Screen readers: the title is the name, the client, date and status the description.
+    const job = within(jobs).getByRole('option', { name: '#1180 · Job 0' });
+    expect(job).toHaveAccessibleDescription('Aaron Brennan · Wed, Nov 18 Scheduled');
+    // Desktop rows put the title and description on one line, so all groups fit.
+    expect(job.className).toMatch(/single-?line/i);
+    const seeAll = within(jobs).getByRole('option', { name: 'See all 23 jobs' });
+    expect(seeAll).not.toHaveAttribute('aria-describedby');
+    expect(seeAll.className).toMatch(/link/);
     expect(api.find('GET', '/api/search').at(-1)?.query.get('search')).toBe('brenn');
 
     await user.click(within(jobs).getByRole('option', { name: 'See all 23 jobs' }));
@@ -223,7 +231,9 @@ describe('CommandPalette on phones', () => {
 
     await user.type(input, 'brenn');
 
-    expect(await within(dialog).findByRole('group', { name: 'Jobs' })).toBeInTheDocument();
+    const jobs = await within(dialog).findByRole('group', { name: 'Jobs' });
+    // Phones keep two lines per row (narrow screen).
+    expect(within(jobs).getAllByRole('option')[0]?.className).not.toMatch(/single-?line/i);
   });
 
   it.each([

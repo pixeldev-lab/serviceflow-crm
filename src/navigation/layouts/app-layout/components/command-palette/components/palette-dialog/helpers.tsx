@@ -1,4 +1,4 @@
-import { FileTextOutlined, RightOutlined, ToolOutlined } from '@ant-design/icons';
+import { FileTextOutlined, ToolOutlined } from '@ant-design/icons';
 import type { SearchResultsInterface } from '@shared/types';
 
 import { ClientAvatar, InvoiceStatusTag, JobStatusTag } from '@/components';
@@ -22,9 +22,9 @@ const buildSeeAllOption = (
         {
           id: `see-all-${id}`,
           title: `See all ${pluralize(total, noun)}`,
-          icon: <RightOutlined />,
           path: buildListPath(path, { search }),
           hasOrigin: false,
+          isLink: true,
         },
       ]
     : [];

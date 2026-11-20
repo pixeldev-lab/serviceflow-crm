@@ -5,7 +5,7 @@ import type { PaletteResultsPropsInterface } from './types';
 
 /** The palette's listbox: labelled groups of options. */
 export const PaletteResults = (props: PaletteResultsPropsInterface) => {
-  const { groups, activeOptionId, isBusy, onSelect, onHover } = props;
+  const { groups, activeOptionId, isBusy, isSingleLine, onSelect, onHover } = props;
 
   return (
     <div
@@ -28,6 +28,7 @@ export const PaletteResults = (props: PaletteResultsPropsInterface) => {
                 key={option.id}
                 option={option}
                 isActive={option.id === activeOptionId}
+                isSingleLine={isSingleLine}
                 onSelect={onSelect}
                 onHover={onHover}
               />
