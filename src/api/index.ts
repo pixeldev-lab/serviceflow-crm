@@ -40,7 +40,7 @@ export {
   useSaveJobMutation,
 } from './jobs';
 export { QueryProvider } from './query-provider';
-export { useScheduleQuery } from './schedule';
+export { getCachedSchedule, useScheduleQuery } from './schedule';
 export { useSaveServiceMutation, useServicesQuery } from './services';
 export { useTeamQuery, useTeamWorkloadQuery } from './team';
 export { useResetWorkspaceMutation, useWorkspaceQuery } from './workspace';

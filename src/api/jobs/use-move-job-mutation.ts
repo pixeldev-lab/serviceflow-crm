@@ -22,8 +22,8 @@ export const useMoveJobMutation = () => {
 
   return useMutation({
     mutationKey: MOVE_JOB_MUTATION_KEY,
-    mutationFn: ({ job, scheduledDate, crew }: MoveJobVariablesInterface) =>
-      moveJob(job.id, { scheduledDate, crewId: crew?.id ?? null }),
+    mutationFn: ({ job, scheduledDate, crew, allowOverlap }: MoveJobVariablesInterface) =>
+      moveJob(job.id, { scheduledDate, crewId: crew?.id ?? null, allowOverlap }),
     onMutate: async ({ job, scheduledDate, crew }) => {
       await Promise.all([
         queryClient.cancelQueries({ queryKey: jobsQueryKeys.all }),

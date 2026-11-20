@@ -2,13 +2,20 @@ import { PlusOutlined } from '@ant-design/icons';
 import { addDays, getTodayUtc, getWeekDates, getWeekStart } from '@shared/helpers';
 import type { JobListItemInterface } from '@shared/types';
 import { Button, Card } from 'antd';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
-import { type MoveJobVariablesInterface, useMoveJobMutation, useScheduleQuery } from '@/api';
+import {
+  getCachedSchedule,
+  isScheduleOverlapError,
+  type MoveJobVariablesInterface,
+  useMoveJobMutation,
+  useScheduleQuery,
+} from '@/api';
 import { ErrorState, PageHeader } from '@/components';
 import { pluralize } from '@/helpers';
-import { useFormFactor, useOriginState, useToast } from '@/hooks';
+import { useConfirmScheduleOverlap, useFormFactor, useOriginState, useToast } from '@/hooks';
 
 import {
   ScheduleAgenda,
@@ -22,9 +29,11 @@ import {
 import {
   buildNewJobPath,
   countJobsByDate,
+  findMoveOverlaps,
   getMoveConfirmation,
   getScheduleJobs,
   getSelectedDate,
+  toMoveOverlap,
 } from './helpers';
 import styles from './styles.module.css';
 
@@ -47,6 +56,8 @@ export const SchedulePage = () => {
   const isWeekLoading = scheduleQuery.isPlaceholderData;
   const jobs = schedule ? getScheduleJobs(schedule) : [];
   const toast = useToast();
+  const queryClient = useQueryClient();
+  const confirmOverlap = useConfirmScheduleOverlap();
   const moveMutation = useMoveJobMutation();
   // The job whose "Move to…" dialog is open.
   const [movingJob, setMovingJob] = useState<JobListItemInterface | null>(null);
@@ -54,7 +65,9 @@ export const SchedulePage = () => {
   /**
    * Drops show the result in place; a move from the dialog may land outside the visible day or
    * week, so it confirms where the job went. `mutateAsync` reports every move, also when several
-   * run at once (per-call `mutate` callbacks fire only for the latest one).
+   * run at once (per-call `mutate` callbacks fire only for the latest one). An overlap the
+   * cache did not know (another week, stale data) comes back as 409 after the rollback: the
+   * user is asked then, and the move is sent again with `allowOverlap`.
    */
   const moveJob = (variables: MoveJobVariablesInterface, isConfirmed: boolean) => {
     moveMutation.mutateAsync(variables).then(
@@ -63,8 +76,34 @@ export const SchedulePage = () => {
           toast.success(getMoveConfirmation(variables));
         }
       },
-      (error: unknown) => toast.error(error),
+      async (error: unknown) => {
+        if (!isScheduleOverlapError(error)) {
+          toast.error(error);
+
+          return;
+        }
+
+        if (await confirmOverlap(toMoveOverlap(variables, error.conflicts))) {
+          moveJob({ ...variables, allowOverlap: true }, isConfirmed);
+        }
+      },
     );
+  };
+
+  /** Asks before a move that overlaps other jobs of the crew in the cached week. */
+  const requestMove = async (variables: MoveJobVariablesInterface, isConfirmed: boolean) => {
+    const conflicts = findMoveOverlaps(
+      getCachedSchedule(queryClient, variables.scheduledDate),
+      variables,
+    );
+
+    if (conflicts.length > 0 && !(await confirmOverlap(toMoveOverlap(variables, conflicts)))) {
+      return false;
+    }
+
+    moveJob(conflicts.length > 0 ? { ...variables, allowOverlap: true } : variables, isConfirmed);
+
+    return true;
   };
 
   // Today is the default, so it is kept out of the URL.
@@ -104,7 +143,7 @@ export const SchedulePage = () => {
         schedule={schedule}
         today={today}
         isFetching={isWeekLoading}
-        onMove={(variables) => moveJob(variables, false)}
+        onMove={(variables) => void requestMove(variables, false)}
         onMoveRequest={setMovingJob}
       />
     );
@@ -165,7 +204,7 @@ export const SchedulePage = () => {
         <MoveJobModal
           job={movingJob}
           crews={schedule.crews}
-          onMove={(variables) => moveJob(variables, true)}
+          onMove={(variables) => requestMove(variables, true)}
           onClose={() => setMovingJob(null)}
         />
       )}

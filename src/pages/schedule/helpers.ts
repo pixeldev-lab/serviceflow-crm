@@ -1,9 +1,19 @@
-import { getMovedJobStatus, getTodayUtc, toSearchParams } from '@shared/helpers';
+import {
+  findScheduleOverlaps,
+  getMovedJobStatus,
+  getTodayUtc,
+  toSearchParams,
+} from '@shared/helpers';
 import { scheduleQuerySchema } from '@shared/schemas';
-import type { JobListItemInterface, ScheduleInterface } from '@shared/types';
+import type {
+  JobListItemInterface,
+  ScheduleConflictInterface,
+  ScheduleInterface,
+} from '@shared/types';
 
 import type { MoveJobVariablesInterface } from '@/api';
 import { formatShortDay } from '@/helpers';
+import type { ScheduleOverlapInterface } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import { DAY_LABEL_FORMAT, DAY_NUMBER_FORMAT, MONTH_DAY_FORMAT, WEEKDAY_FORMAT } from './constants';
@@ -72,3 +82,48 @@ export const getMoveConfirmation = (variables: MoveJobVariablesInterface): strin
 
   return `Job #${job.number} ${verb} ${formatShortDay(scheduledDate)} · ${crew?.name ?? 'Unassigned'}.`;
 };
+
+const toScheduleConflict = (job: JobListItemInterface): ScheduleConflictInterface => ({
+  id: job.id,
+  number: job.number,
+  clientName: job.clientName,
+  title: job.title,
+  startTime: job.startTime,
+  durationMinutes: job.durationMinutes,
+});
+
+/**
+ * Jobs of the target crew that the moved job would overlap, from the cached week of the target
+ * day; none when that week is not cached (the server still checks).
+ */
+export const findMoveOverlaps = (
+  schedule: ScheduleInterface | undefined,
+  variables: MoveJobVariablesInterface,
+): ScheduleConflictInterface[] => {
+  const { job, scheduledDate, crew } = variables;
+
+  if (!schedule || !crew) {
+    return [];
+  }
+
+  const slot = {
+    id: job.id,
+    crewId: crew.id,
+    scheduledDate,
+    startTime: job.startTime,
+    durationMinutes: job.durationMinutes,
+  };
+
+  return findScheduleOverlaps(slot, getScheduleJobs(schedule)).map(toScheduleConflict);
+};
+
+export const toMoveOverlap = (
+  variables: MoveJobVariablesInterface,
+  conflicts: ScheduleConflictInterface[],
+): ScheduleOverlapInterface => ({
+  crewName: variables.crew?.name ?? null,
+  scheduledDate: variables.scheduledDate,
+  startTime: variables.job.startTime,
+  durationMinutes: variables.job.durationMinutes,
+  conflicts,
+});

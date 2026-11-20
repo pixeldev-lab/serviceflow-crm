@@ -20,4 +20,6 @@ export interface MoveJobVariablesInterface {
   scheduledDate: string;
   /** Null moves the job to Unassigned. */
   crew: CrewInterface | null;
+  /** Move even if the crew has other jobs at this time (the user confirmed it). */
+  allowOverlap?: boolean;
 }

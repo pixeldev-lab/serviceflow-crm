@@ -17,7 +17,7 @@ export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
   const crewOptions = getCrewOptions(crews, job.status);
   const willBeScheduled = job.status === 'new' && values.crewId !== initialValues.crewId;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     // Read every value from the store: onFinish only passes rendered fields.
     const parsed = jobScheduleInputSchema.safeParse(toScheduleInput(form.getFieldsValue(true)));
 
@@ -27,12 +27,16 @@ export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
       return;
     }
 
-    onMove({
+    const isStarted = await onMove({
       job,
       scheduledDate: parsed.data.scheduledDate,
       crew: crews.find((crew) => crew.id === parsed.data.crewId) ?? null,
     });
-    onClose();
+
+    // Declining an overlap keeps the dialog, so another day or crew can be picked.
+    if (isStarted) {
+      onClose();
+    }
   };
 
   return (

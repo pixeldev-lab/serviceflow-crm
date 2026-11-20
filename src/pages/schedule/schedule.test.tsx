@@ -1,10 +1,17 @@
 import { addDays, getTodayUtc, getWeekStart } from '@shared/helpers';
 import type { ScheduleInterface } from '@shared/types';
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createJobListItem, renderPage, stubApi } from '@/testing';
+import {
+  chooseSelectOption,
+  createJobListItem,
+  createScheduleConflict,
+  renderPage,
+  scheduleOverlapResponse,
+  stubApi,
+} from '@/testing';
 
 import { SchedulePage } from './schedule';
 
@@ -57,5 +64,124 @@ describe('SchedulePage layout', () => {
     // One way to add a job: the agenda's "Add job" for the selected day.
     expect(screen.getByRole('button', { name: /Add job/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /New job/ })).not.toBeInTheDocument();
+  });
+});
+
+const OAK = { id: 'crew_oak', name: 'Oak Crew', color: '#2f7d4f' };
+const CEDAR = { id: 'crew_cedar', name: 'Cedar Crew', color: '#8a5a2b' };
+
+/** Job #1001 of Cedar Crew at 08:00 today; Oak Crew has `oakJobs` today. */
+const createMoveSchedule = (oakJobs: ScheduleInterface['crews'][number]['jobs']) => {
+  const weekStart = getWeekStart(getTodayUtc());
+  const moved = createJobListItem({
+    id: 'job_moved',
+    number: 1001,
+    scheduledDate: getTodayUtc(),
+    crewId: 'crew_cedar',
+    crewName: 'Cedar Crew',
+  });
+
+  return {
+    weekStart,
+    weekEnd: addDays(weekStart, 6),
+    crews: [
+      { ...OAK, jobs: oakJobs },
+      { ...CEDAR, jobs: [moved] },
+    ],
+    unassignedJobs: [],
+  };
+};
+
+type PatchRequestType = { body: unknown };
+
+const MENU_MOTION_MS = 500;
+
+/** The confirm opens on top of the Move dialog: the last dialog, named by its visible title. */
+const findOverlapConfirm = () =>
+  waitFor(() => {
+    const dialog = screen.getAllByRole('dialog').at(-1);
+
+    expect(dialog).toHaveTextContent('Oak Crew is already booked');
+
+    return dialog as HTMLElement;
+  });
+
+const openMoveToOak = async () => {
+  const { user } = renderPage(<SchedulePage />, { path: '/schedule', url: '/schedule' });
+
+  await user.click(await screen.findByRole('button', { name: 'Actions for job #1001' }));
+  await user.click(await screen.findByRole('menuitem', { name: /Move to/ }));
+  await screen.findByRole('dialog', { name: 'Move job #1001' });
+  // Right after the card menu closes, the crew select ignores the click (jsdom never ends the
+  // menu's motion; antd's fallback timer does), so give it that moment.
+  await new Promise((resolve) => setTimeout(resolve, MENU_MOTION_MS));
+  await chooseSelectOption(user, 'Crew', 'Oak Crew');
+  await user.click(screen.getByRole('button', { name: 'Move' }));
+
+  return user;
+};
+
+describe('SchedulePage crew overlaps', () => {
+  it('asks before a move that overlaps a job in the cached week', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    const busy = createJobListItem({
+      id: 'job_0050',
+      number: 1050,
+      scheduledDate: getTodayUtc(),
+      startTime: '08:30',
+      clientName: 'Hailey Duarte',
+      title: 'Hedge trimming',
+    });
+    const api = stubApi({
+      'GET /api/schedule': () => createMoveSchedule([busy]),
+      'PATCH /api/jobs/:id/schedule': () => ({}),
+    });
+    const user = await openMoveToOak();
+
+    const confirm = await findOverlapConfirm();
+
+    expect(confirm).toHaveTextContent('08:30–09:30 · Job #1050 · Hailey Duarte, Hedge trimming');
+
+    // Declining keeps the Move dialog open, nothing is sent.
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByRole('button', { name: 'Move' })).toBeEnabled();
+    expect(api.find('PATCH', '/api/jobs/job_moved/schedule')).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: 'Move' }));
+    const second = await findOverlapConfirm();
+    await user.click(within(second).getByRole('button', { name: 'Schedule anyway' }));
+
+    await waitFor(() => {
+      expect(api.find('PATCH', '/api/jobs/job_moved/schedule')).toHaveLength(1);
+    });
+    expect(api.find('PATCH', '/api/jobs/job_moved/schedule')[0]?.body).toEqual({
+      scheduledDate: getTodayUtc(),
+      crewId: 'crew_oak',
+      allowOverlap: true,
+    });
+  });
+
+  it('asks after the server finds an overlap the cache did not show, then moves anyway', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    const api = stubApi({
+      'GET /api/schedule': () => createMoveSchedule([]),
+      'PATCH /api/jobs/:id/schedule': ({ body }: PatchRequestType) =>
+        (body as { allowOverlap?: boolean }).allowOverlap
+          ? {}
+          : scheduleOverlapResponse([createScheduleConflict()]),
+    });
+    const user = await openMoveToOak();
+
+    const confirm = await findOverlapConfirm();
+    await user.click(within(confirm).getByRole('button', { name: 'Schedule anyway' }));
+
+    await waitFor(() => {
+      expect(api.find('PATCH', '/api/jobs/job_moved/schedule')).toHaveLength(2);
+    });
+    expect(api.find('PATCH', '/api/jobs/job_moved/schedule').map((call) => call.body)).toEqual([
+      { scheduledDate: getTodayUtc(), crewId: 'crew_oak' },
+      { scheduledDate: getTodayUtc(), crewId: 'crew_oak', allowOverlap: true },
+    ]);
   });
 });
