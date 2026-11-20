@@ -5,18 +5,31 @@
   padding-bottom: 12px;
 }
 
-.logo,
-.logo-collapsed {
+.header {
   display: flex;
+  flex: none;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   height: 64px;
   padding: 0 24px;
-  flex: none;
 }
 
-.logo-collapsed {
-  justify-content: center;
-  padding: 0;
+/* With the toggle at the end, the row ends closer to the edge (the toggle has its own padding). */
+.header:has(> button) {
+  padding-right: 12px;
+}
+
+/* Mark in the 64px row, the toggle under it, centred in the 72px sidebar. */
+.header-collapsed {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  /* Without the toggle (tablet) the mark keeps the 64px row of the wide header. */
+  min-height: 64px;
+  padding: 16px 0 0;
 }
 
 .menu {

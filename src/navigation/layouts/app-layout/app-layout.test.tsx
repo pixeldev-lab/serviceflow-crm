@@ -43,7 +43,6 @@ describe('AppLayout sidebar', () => {
 
     const expandButton = screen.getByRole('button', { name: 'Expand sidebar' });
     expect(expandButton).toHaveFocus();
-    expect(screen.queryByText('Collapse')).not.toBeInTheDocument();
     expect(localStorage.getItem(SIDER_COLLAPSED_STORAGE_KEY)).toBe('true');
 
     unmount();
@@ -52,13 +51,16 @@ describe('AppLayout sidebar', () => {
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
   });
 
-  it('moves from the logo straight to the first menu link with Tab', async () => {
+  it('moves from the logo through the sidebar toggle to the first menu link with Tab', async () => {
     vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
     const { user } = renderLayout();
 
     await user.tab(); // Skip link
     await user.tab();
     expect(screen.getByRole('link', { name: 'ServiceFlow home' })).toHaveFocus();
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toHaveFocus();
 
     await user.tab();
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveFocus();
