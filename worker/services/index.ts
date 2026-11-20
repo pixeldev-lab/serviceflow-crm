@@ -42,6 +42,7 @@ export {
 } from './jobs';
 export { deleteExpiredRateLimits } from './rate-limit';
 export { getSchedule } from './schedule';
+export { searchWorkspace } from './search';
 export { getTeam, getTeamWorkload } from './team';
 export {
   deleteExpiredWorkspaces,

@@ -29,4 +29,5 @@ export const API_ROUTES = {
   teamWorkload: '/api/team/workload',
   company: '/api/company',
   dashboard: '/api/dashboard',
+  search: '/api/search',
 } as const;

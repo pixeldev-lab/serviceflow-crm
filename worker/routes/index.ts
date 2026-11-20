@@ -7,6 +7,7 @@ import { INVOICES_ROUTES } from './invoices';
 import { JOBS_ROUTES } from './jobs';
 import { PHOTOS_ROUTES } from './photos';
 import { SCHEDULE_ROUTES } from './schedule';
+import { SEARCH_ROUTES } from './search';
 import { SERVICES_ROUTES } from './services';
 import { TEAM_ROUTES } from './team';
 import { WORKSPACE_ROUTES } from './workspace';
@@ -23,4 +24,5 @@ export const ROUTES: RouteType[] = [
   ...TEAM_ROUTES,
   ...COMPANY_ROUTES,
   ...DASHBOARD_ROUTES,
+  ...SEARCH_ROUTES,
 ];

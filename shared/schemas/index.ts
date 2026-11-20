@@ -35,6 +35,7 @@ export {
   jobsListQuerySchema,
   UNASSIGNED_CREW_ID,
 } from './jobs-list-query.ts';
+export { type SearchQueryType, searchQuerySchema } from './search-query.ts';
 export { type ServicesListQueryType, servicesListQuerySchema } from './services-list-query.ts';
 export {
   JOB_LIMITS,

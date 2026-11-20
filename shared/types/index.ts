@@ -63,6 +63,7 @@ export type {
 } from './job.ts';
 export type { LineItemInterface } from './line-item.ts';
 export type { PaginatedResponseInterface } from './pagination.ts';
+export type { SearchGroupInterface, SearchResultsInterface } from './search.ts';
 export type { ServiceInterface } from './service.ts';
 export type {
   CrewInterface,
