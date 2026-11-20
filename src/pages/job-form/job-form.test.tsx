@@ -1,5 +1,5 @@
 import type { ClientListItemInterface, JobDetailsInterface } from '@shared/types';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -8,7 +8,9 @@ import {
   chooseSelectOption,
   createClientDetails,
   createJobListItem,
+  createScheduleConflict,
   renderPage,
+  scheduleOverlapResponse,
   SERVICES,
   stubApi,
   TEAM,
@@ -169,5 +171,58 @@ describe('JobFormPage', () => {
     expect(await screen.findByText('This service is no longer offered')).toBeInTheDocument();
     expect(screen.getByText('Please fix the highlighted fields.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/jobs/new');
+  });
+
+  it('asks about a crew overlap and saves anyway after confirming', async () => {
+    api = stubApi({
+      'GET /api/services': () => SERVICES,
+      'GET /api/team': () => TEAM,
+      'GET /api/clients': () => CLIENTS_PAGE,
+      'GET /api/clients/:id': () => clientDetails,
+      'POST /api/jobs': ({ body }) =>
+        (body as { allowOverlap?: boolean }).allowOverlap
+          ? toSavedDetails('job_new', 1200)
+          : scheduleOverlapResponse([createScheduleConflict()]),
+    });
+    const { user, router } = renderJobForm(PREFILLED_URL);
+
+    await screen.findByText('Home — 12 Elm Street, Austin');
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    await user.click(screen.getByRole('button', { name: 'Create job' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Oak Crew is already booked' });
+
+    expect(dialog).toHaveTextContent('Fri, Nov 20, 08:00–09:00 overlaps with:');
+    expect(dialog).toHaveTextContent('08:30–09:30 · Job #1050 · Hailey Duarte, Hedge trimming');
+    expect(router.state.location.pathname).toBe('/jobs/new');
+
+    await user.click(screen.getByRole('button', { name: 'Schedule anyway' }));
+
+    expect(await screen.findByRole('heading', { name: 'Job details' })).toBeInTheDocument();
+    expect(api.find('POST', '/api/jobs').map((request) => request.body)).toEqual([
+      expect.not.objectContaining({ allowOverlap: true }),
+      expect.objectContaining({ crewId: 'crew_oak', allowOverlap: true }),
+    ]);
+  });
+
+  it('stays on the form when the overlap is not confirmed', async () => {
+    api = stubApi({
+      'GET /api/services': () => SERVICES,
+      'GET /api/team': () => TEAM,
+      'GET /api/clients': () => CLIENTS_PAGE,
+      'GET /api/clients/:id': () => clientDetails,
+      'POST /api/jobs': () => scheduleOverlapResponse([createScheduleConflict()]),
+    });
+    const { user, router } = renderJobForm(PREFILLED_URL);
+
+    await screen.findByText('Home — 12 Elm Street, Austin');
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    await user.click(screen.getByRole('button', { name: 'Create job' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Oak Crew is already booked' });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    expect(api.find('POST', '/api/jobs')).toHaveLength(1);
+    expect(router.state.location.pathname).toBe('/jobs/new');
+    expect(screen.queryByText('The crew already has a job at this time.')).not.toBeInTheDocument();
   });
 });

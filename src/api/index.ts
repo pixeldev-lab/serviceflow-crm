@@ -8,7 +8,12 @@ export {
 } from './clients';
 export { useCompanyQuery, useSaveCompanyMutation } from './company';
 export { useDashboardQuery } from './dashboard';
-export { type ApiRequestErrorCodeType, ApiRequestError, isApiRequestError } from './client';
+export {
+  type ApiRequestErrorCodeType,
+  ApiRequestError,
+  isApiRequestError,
+  isScheduleOverlapError,
+} from './client';
 export {
   type InvoicesFiltersType,
   useCreateInvoiceMutation,

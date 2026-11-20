@@ -1,4 +1,4 @@
-import type { ApiErrorFieldInterface } from '@shared/types';
+import type { ApiErrorFieldInterface, ScheduleConflictInterface } from '@shared/types';
 
 import type { ApiRequestErrorCodeType, ApiRequestErrorOptionsInterface } from './types';
 
@@ -7,6 +7,8 @@ export class ApiRequestError extends Error {
   readonly code: ApiRequestErrorCodeType;
   readonly status: number;
   readonly fields: ApiErrorFieldInterface[];
+  /** Overlapping jobs of the crew, with `SCHEDULE_OVERLAP`. */
+  readonly conflicts: ScheduleConflictInterface[];
 
   constructor(options: ApiRequestErrorOptionsInterface) {
     super(options.message);
@@ -14,8 +16,13 @@ export class ApiRequestError extends Error {
     this.code = options.code;
     this.status = options.status;
     this.fields = options.fields ?? [];
+    this.conflicts = options.conflicts ?? [];
   }
 }
 
 export const isApiRequestError = (error: unknown): error is ApiRequestError =>
   error instanceof ApiRequestError;
+
+/** The crew already has jobs at this time; the request may be sent again with `allowOverlap`. */
+export const isScheduleOverlapError = (error: unknown): error is ApiRequestError =>
+  isApiRequestError(error) && error.code === 'SCHEDULE_OVERLAP';

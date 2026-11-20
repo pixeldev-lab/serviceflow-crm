@@ -1,5 +1,9 @@
 import type { SearchParamsRecordType } from '@shared/helpers';
-import type { ApiErrorCodeType, ApiErrorFieldInterface } from '@shared/types';
+import type {
+  ApiErrorCodeType,
+  ApiErrorFieldInterface,
+  ScheduleConflictInterface,
+} from '@shared/types';
 
 /** API error codes plus client-side failures that never reach the server. */
 export type ApiRequestErrorCodeType = ApiErrorCodeType | 'NETWORK_ERROR';
@@ -13,6 +17,7 @@ export interface ApiRequestErrorOptionsInterface {
   message: string;
   status: number;
   fields?: ApiErrorFieldInterface[];
+  conflicts?: ScheduleConflictInterface[];
 }
 
 export interface ApiRequestOptionsInterface {

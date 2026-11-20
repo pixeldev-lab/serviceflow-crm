@@ -1,4 +1,8 @@
-import type { ApiErrorCodeType, ApiErrorFieldInterface } from '@shared/types';
+import type {
+  ApiErrorCodeType,
+  ApiErrorFieldInterface,
+  ScheduleConflictInterface,
+} from '@shared/types';
 
 import type { ApiStubRequestInterface } from './types';
 
@@ -28,3 +32,16 @@ export const apiErrorResponse = (
   message: string,
   fields?: ApiErrorFieldInterface[],
 ) => Response.json({ error: { code, message, fields } }, { status });
+
+/** 409 `SCHEDULE_OVERLAP` with the crew's overlapping jobs, as the Worker sends it. */
+export const scheduleOverlapResponse = (conflicts: ScheduleConflictInterface[]) =>
+  Response.json(
+    {
+      error: {
+        code: 'SCHEDULE_OVERLAP',
+        message: 'The crew already has a job at this time.',
+        conflicts,
+      },
+    },
+    { status: 409 },
+  );

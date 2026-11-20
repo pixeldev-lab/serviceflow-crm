@@ -5,6 +5,10 @@ export {
   useOriginState,
 } from './use-back-link';
 export { useChartPalette } from './use-chart-palette';
+export {
+  type ScheduleOverlapInterface,
+  useConfirmScheduleOverlap,
+} from './use-confirm-schedule-overlap';
 export { useDebouncedValue } from './use-debounced-value';
 export { useDocumentTitle } from './use-document-title';
 export { useFormFactor } from './use-form-factor';

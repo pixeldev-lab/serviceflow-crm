@@ -41,6 +41,7 @@ export const toResponseError = async (response: Response): Promise<ApiRequestErr
       message: body.error.message,
       status: response.status,
       fields: body.error.fields,
+      conflicts: body.error.conflicts,
     });
   }
 

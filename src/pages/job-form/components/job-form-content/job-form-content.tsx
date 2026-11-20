@@ -1,15 +1,21 @@
 import { JOB_STATUSES_WITH_CREW } from '@shared/constants';
-import { jobInputSchema } from '@shared/schemas';
+import { jobInputSchema, type JobInputType } from '@shared/schemas';
 import type { FormRule } from 'antd';
 import { Button, Card, DatePicker, Form, Input, Select, TimePicker } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import { isApiRequestError, useSaveJobMutation, useServicesQuery, useTeamQuery } from '@/api';
+import {
+  isApiRequestError,
+  isScheduleOverlapError,
+  useSaveJobMutation,
+  useServicesQuery,
+  useTeamQuery,
+} from '@/api';
 import { SegmentedField } from '@/components';
 import { DURATION_OPTIONS } from '@/constants';
 import { preventEnterSubmit, showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
-import { useToast, useUnsavedChangesGuard } from '@/hooks';
+import { useConfirmScheduleOverlap, useToast, useUnsavedChangesGuard } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
 import { JOB_RULES, NO_CREW_VALUE, PRIORITY_SEGMENTS, TIME_FORMAT } from '../../constants';
@@ -28,6 +34,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   const teamQuery = useTeamQuery();
   const servicesQuery = useServicesQuery({ includeInactive: true });
   const saveMutation = useSaveJobMutation();
+  const confirmOverlap = useConfirmScheduleOverlap();
   const [isDirty, setIsDirty] = useState(false);
   const [savedJobId, setSavedJobId] = useState<string | null>(null);
   const jobId = details?.job.id;
@@ -89,13 +96,34 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       return;
     }
 
+    await saveJob(parsed.data);
+  };
+
+  const saveJob = async (input: JobInputType) => {
     try {
-      const saved = await saveMutation.mutateAsync({ jobId, input: parsed.data });
+      const saved = await saveMutation.mutateAsync({ jobId, input });
 
       toast.success(jobId ? 'Job updated.' : `Job #${saved.job.number} created.`);
       setIsDirty(false);
       setSavedJobId(saved.job.id);
     } catch (error) {
+      // The crew has other jobs at this time: save anyway only if the user says so.
+      if (isScheduleOverlapError(error)) {
+        const isConfirmed = await confirmOverlap({
+          crewName: teamQuery.data?.crews.find((crew) => crew.id === input.crewId)?.name ?? null,
+          scheduledDate: input.scheduledDate,
+          startTime: input.startTime,
+          durationMinutes: input.durationMinutes,
+          conflicts: error.conflicts,
+        });
+
+        if (isConfirmed) {
+          await saveJob({ ...input, allowOverlap: true });
+        }
+
+        return;
+      }
+
       if (isApiRequestError(error) && error.fields.length > 0) {
         showFormErrors(form, toFormFieldErrors<JobFormValuesInterface>(error.fields));
         toast.error('Please fix the highlighted fields.');
