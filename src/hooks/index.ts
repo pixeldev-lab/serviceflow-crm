@@ -12,6 +12,12 @@ export {
 export { useDebouncedValue } from './use-debounced-value';
 export { useDocumentTitle } from './use-document-title';
 export { useFormFactor } from './use-form-factor';
+export {
+  GETTING_STARTED_STEPS,
+  type GettingStartedStepIdType,
+  type GettingStartedStepInterface,
+  useGettingStarted,
+} from './use-getting-started';
 export { type SetListParamsType, useListQueryParams } from './use-list-query-params';
 export { usePageHeadingFocus } from './use-page-heading-focus';
 export { useResetDemoData } from './use-reset-demo-data';

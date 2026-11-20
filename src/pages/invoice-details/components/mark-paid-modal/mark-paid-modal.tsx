@@ -11,7 +11,7 @@ import {
   toFormFieldErrors,
   toZodFieldErrors,
 } from '@/helpers';
-import { useToast } from '@/hooks';
+import { useGettingStarted, useToast } from '@/hooks';
 
 import { PAID_DATE_RULE } from './constants';
 import { getInitialValues, isPaymentDateDisabled, toPaymentInput } from './helpers';
@@ -22,6 +22,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
   const { invoice, open, onClose } = props;
   const [form] = Form.useForm<MarkPaidFormValuesInterface>();
   const toast = useToast();
+  const { completeStep } = useGettingStarted();
   const { mutate, isPending } = usePayInvoiceMutation();
 
   const handleSubmit = () => {
@@ -39,6 +40,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
       {
         onSuccess: () => {
           toast.success(`${invoice.number} marked as paid.`);
+          completeStep('collect-payment');
           onClose();
           // The Mark as paid button is gone once the invoice is paid.
           focusPageHeading();

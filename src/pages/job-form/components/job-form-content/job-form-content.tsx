@@ -15,7 +15,12 @@ import {
 import { SegmentedField } from '@/components';
 import { DURATION_OPTIONS } from '@/constants';
 import { preventEnterSubmit, showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
-import { useConfirmScheduleOverlap, useToast, useUnsavedChangesGuard } from '@/hooks';
+import {
+  useConfirmScheduleOverlap,
+  useGettingStarted,
+  useToast,
+  useUnsavedChangesGuard,
+} from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
 import { JOB_RULES, NO_CREW_VALUE, PRIORITY_SEGMENTS, TIME_FORMAT } from '../../constants';
@@ -31,6 +36,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   const [form] = Form.useForm<JobFormValuesInterface>();
   const navigate = useNavigate();
   const toast = useToast();
+  const { completeStep } = useGettingStarted();
   const teamQuery = useTeamQuery();
   const servicesQuery = useServicesQuery({ includeInactive: true });
   const saveMutation = useSaveJobMutation();
@@ -104,6 +110,10 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       const saved = await saveMutation.mutateAsync({ jobId, input });
 
       toast.success(jobId ? 'Job updated.' : `Job #${saved.job.number} created.`);
+
+      if (!jobId && saved.job.crewId) {
+        completeStep('schedule-job');
+      }
       setIsDirty(false);
       setSavedJobId(saved.job.id);
     } catch (error) {
