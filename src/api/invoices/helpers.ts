@@ -6,6 +6,16 @@ import { dashboardQueryKeys } from '../dashboard';
 import { jobsQueryKeys } from '../jobs';
 import { invoicesQueryKeys } from './query-keys';
 
+/** Everything that shows invoice data except the invoice's own details. */
+export const invalidateInvoiceRelatedQueries = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: invoicesQueryKeys.lists() }),
+    queryClient.invalidateQueries({ queryKey: invoicesQueryKeys.summary() }),
+    queryClient.invalidateQueries({ queryKey: jobsQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: clientsQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all }),
+  ]);
+
 /**
  * Invoices appear in invoice lists and the summary, on job details (invoice card, list
  * `invoiceId`), on client details (invoices, lifetime value) and on the dashboard (revenue,
@@ -16,11 +26,5 @@ export const onInvoiceSaved = async (
   details: InvoiceDetailsInterface,
 ) => {
   queryClient.setQueryData(invoicesQueryKeys.detail(details.invoice.id), details);
-  await Promise.all([
-    queryClient.invalidateQueries({ queryKey: invoicesQueryKeys.lists() }),
-    queryClient.invalidateQueries({ queryKey: invoicesQueryKeys.summary() }),
-    queryClient.invalidateQueries({ queryKey: jobsQueryKeys.all }),
-    queryClient.invalidateQueries({ queryKey: clientsQueryKeys.all }),
-    queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all }),
-  ]);
+  await invalidateInvoiceRelatedQueries(queryClient);
 };

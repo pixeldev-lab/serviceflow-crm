@@ -12,12 +12,14 @@ export { type ApiRequestErrorCodeType, ApiRequestError, isApiRequestError } from
 export {
   type InvoicesFiltersType,
   useCreateInvoiceMutation,
+  useDeleteInvoiceMutation,
   useInfiniteInvoicesQuery,
   useInvoiceQuery,
   useInvoicesQuery,
   useInvoicesSummaryQuery,
   usePayInvoiceMutation,
   useSendInvoiceMutation,
+  useUpdateInvoiceMutation,
 } from './invoices';
 export {
   type JobsFiltersType,

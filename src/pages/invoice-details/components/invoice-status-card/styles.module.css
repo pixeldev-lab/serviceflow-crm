@@ -46,3 +46,9 @@
 .link {
   overflow-wrap: anywhere;
 }
+
+.footer {
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--sf-color-border-secondary);
+}

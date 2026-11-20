@@ -1,19 +1,24 @@
-import { CheckOutlined, PrinterOutlined, SendOutlined } from '@ant-design/icons';
+import { CheckOutlined, EditOutlined, PrinterOutlined, SendOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import { useState } from 'react';
 
 import { useSendInvoiceMutation } from '@/api';
 import { useToast } from '@/hooks';
 
+import { EditInvoiceModal } from '../edit-invoice-modal';
 import { MarkPaidModal } from '../mark-paid-modal';
 import type { InvoiceActionsPropsInterface } from './types';
 
-/** Print plus the next step: Draft → "Mark as sent", Sent/Overdue → "Mark as paid". */
+/**
+ * Print plus the next step: Draft → "Edit" and "Mark as sent", Sent/Overdue → "Mark as paid".
+ */
 export const InvoiceActions = (props: InvoiceActionsPropsInterface) => {
-  const { invoice } = props;
+  const { details } = props;
+  const { invoice } = details;
   const toast = useToast();
   const sendMutation = useSendInvoiceMutation();
   const [isPayModalOpen, setIsPayModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const canPay = invoice.status === 'sent' || invoice.status === 'overdue';
 
   const handlePrint = () => {
@@ -31,6 +36,14 @@ export const InvoiceActions = (props: InvoiceActionsPropsInterface) => {
     });
   };
 
+  const handleOpenEditModal = () => {
+    setIsEditModalOpen(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setIsEditModalOpen(false);
+  };
+
   const handleOpenPayModal = () => {
     setIsPayModalOpen(true);
   };
@@ -44,6 +57,11 @@ export const InvoiceActions = (props: InvoiceActionsPropsInterface) => {
       <Button icon={<PrinterOutlined />} onClick={handlePrint}>
         Print
       </Button>
+      {invoice.status === 'draft' && (
+        <Button icon={<EditOutlined />} onClick={handleOpenEditModal}>
+          Edit
+        </Button>
+      )}
       {invoice.status === 'draft' && (
         <Button
           type="primary"
@@ -60,6 +78,7 @@ export const InvoiceActions = (props: InvoiceActionsPropsInterface) => {
         </Button>
       )}
       <MarkPaidModal invoice={invoice} open={isPayModalOpen} onClose={handleClosePayModal} />
+      {isEditModalOpen && <EditInvoiceModal details={details} onClose={handleCloseEditModal} />}
     </>
   );
 };

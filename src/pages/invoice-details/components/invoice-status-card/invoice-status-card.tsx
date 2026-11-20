@@ -10,7 +10,7 @@ import styles from './styles.module.css';
 import type { InvoiceStatusCardPropsInterface } from './types';
 
 export const InvoiceStatusCard = (props: InvoiceStatusCardPropsInterface) => {
-  const { details, linkState } = props;
+  const { details, linkState, footer } = props;
   const { invoice, client, job } = details;
   const note = getStatusNote(invoice);
 
@@ -64,6 +64,7 @@ export const InvoiceStatusCard = (props: InvoiceStatusCardPropsInterface) => {
           },
         ]}
       />
+      {footer && <div className={styles.footer}>{footer}</div>}
     </Card>
   );
 };

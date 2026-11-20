@@ -1,5 +1,5 @@
-import type { InvoiceInterface } from '@shared/types';
+import type { InvoiceDetailsInterface } from '@shared/types';
 
 export interface InvoiceActionsPropsInterface {
-  invoice: InvoiceInterface;
+  details: InvoiceDetailsInterface;
 }

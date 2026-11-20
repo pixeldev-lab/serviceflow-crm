@@ -1,5 +1,9 @@
 import { API_ROUTES } from '@shared/constants';
-import type { InvoicePaymentInputType, InvoicesListQueryType } from '@shared/schemas';
+import type {
+  InvoicePaymentInputType,
+  InvoicesListQueryType,
+  InvoiceUpdateInputType,
+} from '@shared/schemas';
 import type {
   InvoiceDetailsInterface,
   InvoiceListItemInterface,
@@ -39,3 +43,13 @@ export const payInvoice = (invoiceId: string, input: InvoicePaymentInputType) =>
     pathParams: { id: invoiceId },
     body: input,
   });
+
+export const updateInvoice = (invoiceId: string, input: InvoiceUpdateInputType) =>
+  apiRequest<InvoiceDetailsInterface>(API_ROUTES.invoice, {
+    method: 'PUT',
+    pathParams: { id: invoiceId },
+    body: input,
+  });
+
+export const deleteInvoice = (invoiceId: string) =>
+  apiRequest<undefined>(API_ROUTES.invoice, { method: 'DELETE', pathParams: { id: invoiceId } });

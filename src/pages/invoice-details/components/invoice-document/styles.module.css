@@ -104,6 +104,26 @@
   white-space: nowrap;
 }
 
+.note {
+  min-width: 0;
+}
+
+.note-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: inherit;
+  letter-spacing: 0.04em;
+  color: var(--sf-color-text-secondary);
+  text-transform: uppercase;
+}
+
+.note-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .footer {
   padding-top: 20px;
   color: var(--sf-color-text-secondary);

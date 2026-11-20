@@ -8,6 +8,7 @@ import { useBackLink, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
+  DeleteDraftButton,
   InvoiceActions,
   InvoiceDetailsSkeleton,
   InvoiceDocument,
@@ -70,14 +71,22 @@ export const InvoiceDetailsPage = () => {
               <span>Due {formatDate(invoice.dueDate)}</span>
             </span>
           }
-          extra={<InvoiceActions invoice={invoice} />}
+          extra={<InvoiceActions details={details} />}
         />
       </div>
       {/* Document first on every screen; the payment card sits beside it on desktop. */}
       <div className={styles.columns}>
         <InvoiceDocument details={details} linkState={linkState} />
         <div className={styles.screenOnly}>
-          <InvoiceStatusCard details={details} linkState={linkState} />
+          <InvoiceStatusCard
+            details={details}
+            linkState={linkState}
+            footer={
+              invoice.status === 'draft' && (
+                <DeleteDraftButton details={details} backLink={backLink} />
+              )
+            }
+          />
         </div>
       </div>
     </div>

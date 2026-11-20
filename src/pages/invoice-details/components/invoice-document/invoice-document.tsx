@@ -84,6 +84,15 @@ export const InvoiceDocument = (props: InvoiceDocumentPropsInterface) => {
 
         <InvoiceLineItems invoice={invoice} taxRateBps={company.taxRateBps} />
 
+        {invoice.note && (
+          <section className={styles.note} aria-labelledby={`invoice-note-${invoice.id}`}>
+            <h2 id={`invoice-note-${invoice.id}`} className={styles.noteTitle}>
+              Note
+            </h2>
+            <p className={styles.noteText}>{invoice.note}</p>
+          </section>
+        )}
+
         <footer className={styles.footer}>
           {invoice.status === 'paid' && invoice.paidAt
             ? `Paid on ${formatDate(invoice.paidAt)}. Thank you for your business!`

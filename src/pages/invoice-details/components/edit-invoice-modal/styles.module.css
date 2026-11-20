@@ -1,0 +1,28 @@
+.form {
+  padding-top: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.picker {
+  width: 100%;
+}
+
+.note-item {
+  margin-bottom: 0;
+}
+
+/* Keeps the hint clear of the character count, which sits at the right on the same line. */
+.note-item :global(.ant-form-item-extra) {
+  padding-inline-end: 72px;
+}
+
+@media (max-width: 575px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
