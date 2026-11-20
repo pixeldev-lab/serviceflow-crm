@@ -78,6 +78,8 @@ export const jobInputBaseSchema = z.object({
     .string()
     .trim()
     .max(JOB_LIMITS.maxNotesLength, `Use up to ${JOB_LIMITS.maxNotesLength} characters`),
+  /** Save even if the crew has other jobs at this time (after the user confirmed it). */
+  allowOverlap: z.boolean().optional(),
 });
 
 export const jobInputSchema = jobInputBaseSchema.superRefine((job, context) => {
@@ -102,6 +104,8 @@ export const jobStatusInputSchema = z.object({
 export const jobScheduleInputSchema = z.object({
   scheduledDate: z.string().refine(isValidDate, 'Choose a date'),
   crewId: idSchema.nullable(),
+  /** Move even if the crew has other jobs at this time (after the user confirmed it). */
+  allowOverlap: z.boolean().optional(),
 });
 
 const jobIdsSchema = z

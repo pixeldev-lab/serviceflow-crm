@@ -33,4 +33,12 @@ export const JOB_SORT_SQL: Record<JobsListQueryType['sortBy'], string> = {
   totalCents: 'j.total_cents {dir}',
 };
 
+/** Other jobs of a crew on one day (`?2` crew, `?3` date, `?4` the job itself or ''). */
+export const CREW_DAY_JOBS_SQL = `SELECT j.id, j.number, j.crew_id, j.scheduled_date, j.start_time,
+    j.duration_minutes, j.status, j.title, c.name AS client_name
+  FROM jobs AS j
+  JOIN clients AS c ON c.workspace_id = j.workspace_id AND c.id = j.client_id
+  WHERE j.workspace_id = ?1 AND j.crew_id = ?2 AND j.scheduled_date = ?3 AND j.id != ?4
+    AND j.status != 'cancelled'`;
+
 export const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%SZ', 'now')";

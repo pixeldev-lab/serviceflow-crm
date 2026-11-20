@@ -2,8 +2,8 @@ import type { JobInputType } from '@shared/schemas';
 import type { JobStatusType } from '@shared/types';
 import { describe, expect, it } from 'vitest';
 
-import { bulkUpdateJobs, createJob, updateJob } from './jobs';
-import type { CatalogServiceRowInterface, JobRowInterface } from './types';
+import { bulkUpdateJobs, createJob, moveJob, updateJob } from './jobs';
+import type { CatalogServiceRowInterface, CrewDayJobRowInterface, JobRowInterface } from './types';
 
 interface RecordedStatementInterface {
   sql: string;
@@ -135,8 +135,9 @@ const catalog: CatalogServiceRowInterface[] = [
 const WRITE_DONE = new Error('write done');
 
 /** D1 stand-in for create / update: answers the reference checks, records the job write. */
-const createFormFakeDb = (row: JobRowInterface) => {
+const createFormFakeDb = (row: JobRowInterface, crewDayRows: CrewDayJobRowInterface[] = []) => {
   const writes: RecordedStatementInterface[] = [];
+  const reads: RecordedStatementInterface[] = [];
   const prepare = (sql: string) => {
     const statement = {
       sql,
@@ -146,6 +147,10 @@ const createFormFakeDb = (row: JobRowInterface) => {
         return statement;
       },
       first: async () => row,
+      all: async () => {
+        reads.push({ sql, params: statement.params });
+        return { results: crewDayRows };
+      },
       run: async () => {
         writes.push({ sql, params: statement.params });
         throw WRITE_DONE;
@@ -157,7 +162,7 @@ const createFormFakeDb = (row: JobRowInterface) => {
   const batch = async (statements: RecordedStatementInterface[]) => {
     const [first] = statements;
 
-    if (!first?.sql.includes('FROM properties')) {
+    if (first && !first.sql.includes('FROM properties')) {
       writes.push(...statements.map(({ sql, params }) => ({ sql, params })));
       throw WRITE_DONE;
     }
@@ -170,7 +175,7 @@ const createFormFakeDb = (row: JobRowInterface) => {
   };
 
   // Only the methods the service calls are implemented.
-  return { db: { prepare, batch } as unknown as D1Database, writes };
+  return { db: { prepare, batch } as unknown as D1Database, writes, reads };
 };
 
 describe('job line items: inactive services', () => {
@@ -230,5 +235,121 @@ describe('job line items: inactive services', () => {
         unitPriceCents: 8000,
       },
     ]);
+  });
+});
+
+const createCrewDayRow = (patch: Partial<CrewDayJobRowInterface>): CrewDayJobRowInterface => ({
+  id: 'job_other',
+  number: 1050,
+  crew_id: 'crew_oak',
+  scheduled_date: '2026-11-20',
+  start_time: '08:30',
+  duration_minutes: 60,
+  status: 'scheduled',
+  title: 'Hedge trimming',
+  client_name: 'Hailey Duarte',
+  ...patch,
+});
+
+const activeJobInput: JobInputType = {
+  ...jobInput,
+  lineItems: [{ serviceId: 'svc_mowing', quantity: 1 }],
+};
+
+const OVERLAP_CONFLICT = {
+  id: 'job_other',
+  number: 1050,
+  clientName: 'Hailey Duarte',
+  title: 'Hedge trimming',
+  startTime: '08:30',
+  durationMinutes: 60,
+};
+
+describe('crew overlap check', () => {
+  it('refuses a new job that overlaps another job of the crew, with the conflicts', async () => {
+    const touching = createCrewDayRow({ id: 'job_touching', start_time: '09:00' });
+    const { db, writes, reads } = createFormFakeDb(createJobRow('job_1', 1001, 'new', null), [
+      createCrewDayRow({}),
+      touching,
+    ]);
+
+    await expect(createJob(db, 'ws_1', activeJobInput)).rejects.toMatchObject({
+      code: 'SCHEDULE_OVERLAP',
+      status: 409,
+      message: 'The crew already has a job at this time: #1050.',
+      conflicts: [OVERLAP_CONFLICT],
+    });
+    expect(reads[0]?.params).toEqual(['ws_1', 'crew_oak', '2026-11-20', '']);
+    expect(writes).toHaveLength(0);
+  });
+
+  it('saves without checking when the user allowed the overlap', async () => {
+    const { db, writes, reads } = createFormFakeDb(createJobRow('job_1', 1001, 'new', null), [
+      createCrewDayRow({}),
+    ]);
+
+    await expect(createJob(db, 'ws_1', { ...activeJobInput, allowOverlap: true })).rejects.toBe(
+      WRITE_DONE,
+    );
+    expect(reads).toHaveLength(0);
+    expect(writes[0]?.sql).toContain('INSERT INTO jobs');
+  });
+
+  it('does not check an edit that keeps the crew, day and time', async () => {
+    const row = createJobRow('job_1', 1001, 'scheduled', 'crew_oak');
+    const { db, reads } = createFormFakeDb(row, [createCrewDayRow({})]);
+    const input = { ...activeJobInput, lineItems: [{ serviceId: 'svc_mowing', quantity: 2 }] };
+
+    await expect(updateJob(db, 'ws_1', 'job_1', input)).rejects.toBe(WRITE_DONE);
+    expect(reads).toHaveLength(0);
+  });
+
+  it('checks an edit that changes the time, leaving the job itself out', async () => {
+    const row = createJobRow('job_1', 1001, 'scheduled', 'crew_oak');
+    const { db, writes, reads } = createFormFakeDb(row, [createCrewDayRow({})]);
+    const input = { ...activeJobInput, startTime: '09:00' };
+
+    await expect(updateJob(db, 'ws_1', 'job_1', input)).rejects.toMatchObject({
+      code: 'SCHEDULE_OVERLAP',
+    });
+    expect(reads[0]?.params).toEqual(['ws_1', 'crew_oak', '2026-11-20', 'job_1']);
+    expect(writes).toHaveLength(0);
+  });
+
+  it('refuses a move into an overlapping slot, keeping the start time', async () => {
+    const row = { ...createJobRow('job_1', 1001, 'scheduled', 'crew_cedar'), start_time: '09:00' };
+    const { db, writes, reads } = createFormFakeDb(row, [
+      createCrewDayRow({ start_time: '09:30', number: 1051 }),
+      createCrewDayRow({
+        id: 'job_early',
+        start_time: '08:00',
+        duration_minutes: 90,
+        number: 1052,
+      }),
+    ]);
+    const input = { scheduledDate: '2026-11-20', crewId: 'crew_oak' };
+
+    await expect(moveJob(db, 'ws_1', 'job_1', input)).rejects.toMatchObject({
+      code: 'SCHEDULE_OVERLAP',
+      message: 'The crew already has jobs at this time: #1052, #1051.',
+    });
+    expect(reads[0]?.params).toEqual(['ws_1', 'crew_oak', '2026-11-20', 'job_1']);
+    expect(writes).toHaveLength(0);
+
+    await expect(moveJob(db, 'ws_1', 'job_1', { ...input, allowOverlap: true })).rejects.toBe(
+      WRITE_DONE,
+    );
+    expect(writes[0]?.sql).toContain('UPDATE jobs SET scheduled_date');
+  });
+
+  it('never checks a move to Unassigned', async () => {
+    const { db, reads } = createFormFakeDb(createJobRow('job_1', 1001, 'new', 'crew_cedar'), [
+      createCrewDayRow({}),
+    ]);
+
+    await expect(
+      moveJob(db, 'ws_1', 'job_1', { scheduledDate: '2026-11-21', crewId: null }),
+    ).rejects.toBe(WRITE_DONE);
+    expect(reads).toHaveLength(0);
   });
 });

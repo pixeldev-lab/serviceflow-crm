@@ -70,4 +70,9 @@ export type {
   TeamWorkloadInterface,
 } from './team.ts';
 export type { WorkspaceInterface } from './workspace.ts';
-export type { ScheduleCrewInterface, ScheduleInterface } from './schedule.ts';
+export type {
+  ScheduleConflictInterface,
+  ScheduleCrewInterface,
+  ScheduleInterface,
+  ScheduleSlotInterface,
+} from './schedule.ts';

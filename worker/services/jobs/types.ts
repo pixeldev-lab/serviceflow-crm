@@ -74,6 +74,18 @@ export interface CatalogServiceRowInterface {
   is_active: number;
 }
 
+export interface CrewDayJobRowInterface {
+  id: string;
+  number: number;
+  crew_id: string;
+  scheduled_date: string;
+  start_time: string;
+  duration_minutes: number;
+  status: JobStatusType;
+  title: string;
+  client_name: string;
+}
+
 export interface JobsWhereInterface {
   sql: string;
   params: (string | number)[];

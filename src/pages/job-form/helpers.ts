@@ -55,10 +55,13 @@ export const toFormValues = (details: JobDetailsInterface): JobFormValuesInterfa
   notes: details.job.notes,
 });
 
-/** Form values → API input before schema validation (dates and times become strings). */
+/**
+ * Form values → API input before schema validation (dates and times become strings).
+ * `allowOverlap` is not a field: it is added when the user confirms an overlap.
+ */
 export const toJobInputValues = (
   values: JobFormValuesInterface,
-): Record<keyof JobInputType, unknown> => ({
+): Record<Exclude<keyof JobInputType, 'allowOverlap'>, unknown> => ({
   clientId: values.clientId,
   propertyId: values.propertyId,
   crewId: values.crewId || null,

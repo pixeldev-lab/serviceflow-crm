@@ -1,16 +1,23 @@
 import { UNASSIGNED_CREW_ID } from '@shared/schemas';
 import type { JobsListQueryType } from '@shared/schemas';
+import type { ScheduledJobSlotInterface } from '@shared/helpers';
 import type {
   JobInterface,
   JobListItemInterface,
   JobPhotosInterface,
   JobStatusHistoryEntryInterface,
   LineItemInterface,
+  ScheduleConflictInterface,
 } from '@shared/types';
 
 import { parseJsonArray, toLikePattern, toPlaceholders } from '../../helpers';
 import { JOB_SORT_SQL } from './constants';
-import type { JobListRowInterface, JobRowInterface, JobsWhereInterface } from './types';
+import type {
+  CrewDayJobRowInterface,
+  JobListRowInterface,
+  JobRowInterface,
+  JobsWhereInterface,
+} from './types';
 
 const parsePhotos = (value: string): JobPhotosInterface => {
   const parsed = JSON.parse(value) as Partial<JobPhotosInterface>;
@@ -110,3 +117,26 @@ export const buildJobsOrderBy = (query: JobsListQueryType): string => {
 
 export const getTotalCents = (lineItems: LineItemInterface[]): number =>
   Math.round(lineItems.reduce((sum, item) => sum + item.quantity * item.unitPriceCents, 0));
+
+export const toScheduledJobSlot = (
+  row: CrewDayJobRowInterface,
+): ScheduledJobSlotInterface & ScheduleConflictInterface => ({
+  id: row.id,
+  number: row.number,
+  status: row.status,
+  crewId: row.crew_id,
+  scheduledDate: row.scheduled_date,
+  startTime: row.start_time,
+  durationMinutes: row.duration_minutes,
+  clientName: row.client_name,
+  title: row.title,
+});
+
+export const toScheduleConflict = (job: ScheduleConflictInterface): ScheduleConflictInterface => ({
+  id: job.id,
+  number: job.number,
+  clientName: job.clientName,
+  title: job.title,
+  startTime: job.startTime,
+  durationMinutes: job.durationMinutes,
+});

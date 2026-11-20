@@ -9,6 +9,7 @@ export {
 } from './dates.ts';
 export { getJobMoveError, getMovedJobStatus } from './job-move.ts';
 export { getJobStatusChangeError, type JobStatusChangeErrorType } from './job-status-change.ts';
+export { findScheduleOverlaps, type ScheduledJobSlotInterface } from './schedule-overlap.ts';
 export {
   type SearchParamsRecordType,
   type SearchParamValueType,

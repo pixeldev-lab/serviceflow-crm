@@ -3,7 +3,12 @@ import {
   JOB_MOVE_ERROR_MESSAGES,
   JOB_STATUSES_WITH_CREW,
 } from '@shared/constants';
-import { getJobMoveError, getJobStatusChangeError, getMovedJobStatus } from '@shared/helpers';
+import {
+  findScheduleOverlaps,
+  getJobMoveError,
+  getJobStatusChangeError,
+  getMovedJobStatus,
+} from '@shared/helpers';
 import type {
   JobInputType,
   JobScheduleInputType,
@@ -19,14 +24,30 @@ import type {
   JobStatusType,
   LineItemInterface,
   PaginatedResponseInterface,
+  ScheduleSlotInterface,
 } from '@shared/types';
 
 import { ApiError, createId, invoiceStatusSql, toPlaceholders } from '../../helpers';
 import { buildActivityStatement } from '../activity';
-import { JOB_COLUMNS_SQL, JOB_LIST_FROM_SQL, JOB_LIST_SELECT_SQL, NOW_SQL } from './constants';
-import { buildJobsOrderBy, buildJobsWhere, getTotalCents, toJob, toJobListItem } from './helpers';
+import {
+  CREW_DAY_JOBS_SQL,
+  JOB_COLUMNS_SQL,
+  JOB_LIST_FROM_SQL,
+  JOB_LIST_SELECT_SQL,
+  NOW_SQL,
+} from './constants';
+import {
+  buildJobsOrderBy,
+  buildJobsWhere,
+  getTotalCents,
+  toJob,
+  toJobListItem,
+  toScheduleConflict,
+  toScheduledJobSlot,
+} from './helpers';
 import type {
   CatalogServiceRowInterface,
+  CrewDayJobRowInterface,
   JobClientRowInterface,
   JobInvoiceRowInterface,
   JobListRowInterface,
@@ -234,12 +255,55 @@ const resolveJobInput = async (
   return { lineItems, clientName: property.client_name };
 };
 
+/**
+ * Refuses a slot that overlaps other jobs of its crew with `SCHEDULE_OVERLAP` and the conflicts,
+ * so the client can ask and send the request again with `allowOverlap`.
+ */
+const assertNoScheduleOverlap = async (
+  db: D1Database,
+  workspaceId: string,
+  slot: ScheduleSlotInterface,
+) => {
+  if (!slot.crewId) {
+    return;
+  }
+
+  const { results } = await db
+    .prepare(CREW_DAY_JOBS_SQL)
+    .bind(workspaceId, slot.crewId, slot.scheduledDate, slot.id ?? '')
+    .all<CrewDayJobRowInterface>();
+  const conflicts = findScheduleOverlaps(slot, results.map(toScheduledJobSlot));
+
+  if (conflicts.length > 0) {
+    const numbers = conflicts.map((job) => `#${job.number}`).join(', ');
+
+    throw new ApiError(
+      'SCHEDULE_OVERLAP',
+      `The crew already has ${conflicts.length === 1 ? 'a job' : 'jobs'} at this time: ${numbers}.`,
+      undefined,
+      conflicts.map(toScheduleConflict),
+    );
+  }
+};
+
+/** An edit is checked only when it changes the crew, day or time, not for notes or prices. */
+const isSlotChanged = (row: JobRowInterface, input: JobInputType): boolean =>
+  row.crew_id !== input.crewId ||
+  row.scheduled_date !== input.scheduledDate ||
+  row.start_time !== input.startTime ||
+  row.duration_minutes !== input.durationMinutes;
+
 export const createJob = async (
   db: D1Database,
   workspaceId: string,
   input: JobInputType,
 ): Promise<JobDetailsInterface> => {
   const { lineItems, clientName } = await resolveJobInput(db, workspaceId, input);
+
+  if (!input.allowOverlap) {
+    await assertNoScheduleOverlap(db, workspaceId, input);
+  }
+
   const jobId = createId('job');
   const now = nowIso();
   // A job with a crew is scheduled right away; without one it waits as New.
@@ -309,6 +373,10 @@ export const updateJob = async (
   }
 
   const { lineItems } = await resolveJobInput(db, workspaceId, input, toJob(row).lineItems);
+
+  if (!input.allowOverlap && isSlotChanged(row, input)) {
+    await assertNoScheduleOverlap(db, workspaceId, { ...input, id: jobId });
+  }
 
   await db
     .prepare(
@@ -425,6 +493,16 @@ export const moveJob = async (
 
   if (input.crewId && !crew) {
     throw fieldError('crewId', 'Choose a crew from the list');
+  }
+
+  if (!input.allowOverlap) {
+    await assertNoScheduleOverlap(db, workspaceId, {
+      id: jobId,
+      crewId: input.crewId,
+      scheduledDate: input.scheduledDate,
+      startTime: row.start_time,
+      durationMinutes: row.duration_minutes,
+    });
   }
 
   const status = getMovedJobStatus(row.status, input.crewId);

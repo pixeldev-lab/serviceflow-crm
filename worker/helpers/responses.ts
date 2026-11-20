@@ -20,6 +20,7 @@ export const errorResponse = (error: ApiError): Response => {
       code: error.code,
       message: error.message,
       ...(error.fields ? { fields: error.fields } : {}),
+      ...(error.conflicts ? { conflicts: error.conflicts } : {}),
     },
   };
 

@@ -12,3 +12,23 @@ export interface ScheduleInterface {
   crews: ScheduleCrewInterface[];
   unassignedJobs: JobListItemInterface[];
 }
+
+/** A job's place on the schedule, enough to tell whether two jobs of a crew overlap. */
+export interface ScheduleSlotInterface {
+  /** Absent for a job that is not saved yet. */
+  id?: string;
+  crewId: string | null;
+  scheduledDate: string;
+  startTime: string;
+  durationMinutes: number;
+}
+
+/** Another job of the same crew whose time overlaps (409 `SCHEDULE_OVERLAP`). */
+export interface ScheduleConflictInterface {
+  id: string;
+  number: number;
+  clientName: string;
+  title: string;
+  startTime: string;
+  durationMinutes: number;
+}
