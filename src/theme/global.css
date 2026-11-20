@@ -93,6 +93,46 @@ svg {
   inset: -6px;
 }
 
+/* Photo preview (job photos): a dark, nearly opaque backdrop in both themes, like a photo
+   viewer, so the page behind does not compete with the photo; controls sit on solid round
+   backgrounds, so they stay visible over light photos too. antd's rules are `.ant-image-preview
+   .<part>`, so ours repeat that structure. */
+.ant-image-preview .ant-image-preview-mask {
+  background-color: rgba(10, 12, 10, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.ant-image-preview .ant-image-preview-close,
+.ant-image-preview .ant-image-preview-switch,
+.ant-image-preview .ant-image-preview-actions,
+.ant-image-preview .ant-image-preview-progress {
+  color: #f5f1ea;
+  background-color: rgba(32, 36, 31, 0.88);
+}
+
+.ant-image-preview .ant-image-preview-close,
+.ant-image-preview .ant-image-preview-switch {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.ant-image-preview .ant-image-preview-actions {
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+
+.ant-image-preview .ant-image-preview-progress {
+  padding: 2px 10px;
+  font-size: 13px;
+  border-radius: 999px;
+}
+
+.ant-image-preview .ant-image-preview-close:hover,
+.ant-image-preview .ant-image-preview-switch:not(.ant-image-preview-switch-disabled):hover {
+  background-color: rgba(64, 70, 62, 0.95);
+}
+
 /* Print on white in both themes; pages decide which parts to print. */
 @media print {
   html,
