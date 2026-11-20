@@ -3,15 +3,10 @@ import { scheduleQuerySchema } from '@shared/schemas';
 import type { JobListItemInterface, ScheduleInterface } from '@shared/types';
 
 import type { MoveJobVariablesInterface } from '@/api';
+import { formatShortDay } from '@/helpers';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
-import {
-  DAY_LABEL_FORMAT,
-  DAY_NUMBER_FORMAT,
-  MONTH_DAY_FORMAT,
-  SHORT_DAY_FORMAT,
-  WEEKDAY_FORMAT,
-} from './constants';
+import { DAY_LABEL_FORMAT, DAY_NUMBER_FORMAT, MONTH_DAY_FORMAT, WEEKDAY_FORMAT } from './constants';
 import type { NewJobPathOptionsInterface } from './types';
 
 const toDate = (date: string): Date => new Date(`${date}T00:00:00Z`);
@@ -28,9 +23,6 @@ export const formatDayNumber = (date: string): string => DAY_NUMBER_FORMAT.forma
 
 /** "Monday, November 16" — for labels read by screen readers and agenda headings. */
 export const formatDayLabel = (date: string): string => DAY_LABEL_FORMAT.format(toDate(date));
-
-/** "Thu, Nov 20" — for short confirmations. */
-export const formatShortDay = (date: string): string => SHORT_DAY_FORMAT.format(toDate(date));
 
 /** "Nov 16 – 22, 2026", "Nov 30 – Dec 6, 2026", "Dec 28, 2026 – Jan 3, 2027". */
 export const formatWeekRange = (weekStart: string, weekEnd: string): string => {

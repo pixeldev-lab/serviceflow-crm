@@ -5,6 +5,13 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
+const SHORT_DAY_FORMAT = new Intl.DateTimeFormat('en-US', {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
 const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   year: 'numeric',
@@ -16,6 +23,9 @@ const toDate = (value: string): Date =>
 
 /** "2026-11-10" or an ISO datetime → "Nov 10, 2026" (dates are UTC in the demo). */
 export const formatDate = (value: string): string => DATE_FORMAT.format(toDate(value));
+
+/** "2026-11-20" → "Thu, Nov 20", for short confirmations. */
+export const formatShortDay = (value: string): string => SHORT_DAY_FORMAT.format(toDate(value));
 
 /** → "Nov 2026". */
 export const formatMonthYear = (value: string): string => MONTH_YEAR_FORMAT.format(toDate(value));
