@@ -16,6 +16,15 @@ test('a new job with a crew appears on the schedule', async ({ page }) => {
   await page.getByRole('button', { name: 'Create job' }).click();
 
   const heading = page.getByRole('heading', { level: 1 });
+  const saved = heading.filter({ hasText: 'Lawn Mowing & Edging' });
+  // The demo data is relative to today, so Oak Crew may already have a job at 08:00.
+  const scheduleAnyway = page.getByRole('button', { name: 'Schedule anyway' });
+
+  await expect(saved.or(scheduleAnyway)).toBeVisible();
+
+  if (await scheduleAnyway.isVisible()) {
+    await scheduleAnyway.click();
+  }
 
   await expect(heading).toContainText('Lawn Mowing & Edging');
   // A job with a crew is scheduled right away.
