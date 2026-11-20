@@ -11,11 +11,12 @@ import type {
   PaginatedResponseInterface,
 } from '@shared/types';
 
-import { ApiError, createId } from '../../helpers';
+import { ApiError, createId, EXPORT_MAX_ROWS, toCsv } from '../../helpers';
 import { buildActivityStatement } from '../activity';
 import { COMPANY_PROFILE_SQL, type CompanyRowInterface } from '../company';
 import {
   FIRST_INVOICE_NUMBER,
+  INVOICE_CSV_COLUMNS,
   INVOICE_DETAILS_SQL,
   INVOICE_LIST_FROM_SQL,
   INVOICE_LIST_SELECT_SQL,
@@ -64,6 +65,24 @@ export const listInvoices = async (
   const rows = (pageResult?.results ?? []) as InvoiceListRowInterface[];
 
   return { items: rows.map(toInvoiceListItem), total, page: query.page, pageSize: query.pageSize };
+};
+
+/** Every row that matches the list filters and sort (no paging), as CSV; capped at EXPORT_MAX_ROWS. */
+export const exportInvoicesCsv = async (
+  db: D1Database,
+  workspaceId: string,
+  query: InvoicesListQueryType,
+): Promise<string> => {
+  const where = buildInvoicesWhere(query);
+  const { results } = await db
+    .prepare(
+      `${INVOICE_LIST_SELECT_SQL} ${INVOICE_LIST_FROM_SQL} ${where.sql} ${buildInvoicesOrderBy(query)}
+       LIMIT ?${where.params.length + 2}`,
+    )
+    .bind(workspaceId, ...where.params, EXPORT_MAX_ROWS)
+    .all<InvoiceListRowInterface>();
+
+  return toCsv(INVOICE_CSV_COLUMNS, results.map(toInvoiceListItem));
 };
 
 export const getInvoicesSummary = async (

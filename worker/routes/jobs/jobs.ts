@@ -7,12 +7,20 @@ import {
   jobStatusInputSchema,
 } from '@shared/schemas';
 
-import { ApiError, jsonResponse, parseJsonBody, parseQueryParams } from '../../helpers';
+import {
+  ApiError,
+  buildCsvFileName,
+  csvResponse,
+  jsonResponse,
+  parseJsonBody,
+  parseQueryParams,
+} from '../../helpers';
 import type { RouteType } from '../../router';
 import {
   bulkUpdateJobs,
   changeJobStatus,
   createJob,
+  exportJobsCsv,
   getJobDetails,
   listJobs,
   moveJob,
@@ -27,7 +35,7 @@ const getJobId = (params: Record<string, string | undefined>): string => {
   return params.id;
 };
 
-/** `/api/jobs/bulk` is listed before `/api/jobs/:id`, the first match wins. */
+/** `/api/jobs/bulk` and `/api/jobs/export` are listed before `/api/jobs/:id`, the first match wins. */
 export const JOBS_ROUTES: RouteType[] = [
   {
     method: 'GET',
@@ -36,6 +44,16 @@ export const JOBS_ROUTES: RouteType[] = [
     handler: async ({ env, url, workspace }) =>
       jsonResponse(
         await listJobs(env.DB, workspace.id, parseQueryParams(url, jobsListQuerySchema)),
+      ),
+  },
+  {
+    method: 'GET',
+    path: API_ROUTES.jobsExport,
+    scope: 'workspace',
+    handler: async ({ env, url, workspace }) =>
+      csvResponse(
+        buildCsvFileName('jobs'),
+        await exportJobsCsv(env.DB, workspace.id, parseQueryParams(url, jobsListQuerySchema)),
       ),
   },
   {

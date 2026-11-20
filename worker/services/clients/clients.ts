@@ -5,9 +5,21 @@ import type {
   PaginatedResponseInterface,
 } from '@shared/types';
 
-import { ApiError, createId, getTodayUtc, invoiceStatusSql } from '../../helpers';
+import {
+  ApiError,
+  createId,
+  EXPORT_MAX_ROWS,
+  getTodayUtc,
+  invoiceStatusSql,
+  toCsv,
+} from '../../helpers';
 import { buildActivityStatement } from '../activity';
-import { CLIENT_COLUMNS_SQL, CLIENT_LIST_FROM_SQL, CLIENT_LIST_SELECT_SQL } from './constants';
+import {
+  CLIENT_COLUMNS_SQL,
+  CLIENT_CSV_COLUMNS,
+  CLIENT_LIST_FROM_SQL,
+  CLIENT_LIST_SELECT_SQL,
+} from './constants';
 import {
   buildClientsOrderBy,
   buildClientsWhere,
@@ -48,6 +60,24 @@ export const listClients = async (
   const rows = (pageResult?.results ?? []) as ClientListRowInterface[];
 
   return { items: rows.map(toClientListItem), total, page: query.page, pageSize: query.pageSize };
+};
+
+/** Every row that matches the list filters and sort (no paging), as CSV; capped at EXPORT_MAX_ROWS. */
+export const exportClientsCsv = async (
+  db: D1Database,
+  workspaceId: string,
+  query: ClientsListQueryType,
+): Promise<string> => {
+  const where = buildClientsWhere(query);
+  const { results } = await db
+    .prepare(
+      `${CLIENT_LIST_SELECT_SQL} ${CLIENT_LIST_FROM_SQL} ${where.sql} ${buildClientsOrderBy(query)}
+       LIMIT ?${where.params.length + 2}`,
+    )
+    .bind(workspaceId, ...where.params, EXPORT_MAX_ROWS)
+    .all<ClientListRowInterface>();
+
+  return toCsv(CLIENT_CSV_COLUMNS, results.map(toClientListItem));
 };
 
 export const listClientTags = async (db: D1Database, workspaceId: string): Promise<string[]> => {

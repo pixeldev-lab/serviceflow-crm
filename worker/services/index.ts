@@ -2,6 +2,7 @@ export { buildActivityStatement } from './activity';
 export { createService, listServices, updateService } from './catalog';
 export {
   createClient,
+  exportClientsCsv,
   getClientDetails,
   listClients,
   listClientTags,
@@ -20,6 +21,7 @@ export {
 export {
   createInvoice,
   deleteInvoice,
+  exportInvoicesCsv,
   getInvoiceDetails,
   getInvoicesSummary,
   listInvoices,
@@ -32,6 +34,7 @@ export {
   bulkUpdateJobs,
   changeJobStatus,
   createJob,
+  exportJobsCsv,
   getJobDetails,
   listJobs,
   moveJob,

@@ -27,10 +27,18 @@ import type {
   ScheduleSlotInterface,
 } from '@shared/types';
 
-import { ApiError, createId, invoiceStatusSql, toPlaceholders } from '../../helpers';
+import {
+  ApiError,
+  createId,
+  EXPORT_MAX_ROWS,
+  invoiceStatusSql,
+  toCsv,
+  toPlaceholders,
+} from '../../helpers';
 import { buildActivityStatement } from '../activity';
 import {
   CREW_DAY_JOBS_SQL,
+  JOB_CSV_COLUMNS,
   JOB_COLUMNS_SQL,
   JOB_LIST_FROM_SQL,
   JOB_LIST_SELECT_SQL,
@@ -98,6 +106,24 @@ export const listJobs = async (
   const rows = (pageResult?.results ?? []) as JobListRowInterface[];
 
   return { items: rows.map(toJobListItem), total, page: query.page, pageSize: query.pageSize };
+};
+
+/** Every row that matches the list filters and sort (no paging), as CSV; capped at EXPORT_MAX_ROWS. */
+export const exportJobsCsv = async (
+  db: D1Database,
+  workspaceId: string,
+  query: JobsListQueryType,
+): Promise<string> => {
+  const where = buildJobsWhere(query);
+  const { results } = await db
+    .prepare(
+      `${JOB_LIST_SELECT_SQL} ${JOB_LIST_FROM_SQL} ${where.sql} ${buildJobsOrderBy(query)}
+       LIMIT ?${where.params.length + 2}`,
+    )
+    .bind(workspaceId, ...where.params, EXPORT_MAX_ROWS)
+    .all<JobListRowInterface>();
+
+  return toCsv(JOB_CSV_COLUMNS, results.map(toJobListItem));
 };
 
 const getJobRow = async (db: D1Database, workspaceId: string, jobId: string) => {

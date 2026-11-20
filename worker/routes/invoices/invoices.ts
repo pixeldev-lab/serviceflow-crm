@@ -8,6 +8,8 @@ import {
 
 import {
   ApiError,
+  buildCsvFileName,
+  csvResponse,
   emptyResponse,
   jsonResponse,
   parseJsonBody,
@@ -17,6 +19,7 @@ import type { RouteType } from '../../router';
 import {
   createInvoice,
   deleteInvoice,
+  exportInvoicesCsv,
   getInvoiceDetails,
   getInvoicesSummary,
   listInvoices,
@@ -34,7 +37,7 @@ const getInvoiceId = (params: Record<string, string | undefined>): string => {
   return params.id;
 };
 
-/** `/api/invoices/summary` is listed before `/api/invoices/:id`, the first match wins. */
+/** `/api/invoices/summary` and `/api/invoices/export` are listed before `/api/invoices/:id`, the first match wins. */
 export const INVOICES_ROUTES: RouteType[] = [
   {
     method: 'GET',
@@ -43,6 +46,20 @@ export const INVOICES_ROUTES: RouteType[] = [
     handler: async ({ env, url, workspace }) =>
       jsonResponse(
         await listInvoices(env.DB, workspace.id, parseQueryParams(url, invoicesListQuerySchema)),
+      ),
+  },
+  {
+    method: 'GET',
+    path: API_ROUTES.invoicesExport,
+    scope: 'workspace',
+    handler: async ({ env, url, workspace }) =>
+      csvResponse(
+        buildCsvFileName('invoices'),
+        await exportInvoicesCsv(
+          env.DB,
+          workspace.id,
+          parseQueryParams(url, invoicesListQuerySchema),
+        ),
       ),
   },
   {

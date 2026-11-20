@@ -1,6 +1,7 @@
 import type { InvoicesListQueryType } from '@shared/schemas';
+import type { InvoiceListItemInterface } from '@shared/types';
 
-import { invoiceStatusSql } from '../../helpers';
+import { type CsvColumnInterface, invoiceStatusSql, toCsvAmount, toEnumLabel } from '../../helpers';
 
 export const FIRST_INVOICE_NUMBER = 2001;
 
@@ -56,3 +57,19 @@ export const INVOICE_SUMMARY_SQL = `SELECT
   FROM invoices AS i WHERE i.workspace_id = ?1`;
 
 export const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%SZ', 'now')";
+
+/** Columns of `GET /api/invoices/export`; the status includes the derived Overdue. */
+export const INVOICE_CSV_COLUMNS: CsvColumnInterface<InvoiceListItemInterface>[] = [
+  { header: 'Invoice', value: (invoice) => invoice.number },
+  { header: 'Client', value: (invoice) => invoice.clientName },
+  { header: 'Job #', value: (invoice) => invoice.jobNumber },
+  { header: 'Job title', value: (invoice) => invoice.jobTitle },
+  { header: 'Issue date', value: (invoice) => invoice.issueDate },
+  { header: 'Due date', value: (invoice) => invoice.dueDate },
+  { header: 'Status', value: (invoice) => toEnumLabel(invoice.status) },
+  { header: 'Subtotal (USD)', value: (invoice) => toCsvAmount(invoice.subtotalCents) },
+  { header: 'Tax (USD)', value: (invoice) => toCsvAmount(invoice.taxCents) },
+  { header: 'Total (USD)', value: (invoice) => toCsvAmount(invoice.totalCents) },
+  { header: 'Sent at (UTC)', value: (invoice) => invoice.sentAt },
+  { header: 'Paid date', value: (invoice) => invoice.paidAt },
+];

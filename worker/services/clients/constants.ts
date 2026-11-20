@@ -1,4 +1,7 @@
 import type { ClientsListQueryType } from '@shared/schemas';
+import type { ClientListItemInterface } from '@shared/types';
+
+import { type CsvColumnInterface, toCsvAmount, toEnumLabel } from '../../helpers';
 
 /** Sort expressions; `c.id` breaks ties so pages never overlap. */
 export const CLIENT_SORT_SQL: Record<ClientsListQueryType['sortBy'], string> = {
@@ -41,3 +44,19 @@ export const CLIENT_LIST_SELECT_SQL = `
 
 export const CLIENT_COLUMNS_SQL =
   'id, name, type, contact_name, email, phone, tags, notes, created_at';
+
+/** Columns of `GET /api/clients/export`. */
+export const CLIENT_CSV_COLUMNS: CsvColumnInterface<ClientListItemInterface>[] = [
+  { header: 'Name', value: (client) => client.name },
+  { header: 'Type', value: (client) => toEnumLabel(client.type) },
+  { header: 'Contact', value: (client) => client.contactName },
+  { header: 'Email', value: (client) => client.email },
+  { header: 'Phone', value: (client) => client.phone },
+  { header: 'City', value: (client) => client.primaryCity },
+  { header: 'Properties', value: (client) => client.propertiesCount },
+  { header: 'Jobs', value: (client) => client.jobsCount },
+  { header: 'Tags', value: (client) => client.tags.join('; ') },
+  { header: 'Lifetime value (USD)', value: (client) => toCsvAmount(client.lifetimeValueCents) },
+  { header: 'Last job', value: (client) => client.lastJobDate },
+  { header: 'Client since', value: (client) => client.createdAt.slice(0, 10) },
+];

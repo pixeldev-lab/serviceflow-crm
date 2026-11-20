@@ -1,9 +1,14 @@
-import type { JobInputType } from '@shared/schemas';
+import { jobsListQuerySchema, type JobInputType } from '@shared/schemas';
 import type { JobStatusType } from '@shared/types';
 import { describe, expect, it } from 'vitest';
 
-import { bulkUpdateJobs, createJob, moveJob, updateJob } from './jobs';
-import type { CatalogServiceRowInterface, CrewDayJobRowInterface, JobRowInterface } from './types';
+import { bulkUpdateJobs, createJob, exportJobsCsv, moveJob, updateJob } from './jobs';
+import type {
+  CatalogServiceRowInterface,
+  CrewDayJobRowInterface,
+  JobListRowInterface,
+  JobRowInterface,
+} from './types';
 
 interface RecordedStatementInterface {
   sql: string;
@@ -351,5 +356,50 @@ describe('crew overlap check', () => {
       moveJob(db, 'ws_1', 'job_1', { scheduledDate: '2026-11-21', crewId: null }),
     ).rejects.toBe(WRITE_DONE);
     expect(reads).toHaveLength(0);
+  });
+});
+
+describe('exportJobsCsv', () => {
+  it('exports every filtered row of the workspace without paging, in list order', async () => {
+    const row: JobListRowInterface = {
+      ...createJobRow('job_1', 1001, 'in_progress', 'crew_oak'),
+      title: 'Spring clean-up, front beds',
+      client_name: 'Aaron Brennan',
+      client_type: 'residential',
+      property_label: 'Home',
+      property_city: 'Austin',
+      crew_name: 'Oak crew',
+      crew_color: '#2f6b3a',
+      invoice_id: null,
+    };
+    const { db } = createFakeDb([row]);
+    const prepared: RecordedStatementInterface[] = [];
+    const prepare = db.prepare.bind(db);
+    const recordingDb = {
+      prepare: (sql: string) => {
+        const statement = prepare(sql);
+        const bind = statement.bind.bind(statement);
+        statement.bind = (...params: unknown[]) => {
+          prepared.push({ sql, params });
+          return bind(...params);
+        };
+        return statement;
+      },
+    } as unknown as D1Database;
+    const query = jobsListQuerySchema.parse({ status: 'in_progress', page: '3', pageSize: '10' });
+
+    const csv = await exportJobsCsv(recordingDb, 'ws_1', query);
+
+    expect(prepared).toHaveLength(1);
+    expect(prepared[0].sql).toContain('ORDER BY');
+    expect(prepared[0].sql).not.toContain('OFFSET');
+    expect(prepared[0].params[0]).toBe('ws_1');
+    expect(prepared[0].params).toContain('in_progress');
+    expect(prepared[0].params.at(-1)).toBe(1000);
+    expect(csv.split('\r\n')).toEqual([
+      'Job #,Title,Client,Client type,Property,City,Date,Start,Duration (min),Crew,Status,Priority,Total before tax (USD)',
+      '1001,"Spring clean-up, front beds",Aaron Brennan,Residential,Home,Austin,2026-11-20,08:00,60,Oak crew,In progress,Medium,65.00',
+      '',
+    ]);
   });
 });

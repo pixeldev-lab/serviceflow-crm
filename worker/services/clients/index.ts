@@ -1,5 +1,6 @@
 export {
   createClient,
+  exportClientsCsv,
   getClientDetails,
   listClients,
   listClientTags,

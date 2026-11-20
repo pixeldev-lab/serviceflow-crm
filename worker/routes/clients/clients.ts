@@ -1,10 +1,18 @@
 import { API_ROUTES } from '@shared/constants';
 import { clientInputSchema, clientsListQuerySchema } from '@shared/schemas';
 
-import { ApiError, jsonResponse, parseJsonBody, parseQueryParams } from '../../helpers';
+import {
+  ApiError,
+  buildCsvFileName,
+  csvResponse,
+  jsonResponse,
+  parseJsonBody,
+  parseQueryParams,
+} from '../../helpers';
 import type { RouteType } from '../../router';
 import {
   createClient,
+  exportClientsCsv,
   getClientDetails,
   listClients,
   listClientTags,
@@ -19,7 +27,7 @@ const getClientId = (params: Record<string, string | undefined>): string => {
   return params.id;
 };
 
-/** `/api/clients/tags` is listed before `/api/clients/:id`, the first match wins. */
+/** `/api/clients/tags` and `/api/clients/export` are listed before `/api/clients/:id`, the first match wins. */
 export const CLIENTS_ROUTES: RouteType[] = [
   {
     method: 'GET',
@@ -28,6 +36,16 @@ export const CLIENTS_ROUTES: RouteType[] = [
     handler: async ({ env, url, workspace }) =>
       jsonResponse(
         await listClients(env.DB, workspace.id, parseQueryParams(url, clientsListQuerySchema)),
+      ),
+  },
+  {
+    method: 'GET',
+    path: API_ROUTES.clientsExport,
+    scope: 'workspace',
+    handler: async ({ env, url, workspace }) =>
+      csvResponse(
+        buildCsvFileName('clients'),
+        await exportClientsCsv(env.DB, workspace.id, parseQueryParams(url, clientsListQuerySchema)),
       ),
   },
   {

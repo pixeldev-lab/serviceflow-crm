@@ -1,6 +1,7 @@
 export {
   createInvoice,
   deleteInvoice,
+  exportInvoicesCsv,
   getInvoiceDetails,
   getInvoicesSummary,
   listInvoices,

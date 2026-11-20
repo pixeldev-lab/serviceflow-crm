@@ -1,4 +1,7 @@
 import type { JobsListQueryType } from '@shared/schemas';
+import type { JobListItemInterface } from '@shared/types';
+
+import { type CsvColumnInterface, toCsvAmount, toEnumLabel } from '../../helpers';
 
 export const JOB_COLUMNS_SQL = `j.id, j.number, j.client_id, j.property_id, j.crew_id, j.title,
   j.scheduled_date, j.start_time, j.duration_minutes, j.status, j.priority, j.line_items,
@@ -42,3 +45,20 @@ export const CREW_DAY_JOBS_SQL = `SELECT j.id, j.number, j.crew_id, j.scheduled_
     AND j.status != 'cancelled'`;
 
 export const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%SZ', 'now')";
+
+/** Columns of `GET /api/jobs/export`, in the order of the jobs table. */
+export const JOB_CSV_COLUMNS: CsvColumnInterface<JobListItemInterface>[] = [
+  { header: 'Job #', value: (job) => job.number },
+  { header: 'Title', value: (job) => job.title },
+  { header: 'Client', value: (job) => job.clientName },
+  { header: 'Client type', value: (job) => toEnumLabel(job.clientType) },
+  { header: 'Property', value: (job) => job.propertyLabel },
+  { header: 'City', value: (job) => job.propertyCity },
+  { header: 'Date', value: (job) => job.scheduledDate },
+  { header: 'Start', value: (job) => job.startTime },
+  { header: 'Duration (min)', value: (job) => job.durationMinutes },
+  { header: 'Crew', value: (job) => job.crewName ?? 'Unassigned' },
+  { header: 'Status', value: (job) => toEnumLabel(job.status) },
+  { header: 'Priority', value: (job) => toEnumLabel(job.priority) },
+  { header: 'Total before tax (USD)', value: (job) => toCsvAmount(job.totalCents) },
+];
