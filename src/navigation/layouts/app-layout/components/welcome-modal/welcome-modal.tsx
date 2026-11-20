@@ -1,5 +1,5 @@
 import { Button, Modal, Typography } from 'antd';
-import { useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 
 import { useCompanyQuery, useWorkspaceQuery } from '@/api';
 import { Illustration } from '@/components';
@@ -35,20 +35,20 @@ export const WelcomeModal = () => {
     }
   };
 
-  // antd's focus lock puts focus on the × button, which then looked pressed; the heading takes
-  // it instead, so screen readers start with the title and Tab still reaches every button.
-  const handleAfterOpenChange = (isOpen: boolean) => {
-    if (isOpen) {
-      focusElementById(titleId);
-    }
-  };
+  // The heading takes focus as soon as it mounts, before antd's focus lock (which would put it
+  // on ×, painted like a hovered button until the open animation ended). Screen readers start
+  // with the title; Tab still reaches every button. Stable, so a re-render (the company name
+  // arriving) does not pull focus back from a button.
+  const handleHeadingRef = useCallback((heading: HTMLElement | null) => {
+    labelDialogByHeading(heading);
+    heading?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <Modal
       open={Boolean(workspace?.isNew) && !isDismissed}
       onCancel={handleClose}
       afterClose={handleAfterClose}
-      afterOpenChange={handleAfterOpenChange}
       footer={
         <div className={styles.actions}>
           <Button size="large" onClick={handleClose}>
@@ -66,7 +66,7 @@ export const WelcomeModal = () => {
         <Illustration name="welcome" size="hero" />
         <Typography.Title
           id={titleId}
-          ref={labelDialogByHeading}
+          ref={handleHeadingRef}
           tabIndex={-1}
           level={3}
           className={styles.title}
