@@ -12,18 +12,29 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  /* Equal tiles: a lone add tile must not stretch over the whole column. */
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   gap: 8px;
 }
 
-.grid :global(.ant-image-img) {
+.pendingTile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
+  color: var(--sf-color-text-secondary);
+  background: var(--sf-color-fill-quaternary);
   border-radius: var(--sf-border-radius);
 }
 
-.grid :global(.ant-image) {
-  display: block;
+.groupNote {
+  font-size: 13px;
+}
+
+.note {
+  margin: 16px 0 0;
 }
 
 @media (max-width: 479px) {

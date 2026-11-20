@@ -112,7 +112,7 @@ export const JobDetailsPage = () => {
             </div>
           )}
           <div className={styles.photosSlot}>
-            <JobPhotosCard photos={job.photos} />
+            <JobPhotosCard job={job} />
           </div>
         </div>
         <div className={styles.column}>
