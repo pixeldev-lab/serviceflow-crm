@@ -21,6 +21,6 @@ export interface PaletteGroupInterface {
 }
 
 export interface CommandPalettePropsInterface {
-  /** Phones: a full-screen palette. */
+  /** Phones: the search bar overlay instead of a dialog box. */
   isCompact?: boolean;
 }

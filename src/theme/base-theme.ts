@@ -1,9 +1,10 @@
 import type { ThemeConfig } from 'antd';
 
+import { THEME_CSS_VAR_KEY } from './css-var-key';
 import { FONT_FAMILY } from './font-family';
 
 export const BASE_THEME: ThemeConfig = {
-  cssVar: { prefix: 'sf' },
+  cssVar: { prefix: 'sf', key: THEME_CSS_VAR_KEY },
   hashed: false,
   token: {
     fontFamily: FONT_FAMILY,

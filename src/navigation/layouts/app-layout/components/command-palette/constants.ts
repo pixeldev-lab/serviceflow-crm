@@ -13,3 +13,6 @@ export const PALETTE_ARIA_KEYSHORTCUTS = 'Control+K Meta+K';
 
 /** The dialog chunk; also preloaded when the trigger is hovered or focused. */
 export const PALETTE_DIALOG_LOADER = () => import('./components/palette-dialog');
+
+/** The dialog chunk is fetched when the browser is idle after start, at the latest after this. */
+export const PALETTE_PRELOAD_TIMEOUT_MS = 3000;

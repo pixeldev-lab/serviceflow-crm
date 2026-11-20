@@ -1,0 +1,56 @@
+/* Above the sticky header and the getting-started card, level with antd dialogs. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.mask {
+  position: absolute;
+  inset: 0;
+  background: var(--sf-color-bg-mask);
+}
+
+/* Lies exactly over the header (its top comes from the opener): same height and padding. */
+.bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 0 4px 0 12px;
+  background: var(--sf-color-bg-container);
+  border-bottom: 1px solid var(--sf-color-border-secondary);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+}
+
+/*
+ * iOS zooms the page into a focused field with text under 16 px. Same shape as antd's own
+ * `.ant-input-affix-wrapper > input.ant-input` rule, one class stronger.
+ */
+.field :global(.ant-input-affix-wrapper) > :global(input.ant-input) {
+  font-size: 16px;
+}
+
+.cancel {
+  flex: none;
+}
+
+.panel {
+  position: relative;
+  min-height: 0;
+  padding: 4px 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--sf-color-bg-container);
+  border-bottom: 1px solid var(--sf-color-border-secondary);
+  box-shadow: var(--sf-box-shadow-secondary);
+}

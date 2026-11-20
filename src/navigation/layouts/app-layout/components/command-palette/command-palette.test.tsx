@@ -1,5 +1,6 @@
 import type { SearchResultsInterface } from '@shared/types';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { apiErrorResponse, createJobListItem, renderPage, stubApi } from '@/testing';
@@ -36,6 +37,8 @@ const getDialog = () => screen.getAllByRole('dialog').at(-1) as HTMLElement;
 /** The dialog chunk is lazy: wait for it after the first opening. */
 const findDialog = async () => (await screen.findAllByRole('dialog')).at(-1) as HTMLElement;
 
+const getTrigger = () => screen.getByRole('button', { name: 'Search' });
+
 describe('CommandPalette', () => {
   beforeEach(() => {
     document.title = 'Schedule · ServiceFlow';
@@ -57,7 +60,7 @@ describe('CommandPalette', () => {
     expect(input).toHaveAttribute('aria-expanded', 'false');
     expect(within(dialog).queryByRole('listbox')).not.toBeInTheDocument();
     // Desktop closes with Escape or a click outside.
-    expect(within(dialog).queryByRole('button', { name: 'Close search' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
 
     await user.type(input, 'i');
 
@@ -73,17 +76,13 @@ describe('CommandPalette', () => {
 
   it('starts empty when reopened, even before the close animation ends', async () => {
     stubApi({ 'GET /api/search': () => EMPTY_RESULTS });
-    const { user } = renderPalette(true);
+    const { user } = renderPalette();
 
     await user.keyboard('{Control>}k{/Control}');
     await user.type(within(await findDialog()).getByRole('combobox'), 'inv');
-    // Phones have no Escape key: the palette has a close button there.
-    await user.click(within(getDialog()).getByRole('button', { name: 'Close search' }));
+    await user.keyboard('{Escape}');
 
-    expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
+    expect(getTrigger()).toHaveAttribute('aria-expanded', 'false');
 
     await user.keyboard('{Control>}k{/Control}');
 
@@ -95,7 +94,7 @@ describe('CommandPalette', () => {
     const api = stubApi({ 'GET /api/search': () => RESULTS });
     const { user, router } = renderPalette();
 
-    await user.click(screen.getByRole('button', { name: 'Search' }));
+    await user.click(getTrigger());
     await findDialog();
     await user.type(within(getDialog()).getByRole('combobox'), 'brenn');
 
@@ -181,5 +180,75 @@ describe('CommandPalette', () => {
     await user.click(retry);
 
     expect(await within(getDialog()).findByText('No matches for “brenn”')).toBeInTheDocument();
+  });
+});
+
+describe('CommandPalette on phones', () => {
+  // The overlay makes the app's root inert while it is open.
+  let appRoot: HTMLDivElement;
+
+  beforeEach(() => {
+    appRoot = document.createElement('div');
+    appRoot.id = 'root';
+    document.body.append(appRoot);
+  });
+
+  afterEach(() => {
+    appRoot.remove();
+  });
+
+  /** Opens once and closes, so the dialog chunk is loaded (as after the idle preload). */
+  const loadDialog = async (user: UserEvent) => {
+    await user.click(getTrigger());
+    await user.click(within(await findDialog()).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(getTrigger()).toHaveFocus());
+  };
+
+  it('opens as a search bar with the field focused inside the tap', async () => {
+    stubApi({ 'GET /api/search': () => RESULTS });
+    const { user } = renderPalette(true);
+    await loadDialog(user);
+
+    // Synchronous on purpose: iOS shows the keyboard only for focus inside the tap handler.
+    fireEvent.click(getTrigger());
+
+    const dialog = getDialog();
+    const input = within(dialog).getByRole('combobox');
+    expect(input).toHaveFocus();
+    expect(dialog).toHaveAccessibleName('Search');
+    expect(appRoot).toHaveAttribute('inert');
+    expect(document.body.style.overflow).toBe('hidden');
+    // Only the bar until there are results.
+    expect(within(dialog).queryByRole('listbox')).not.toBeInTheDocument();
+
+    await user.type(input, 'brenn');
+
+    expect(await within(dialog).findByRole('group', { name: 'Jobs' })).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      'Cancel',
+      (user: UserEvent) => user.click(within(getDialog()).getByRole('button', { name: 'Cancel' })),
+    ],
+    // The dimmed page under the bar (decorative, so found by position).
+    [
+      'a tap on the page',
+      (user: UserEvent) => user.click(getDialog().firstElementChild as Element),
+    ],
+    ['Escape', (user: UserEvent) => user.keyboard('{Escape}')],
+    ['the shortcut', (user: UserEvent) => user.keyboard('{Control>}k{/Control}')],
+  ])('closes with %s and gives the page back', async (_, close) => {
+    stubApi({ 'GET /api/search': () => RESULTS });
+    const { user } = renderPalette(true);
+
+    await user.click(getTrigger());
+    await findDialog();
+    await close(user);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(appRoot).not.toHaveAttribute('inert');
+    expect(document.body.style.overflow).toBe('');
+    await waitFor(() => expect(getTrigger()).toHaveFocus());
   });
 });

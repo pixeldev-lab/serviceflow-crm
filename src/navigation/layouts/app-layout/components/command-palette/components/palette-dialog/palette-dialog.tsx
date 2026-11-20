@@ -1,6 +1,6 @@
-import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
+import { SearchOutlined } from '@ant-design/icons';
 import { SEARCH_MIN_LENGTH } from '@shared/constants';
-import { Button, Input, type InputRef, Modal } from 'antd';
+import { Input, Modal } from 'antd';
 import {
   type ChangeEvent,
   type KeyboardEvent,
@@ -27,24 +27,25 @@ import {
 import { getOptionElementId } from '../../helpers';
 import type { PaletteOptionInterface } from '../../types';
 import { PaletteResults } from '../palette-results';
+import { SearchOverlay } from './components';
 import { buildRecordGroups, getGroupOptions } from './helpers';
 import styles from './styles.module.css';
 import type { PaletteDialogPropsInterface } from './types';
 
 /**
- * The search palette (loaded on first use), like Spotlight: only the input until the text has
- * results — clients, jobs and invoices from `GET /api/search`. Combobox pattern: focus stays in
- * the input, arrows move the active option, Enter opens it, Escape or a click outside closes.
- * Mounted anew for every opening, so it always starts empty.
+ * The search palette (a lazy chunk, preloaded when idle), like Spotlight: only the field until the text has
+ * results — clients, jobs and invoices from `GET /api/search`. Desktop: a centred dialog that
+ * closes with Escape or a click outside. Phones: `SearchOverlay` (a search bar in place of the
+ * header with "Cancel"). Combobox pattern: focus stays in the field, arrows move the active
+ * option, Enter opens it. Mounted anew for every opening, so it always starts empty.
  */
 export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
-  const { isOpen, isCompact, originLabel, onClose, onAfterClose } = props;
+  const { isOpen, isCompact, headerTop, originLabel, inputRef, onClose, onAfterClose } = props;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const originState = useOriginState(originLabel);
   const [text, setText] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
-  const inputRef = useRef<InputRef>(null);
   const hasNavigatedRef = useRef(false);
   // Enter pressed while the records for the current text are still loading.
   const isEnterPendingRef = useRef(false);
@@ -68,6 +69,15 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
   const isWaitingForRecords = isLoading || isRefreshing;
   const hasNoRecords = Boolean(results) && groups.length === 0 && !isRefreshing;
   const hasResultsArea = options.length > 0 || isLoading || isError || hasNoRecords;
+
+  // Opened before this chunk was loaded: the opener could not focus the field, so do it here.
+  useEffect(() => {
+    if (isOpen) {
+      inputRef.current?.focus();
+    }
+    // Only on mount: a fresh dialog is mounted for every opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (isOpen && activeOption) {
@@ -131,6 +141,7 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
     }
   };
 
+  // antd moves focus to the dialog box when it opens; give it back to the field.
   const handleOpenChange = (isOpened: boolean) => {
     if (isOpened) {
       inputRef.current?.focus();
@@ -148,6 +159,80 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
     return pluralize(options.length, 'result');
   };
 
+  // The same field as the lists' search (`SearchInput`): default size, border at rest, theme
+  // focus halo, clear button.
+  const field = (
+    <>
+      <Input
+        ref={inputRef}
+        autoFocus
+        allowClear
+        prefix={<SearchOutlined aria-hidden="true" />}
+        placeholder="Search clients, jobs, invoices…"
+        value={text}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        role="combobox"
+        aria-label="Search clients, jobs and invoices"
+        aria-autocomplete="list"
+        aria-expanded={options.length > 0}
+        aria-controls={options.length > 0 ? PALETTE_LISTBOX_ID : undefined}
+        aria-activedescendant={activeOption ? getOptionElementId(activeOption) : undefined}
+        autoComplete="off"
+        spellCheck={false}
+      />
+      <div role="status" className="visually-hidden">
+        {getStatusText()}
+      </div>
+    </>
+  );
+
+  const resultsContent = hasResultsArea ? (
+    <>
+      {options.length > 0 && (
+        <PaletteResults
+          groups={groups}
+          activeOptionId={activeOption?.id}
+          isBusy={isRefreshing}
+          onSelect={handleSelect}
+          onHover={handleHover}
+        />
+      )}
+      {isLoading && <p className={styles.note}>Searching clients, jobs and invoices…</p>}
+      {isError && (
+        <ErrorState
+          error={searchQuery.error}
+          onRetry={() => void searchQuery.refetch()}
+          isRetrying={searchQuery.isFetching}
+          isCompact
+        />
+      )}
+      {hasNoRecords && (
+        <EmptyState
+          title={`No matches for “${searchText}”`}
+          description="Try a client name, a city, a job number like #1181 or an invoice number."
+          illustration="search"
+          isCompact
+        />
+      )}
+    </>
+  ) : null;
+
+  if (isCompact) {
+    return (
+      <SearchOverlay
+        isOpen={isOpen}
+        headerTop={headerTop}
+        headingId={PALETTE_HEADING_ID}
+        field={field}
+        onClose={onClose}
+        onClosed={() => onAfterClose(hasNavigatedRef.current)}
+      >
+        {resultsContent}
+      </SearchOverlay>
+    );
+  }
+
   return (
     <Modal
       open={isOpen}
@@ -155,79 +240,17 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
       afterOpenChange={handleOpenChange}
       afterClose={() => onAfterClose(hasNavigatedRef.current)}
       closable={false}
-      width={isCompact ? '100%' : PALETTE_WIDTH}
-      className={isCompact ? styles.fullScreen : styles.palette}
-      classNames={{ container: styles.container, body: styles.body }}
+      width={PALETTE_WIDTH}
+      className={styles.palette}
+      classNames={{ container: styles.container }}
       focusable={{ focusTriggerAfterClose: false }}
       footer={null}
     >
       <h2 id={PALETTE_HEADING_ID} ref={labelDialogByHeading} className="visually-hidden">
         Search
       </h2>
-      <div className={styles.searchBar}>
-        <Input
-          ref={inputRef}
-          autoFocus
-          variant="borderless"
-          size="large"
-          prefix={<SearchOutlined aria-hidden="true" />}
-          placeholder="Search clients, jobs, invoices…"
-          value={text}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          role="combobox"
-          aria-label="Search clients, jobs and invoices"
-          aria-autocomplete="list"
-          aria-expanded={options.length > 0}
-          aria-controls={options.length > 0 ? PALETTE_LISTBOX_ID : undefined}
-          aria-activedescendant={activeOption ? getOptionElementId(activeOption) : undefined}
-          autoComplete="off"
-          spellCheck={false}
-          className={styles.input}
-        />
-        {/* Desktop closes with Escape or a click outside; phones have no Escape key. */}
-        {isCompact && (
-          <Button
-            type="text"
-            icon={<CloseOutlined />}
-            aria-label="Close search"
-            onClick={onClose}
-          />
-        )}
-      </div>
-      {hasResultsArea && (
-        <div className={styles.results}>
-          {options.length > 0 && (
-            <PaletteResults
-              groups={groups}
-              activeOptionId={activeOption?.id}
-              isBusy={isRefreshing}
-              onSelect={handleSelect}
-              onHover={handleHover}
-            />
-          )}
-          {isLoading && <p className={styles.note}>Searching clients, jobs and invoices…</p>}
-          {isError && (
-            <ErrorState
-              error={searchQuery.error}
-              onRetry={() => void searchQuery.refetch()}
-              isRetrying={searchQuery.isFetching}
-              isCompact
-            />
-          )}
-          {hasNoRecords && (
-            <EmptyState
-              title={`No matches for “${searchText}”`}
-              description="Try a client name, a city, a job number like #1181 or an invoice number."
-              illustration="search"
-              isCompact
-            />
-          )}
-        </div>
-      )}
-      <div role="status" className="visually-hidden">
-        {getStatusText()}
-      </div>
+      <div className={styles.searchBar}>{field}</div>
+      {resultsContent && <div className={styles.results}>{resultsContent}</div>}
     </Modal>
   );
 };
