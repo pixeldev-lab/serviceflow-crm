@@ -10,6 +10,11 @@
   margin: 0 !important;
 }
 
+/* Focused when the dialog opens (not a control), so no focus ring. */
+.title:focus {
+  outline: none;
+}
+
 .lead {
   margin: 0 !important;
 }

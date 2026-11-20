@@ -13,6 +13,8 @@ export const BASE_THEME: ThemeConfig = {
     borderRadiusLG: 12,
     borderRadiusSM: 6,
     controlHeight: 36,
+    // Focused inputs, selects and pickers show only the border colour change, no halo around it.
+    controlOutlineWidth: 0,
     wireframe: false,
   },
   components: {

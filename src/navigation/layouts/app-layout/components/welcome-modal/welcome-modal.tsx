@@ -35,11 +35,20 @@ export const WelcomeModal = () => {
     }
   };
 
+  // antd's focus lock puts focus on the × button, which then looked pressed; the heading takes
+  // it instead, so screen readers start with the title and Tab still reaches every button.
+  const handleAfterOpenChange = (isOpen: boolean) => {
+    if (isOpen) {
+      focusElementById(titleId);
+    }
+  };
+
   return (
     <Modal
       open={Boolean(workspace?.isNew) && !isDismissed}
       onCancel={handleClose}
       afterClose={handleAfterClose}
+      afterOpenChange={handleAfterOpenChange}
       footer={
         <div className={styles.actions}>
           <Button size="large" onClick={handleClose}>
@@ -58,6 +67,7 @@ export const WelcomeModal = () => {
         <Typography.Title
           id={titleId}
           ref={labelDialogByHeading}
+          tabIndex={-1}
           level={3}
           className={styles.title}
         >

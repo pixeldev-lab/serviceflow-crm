@@ -57,6 +57,30 @@ svg {
   outline-color: var(--sf-color-primary) !important;
 }
 
+/* Buttons: keyboard focus looks like hover (border, text and fill from antd's hover variables)
+   instead of a thick ring drawn over the border. Solid buttons change little on hover, so they
+   also get a line inside the border in their text colour; link buttons get an underline. */
+.ant-btn:not(:disabled):not(.ant-btn-disabled):focus-visible {
+  outline: none;
+  border-color: var(--ant-btn-border-color-hover);
+  color: var(--ant-btn-text-color-hover);
+  background-color: var(--ant-btn-bg-color-hover);
+}
+
+.ant-btn-variant-solid:not(:disabled):not(.ant-btn-disabled):focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 85%, transparent);
+}
+
+.ant-btn-variant-link:not(:disabled):not(.ant-btn-disabled):focus-visible {
+  text-decoration: underline;
+}
+
+.ant-modal .ant-modal-close:focus-visible {
+  outline: none;
+  color: var(--sf-color-icon-hover);
+  background-color: var(--sf-color-bg-text-hover);
+}
+
 /* The input clear button is a 12px icon; widen its hit area to 24px (WCAG 2.5.8) without
    changing the input layout. */
 .ant-input-clear-icon {
