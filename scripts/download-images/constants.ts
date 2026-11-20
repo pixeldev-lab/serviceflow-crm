@@ -17,6 +17,13 @@ export const IMAGE_SIZES: Record<ImageGroupType, ImageSizeInterface> = {
   jobs: { width: 1024, height: 768, quality: 55 },
 };
 
+/** Job photos also get a small copy for the photo card; the full file opens in the preview. */
+export const THUMBNAIL_GROUP: ImageGroupType = 'jobs';
+
+export const THUMBNAIL_SIZE: ImageSizeInterface = { width: 320, height: 240, quality: 60 };
+
+export const THUMBNAILS_DIR = 'thumbs';
+
 /** Free photos under the Unsplash License (no Unsplash+ images). */
 export const PHOTOS: PhotoInterface[] = [
   {

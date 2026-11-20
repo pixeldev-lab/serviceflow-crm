@@ -1,13 +1,20 @@
-import { IMAGE_SIZES, PUBLIC_PATH } from './constants.ts';
-import type { ImageGroupType, PhotoInterface } from './types.ts';
+import { IMAGE_SIZES, PUBLIC_PATH, THUMBNAILS_DIR } from './constants.ts';
+import type { ImageGroupType, ImageSizeInterface, PhotoInterface } from './types.ts';
 
 /** Public URL of a downloaded photo, e.g. `/images/services/mulching.webp`. */
 export const toImagePath = (group: ImageGroupType, name: string) =>
   `${PUBLIC_PATH}/${group}/${name}.webp`;
 
-/** WebP of the needed size from the Unsplash image CDN (cropped to the group's frame). */
-export const toDownloadUrl = (photo: PhotoInterface) => {
-  const { width, height, quality } = IMAGE_SIZES[photo.group];
+/** Public URL of a photo's small copy, e.g. `/images/jobs/thumbs/lawn-care-before.webp`. */
+export const toThumbnailPath = (group: ImageGroupType, name: string) =>
+  `${PUBLIC_PATH}/${group}/${THUMBNAILS_DIR}/${name}.webp`;
+
+/**
+ * WebP of the needed size from the Unsplash image CDN (cropped to the group's frame, or to
+ * `size` when given — thumbnails).
+ */
+export const toDownloadUrl = (photo: PhotoInterface, size?: ImageSizeInterface) => {
+  const { width, height, quality } = size ?? IMAGE_SIZES[photo.group];
   const params = new URLSearchParams({
     w: String(width),
     h: String(height),
