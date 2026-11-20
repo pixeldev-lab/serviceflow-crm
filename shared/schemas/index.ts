@@ -15,10 +15,14 @@ export {
   clientsListQuerySchema,
 } from './clients-list-query.ts';
 export {
+  INVOICE_LIMITS,
   type InvoiceCreateInputType,
   invoiceCreateInputSchema,
   type InvoicePaymentInputType,
   invoicePaymentInputSchema,
+  type InvoiceUpdateInputType,
+  invoiceUpdateInputBaseSchema,
+  invoiceUpdateInputSchema,
 } from './invoice-input.ts';
 export {
   INVOICES_SORT_FIELDS,

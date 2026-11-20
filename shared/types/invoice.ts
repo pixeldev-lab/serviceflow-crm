@@ -20,9 +20,11 @@ export interface InvoiceInterface {
   sentAt: string | null;
   paidAt: string | null;
   createdAt: string;
+  /** Printed on the invoice; empty when there is none. */
+  note: string;
 }
 
-export interface InvoiceListItemInterface extends Omit<InvoiceInterface, 'lineItems'> {
+export interface InvoiceListItemInterface extends Omit<InvoiceInterface, 'lineItems' | 'note'> {
   clientName: string;
   clientType: ClientTypeType;
   jobNumber: number;

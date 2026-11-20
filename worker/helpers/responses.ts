@@ -10,6 +10,10 @@ export const jsonResponse = (data: unknown, init: ResponseInit = {}): Response =
     headers: { ...NO_STORE_HEADERS, ...init.headers },
   });
 
+/** 204 No Content, e.g. after a delete. */
+export const emptyResponse = (): Response =>
+  new Response(null, { status: 204, headers: NO_STORE_HEADERS });
+
 export const errorResponse = (error: ApiError): Response => {
   const body: ApiErrorResponseInterface = {
     error: {

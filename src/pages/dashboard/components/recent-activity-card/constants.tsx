@@ -1,5 +1,6 @@
 import {
   CheckCircleOutlined,
+  DeleteOutlined,
   DollarOutlined,
   FileAddOutlined,
   PlusOutlined,
@@ -17,6 +18,7 @@ export const ACTIVITY_APPEARANCE: ActivityAppearanceMapType = {
   invoice_created: { icon: <FileAddOutlined />, tone: 'neutral' },
   invoice_sent: { icon: <SendOutlined />, tone: 'info' },
   invoice_paid: { icon: <DollarOutlined />, tone: 'success' },
+  invoice_deleted: { icon: <DeleteOutlined />, tone: 'neutral' },
   client_created: { icon: <UserAddOutlined />, tone: 'neutral' },
 };
 

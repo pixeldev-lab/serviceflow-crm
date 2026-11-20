@@ -51,6 +51,7 @@ export const toInvoiceDetails = (
   invoice: {
     ...toInvoiceFields(row),
     lineItems: parseJsonArray<LineItemInterface>(row.line_items),
+    note: row.note,
   },
   client: {
     id: row.client_id,

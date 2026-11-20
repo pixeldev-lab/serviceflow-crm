@@ -3,17 +3,26 @@ import {
   invoiceCreateInputSchema,
   invoicePaymentInputSchema,
   invoicesListQuerySchema,
+  invoiceUpdateInputSchema,
 } from '@shared/schemas';
 
-import { ApiError, jsonResponse, parseJsonBody, parseQueryParams } from '../../helpers';
+import {
+  ApiError,
+  emptyResponse,
+  jsonResponse,
+  parseJsonBody,
+  parseQueryParams,
+} from '../../helpers';
 import type { RouteType } from '../../router';
 import {
   createInvoice,
+  deleteInvoice,
   getInvoiceDetails,
   getInvoicesSummary,
   listInvoices,
   payInvoice,
   sendInvoice,
+  updateInvoice,
 } from '../../services';
 
 const getInvoiceId = (params: Record<string, string | undefined>): string => {
@@ -58,6 +67,27 @@ export const INVOICES_ROUTES: RouteType[] = [
     scope: 'workspace',
     handler: async ({ env, params, workspace }) =>
       jsonResponse(await getInvoiceDetails(env.DB, workspace.id, getInvoiceId(params))),
+  },
+  {
+    method: 'PUT',
+    path: API_ROUTES.invoice,
+    scope: 'workspace',
+    handler: async ({ env, params, request, workspace }) => {
+      const invoiceId = getInvoiceId(params);
+      const input = await parseJsonBody(request, invoiceUpdateInputSchema);
+
+      return jsonResponse(await updateInvoice(env.DB, workspace.id, invoiceId, input));
+    },
+  },
+  {
+    method: 'DELETE',
+    path: API_ROUTES.invoice,
+    scope: 'workspace',
+    handler: async ({ env, params, workspace }) => {
+      await deleteInvoice(env.DB, workspace.id, getInvoiceId(params));
+
+      return emptyResponse();
+    },
   },
   {
     method: 'POST',

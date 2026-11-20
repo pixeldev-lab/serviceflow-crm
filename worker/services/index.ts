@@ -11,11 +11,13 @@ export { getCompanyProfile, updateCompanyProfile } from './company';
 export { getDashboard } from './dashboard';
 export {
   createInvoice,
+  deleteInvoice,
   getInvoiceDetails,
   getInvoicesSummary,
   listInvoices,
   payInvoice,
   sendInvoice,
+  updateInvoice,
 } from './invoices';
 export {
   bulkUpdateJobs,

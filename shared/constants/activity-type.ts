@@ -5,5 +5,6 @@ export const ACTIVITY_TYPES = [
   'invoice_created',
   'invoice_sent',
   'invoice_paid',
+  'invoice_deleted',
   'client_created',
 ] as const;

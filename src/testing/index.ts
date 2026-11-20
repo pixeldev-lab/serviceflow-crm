@@ -3,6 +3,8 @@ export { createTestQueryClient } from './create-test-query-client';
 export {
   createClientDetails,
   createClientProperty,
+  createInvoice,
+  createInvoiceDetails,
   createJobListItem,
   HEDGE_SERVICE,
   MOWING_SERVICE,

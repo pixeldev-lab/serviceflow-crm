@@ -1,5 +1,9 @@
 import { addDays, getTodayUtc, isValidDate } from '@shared/helpers';
-import type { InvoicePaymentInputType, InvoicesListQueryType } from '@shared/schemas';
+import type {
+  InvoicePaymentInputType,
+  InvoicesListQueryType,
+  InvoiceUpdateInputType,
+} from '@shared/schemas';
 import type {
   InvoiceDetailsInterface,
   InvoiceListItemInterface,
@@ -33,8 +37,10 @@ import type {
   InvoiceSummaryRowInterface,
 } from './types';
 
-const paymentDateError = (message: string) =>
-  new ApiError('VALIDATION_ERROR', 'Some fields are invalid.', [{ path: 'paidDate', message }]);
+const fieldError = (path: string, message: string) =>
+  new ApiError('VALIDATION_ERROR', 'Some fields are invalid.', [{ path, message }]);
+
+const paymentDateError = (message: string) => fieldError('paidDate', message);
 
 export const listInvoices = async (
   db: D1Database,
@@ -270,4 +276,98 @@ export const payInvoice = async (
   ]);
 
   return getInvoiceDetails(db, workspaceId, invoiceId);
+};
+
+/** Draft only: issue date (job date … today), payment terms → due date, and the note. */
+export const updateInvoice = async (
+  db: D1Database,
+  workspaceId: string,
+  invoiceId: string,
+  input: InvoiceUpdateInputType,
+): Promise<InvoiceDetailsInterface> => {
+  const { row } = await getInvoiceRow(db, workspaceId, invoiceId);
+
+  if (row.stored_status !== 'draft') {
+    throw new ApiError('CONFLICT', `Invoice ${row.number} has been sent and cannot be edited.`);
+  }
+
+  if (!isValidDate(input.issueDate)) {
+    throw fieldError('issueDate', 'Choose an issue date');
+  }
+
+  if (input.issueDate > getTodayUtc()) {
+    throw fieldError('issueDate', 'The issue date cannot be in the future');
+  }
+
+  if (input.issueDate < row.scheduled_date) {
+    throw fieldError('issueDate', 'The issue date cannot be before the job date');
+  }
+
+  const [updateResult] = await db.batch([
+    db
+      .prepare(
+        `UPDATE invoices SET issue_date = ?3, due_date = ?4, note = ?5
+         WHERE workspace_id = ?1 AND id = ?2 AND status = 'draft'`,
+      )
+      .bind(
+        workspaceId,
+        invoiceId,
+        input.issueDate,
+        addDays(input.issueDate, input.paymentTermsDays),
+        input.note,
+      ),
+  ]);
+
+  if (!updateResult?.meta.changes) {
+    throw new ApiError('CONFLICT', `Invoice ${row.number} has been sent and cannot be edited.`);
+  }
+
+  return getInvoiceDetails(db, workspaceId, invoiceId);
+};
+
+/**
+ * Draft only. Its own feed events are removed (their links would lead nowhere) and a
+ * "deleted" event links to the job, which can be invoiced again.
+ */
+export const deleteInvoice = async (
+  db: D1Database,
+  workspaceId: string,
+  invoiceId: string,
+): Promise<void> => {
+  const { row } = await getInvoiceRow(db, workspaceId, invoiceId);
+
+  if (row.stored_status !== 'draft') {
+    throw new ApiError('CONFLICT', `Invoice ${row.number} has been sent and cannot be deleted.`);
+  }
+
+  // The draft goes first; the feed changes run only if it is gone, so a draft sent in the
+  // meantime keeps its events. The guarded insert cannot use `buildActivityStatement`.
+  const isGoneSql = 'NOT EXISTS (SELECT 1 FROM invoices WHERE workspace_id = ?1 AND id = ?2)';
+  const [deleteResult] = await db.batch([
+    db
+      .prepare("DELETE FROM invoices WHERE workspace_id = ?1 AND id = ?2 AND status = 'draft'")
+      .bind(workspaceId, invoiceId),
+    db
+      .prepare(
+        `DELETE FROM activities
+         WHERE workspace_id = ?1 AND entity_type = 'invoice' AND entity_id = ?2 AND ${isGoneSql}`,
+      )
+      .bind(workspaceId, invoiceId),
+    db
+      .prepare(
+        `INSERT INTO activities (workspace_id, id, type, entity_type, entity_id, message, created_at)
+         SELECT ?1, ?3, 'invoice_deleted', 'job', ?4, ?5, ${NOW_SQL} WHERE ${isGoneSql}`,
+      )
+      .bind(
+        workspaceId,
+        invoiceId,
+        createId('act'),
+        row.job_id,
+        `Draft ${row.number} deleted for ${row.client_name}`,
+      ),
+  ]);
+
+  if (!deleteResult?.meta.changes) {
+    throw new ApiError('CONFLICT', `Invoice ${row.number} has been sent and cannot be deleted.`);
+  }
 };

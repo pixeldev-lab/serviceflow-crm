@@ -1,27 +1,11 @@
-import type { InvoiceInterface } from '@shared/types';
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { apiErrorResponse, renderPage, stubApi } from '@/testing';
+import { apiErrorResponse, createInvoice, renderPage, stubApi } from '@/testing';
 
 import { MarkPaidModal } from './mark-paid-modal';
 
-const invoice: InvoiceInterface = {
-  id: 'inv_2142',
-  number: 'INV-2142',
-  jobId: 'job_1',
-  clientId: 'cli_011',
-  issueDate: '2026-11-04',
-  dueDate: '2026-11-18',
-  lineItems: [],
-  subtotalCents: 20_000,
-  taxCents: 1650,
-  totalCents: 21_650,
-  status: 'sent',
-  sentAt: '2026-11-04T09:05:00Z',
-  paidAt: null,
-  createdAt: '2026-11-04T09:00:00Z',
-};
+const invoice = createInvoice({ status: 'sent', sentAt: '2026-11-04T09:05:00Z' });
 
 // The page reads only the invoice of the returned details.
 const paidDetails = { invoice: { ...invoice, status: 'paid', paidAt: '2026-11-18T00:00:00Z' } };

@@ -22,7 +22,7 @@ export const INVOICE_LIST_FROM_SQL = `
 export const INVOICE_LIST_SELECT_SQL = `SELECT ${INVOICE_COLUMNS_SQL},
   c.name AS client_name, c.type AS client_type, j.number AS job_number, j.title AS job_title`;
 
-export const INVOICE_DETAILS_SQL = `SELECT ${INVOICE_COLUMNS_SQL}, i.line_items,
+export const INVOICE_DETAILS_SQL = `SELECT ${INVOICE_COLUMNS_SQL}, i.line_items, i.note,
     c.name AS client_name, c.type AS client_type, c.contact_name, c.email, c.phone,
     j.number AS job_number, j.title AS job_title, j.scheduled_date,
     p.label AS property_label, p.street, p.city, p.state, p.zip

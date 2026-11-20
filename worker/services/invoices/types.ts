@@ -33,6 +33,7 @@ export interface InvoiceListRowInterface extends Omit<InvoiceRowInterface, 'line
 }
 
 export interface InvoiceDetailsRowInterface extends InvoiceRowInterface {
+  note: string;
   client_name: string;
   client_type: ClientTypeType;
   contact_name: string;
@@ -74,4 +75,4 @@ export interface InvoicesWhereInterface {
   params: (string | number)[];
 }
 
-export type InvoiceFieldsType = Omit<InvoiceInterface, 'lineItems'>;
+export type InvoiceFieldsType = Omit<InvoiceInterface, 'lineItems' | 'note'>;
