@@ -13,6 +13,7 @@ import {
   InvoiceDetailsSkeleton,
   InvoiceDocument,
   InvoiceStatusCard,
+  UndoPaymentButton,
 } from './components';
 import styles from './styles.module.css';
 
@@ -51,6 +52,10 @@ export const InvoiceDetailsPage = () => {
 
   const details = invoiceQuery.data;
   const { invoice, client } = details;
+  // The Payment card's footer: Delete draft for a draft, Undo payment once paid.
+  const cardAction =
+    (invoice.status === 'draft' && <DeleteDraftButton details={details} backLink={backLink} />) ||
+    (invoice.status === 'paid' && <UndoPaymentButton invoice={invoice} />);
 
   return (
     <div className={styles.page}>
@@ -78,15 +83,7 @@ export const InvoiceDetailsPage = () => {
       <div className={styles.columns}>
         <InvoiceDocument details={details} linkState={linkState} />
         <div className={styles.screenOnly}>
-          <InvoiceStatusCard
-            details={details}
-            linkState={linkState}
-            footer={
-              invoice.status === 'draft' && (
-                <DeleteDraftButton details={details} backLink={backLink} />
-              )
-            }
-          />
+          <InvoiceStatusCard details={details} linkState={linkState} footer={cardAction} />
         </div>
       </div>
     </div>

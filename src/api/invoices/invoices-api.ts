@@ -44,6 +44,12 @@ export const payInvoice = (invoiceId: string, input: InvoicePaymentInputType) =>
     body: input,
   });
 
+export const undoInvoicePayment = (invoiceId: string) =>
+  apiRequest<InvoiceDetailsInterface>(API_ROUTES.invoicePayment, {
+    method: 'DELETE',
+    pathParams: { id: invoiceId },
+  });
+
 export const updateInvoice = (invoiceId: string, input: InvoiceUpdateInputType) =>
   apiRequest<InvoiceDetailsInterface>(API_ROUTES.invoice, {
     method: 'PUT',

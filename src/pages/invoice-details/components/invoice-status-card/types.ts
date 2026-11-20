@@ -7,7 +7,7 @@ export interface InvoiceStatusCardPropsInterface {
   details: InvoiceDetailsInterface;
   /** Route state for the job and client links, so they return to this invoice. */
   linkState: BackLinkStateInterface;
-  /** Shown under the details, e.g. "Delete draft". */
+  /** Shown under the details, e.g. "Delete draft" or "Undo payment". */
   footer?: ReactNode;
 }
 

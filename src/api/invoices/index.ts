@@ -8,4 +8,5 @@ export { useInvoicesQuery } from './use-invoices-query';
 export { useInvoicesSummaryQuery } from './use-invoices-summary-query';
 export { usePayInvoiceMutation } from './use-pay-invoice-mutation';
 export { useSendInvoiceMutation } from './use-send-invoice-mutation';
+export { useUndoInvoicePaymentMutation } from './use-undo-invoice-payment-mutation';
 export { useUpdateInvoiceMutation } from './use-update-invoice-mutation';

@@ -19,6 +19,7 @@ export {
   useInvoicesSummaryQuery,
   usePayInvoiceMutation,
   useSendInvoiceMutation,
+  useUndoInvoicePaymentMutation,
   useUpdateInvoiceMutation,
 } from './invoices';
 export {
