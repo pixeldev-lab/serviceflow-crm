@@ -21,5 +21,11 @@ export const PAGE_LOADERS = {
   notFound: () => import('@/pages/not-found').then((module) => module.NotFoundPage),
 } satisfies Record<string, PageLoaderType>;
 
-/** Delay before the other pages are prefetched when the browser has no idle callback. */
-export const PREFETCH_FALLBACK_DELAY_MS = 2000;
+/** Longest wait for an idle moment before the other pages are prefetched. */
+export const PREFETCH_IDLE_TIMEOUT_MS = 2000;
+
+/** Time for the first page to mount and start its queries after its chunk loads. */
+export const PREFETCH_SETTLE_DELAY_MS = 100;
+
+/** Prefetch starts after this even if the first page's requests never settle. */
+export const PREFETCH_MAX_WAIT_MS = 10_000;

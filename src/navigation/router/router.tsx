@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Spin } from 'antd';
 import { useEffect } from 'react';
 import { createBrowserRouter } from 'react-router';
@@ -47,7 +48,9 @@ const router = createBrowserRouter([
 ]);
 
 export const AppRouter = () => {
-  useEffect(schedulePagePrefetch, []);
+  const queryClient = useQueryClient();
+
+  useEffect(() => schedulePagePrefetch({ router, queryClient }), [queryClient]);
 
   return <RouterProvider router={router} />;
 };
