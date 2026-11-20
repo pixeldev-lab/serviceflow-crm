@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { apiRequest } from './api-client';
+import { apiDownload, apiRequest } from './api-client';
 import { ApiRequestError } from './api-request-error';
 import { NETWORK_ERROR_MESSAGE, UNEXPECTED_ERROR_MESSAGE } from './constants';
 
@@ -123,5 +123,39 @@ describe('apiRequest', () => {
 
   it('fails loudly on a missing path param', async () => {
     await expect(apiRequest('/api/jobs/:id')).rejects.toThrow('Missing path param "id"');
+  });
+});
+
+describe('apiDownload', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('returns the file with the name from Content-Disposition', async () => {
+    const fetchMock = stubFetch(
+      new Response('Name\r\n', {
+        headers: { 'Content-Disposition': 'attachment; filename="jobs-2026-11-19.csv"' },
+      }),
+    );
+
+    const file = await apiDownload('/api/jobs/export', { query: { status: ['new'] } });
+
+    expect(fetchMock.mock.calls[0]).toEqual([
+      '/api/jobs/export?status=new',
+      expect.objectContaining({ method: 'GET' }),
+    ]);
+    expect(file.fileName).toBe('jobs-2026-11-19.csv');
+    await expect(file.blob.text()).resolves.toBe('Name\r\n');
+  });
+
+  it('throws the API error instead of saving an error body', async () => {
+    stubFetch(
+      Response.json({ error: { code: 'RATE_LIMITED', message: 'Slow down.' } }, { status: 429 }),
+    );
+
+    await expect(apiDownload('/api/jobs/export')).rejects.toMatchObject({
+      code: 'RATE_LIMITED',
+      message: 'Slow down.',
+    });
   });
 });

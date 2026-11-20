@@ -27,3 +27,8 @@ export interface ApiRequestOptionsInterface {
   body?: unknown;
   signal?: AbortSignal;
 }
+
+export interface DownloadedFileInterface {
+  blob: Blob;
+  fileName: string;
+}

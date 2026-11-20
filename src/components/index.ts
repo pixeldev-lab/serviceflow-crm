@@ -5,6 +5,7 @@ export { CrewTag } from './crew-tag';
 export { DataTable } from './data-table';
 export { EmptyState } from './empty-state';
 export { ErrorState } from './error-state';
+export { ExportCsvButton } from './export-csv-button';
 export { FilterChips } from './filter-chips';
 export { FilterField } from './filter-field';
 export { FilterSheet } from './filter-sheet';

@@ -1,16 +1,13 @@
 import { ApiRequestError } from './api-request-error';
-import { NETWORK_ERROR_MESSAGE } from './constants';
-import { buildQueryString, fillPath, toResponseError } from './helpers';
-import type { ApiRequestOptionsInterface } from './types';
+import { DEFAULT_DOWNLOAD_FILE_NAME, NETWORK_ERROR_MESSAGE } from './constants';
+import { buildQueryString, fillPath, getAttachmentFileName, toResponseError } from './helpers';
+import type { ApiRequestOptionsInterface, DownloadedFileInterface } from './types';
 
-/**
- * Typed request to the Worker API: JSON bodies, or `FormData` as multipart (the browser sets the
- * boundary). Throws ApiRequestError on any failure.
- */
-export const apiRequest = async <ResponseType>(
+/** Sends the request; throws ApiRequestError on network failures and error responses. */
+const sendRequest = async (
   path: string,
-  options: ApiRequestOptionsInterface = {},
-): Promise<ResponseType> => {
+  options: ApiRequestOptionsInterface,
+): Promise<Response> => {
   const { method = 'GET', pathParams, query, body, signal } = options;
   const url = `${fillPath(path, pathParams)}${buildQueryString(query)}`;
   const isJson = body !== undefined && !(body instanceof FormData);
@@ -37,9 +34,35 @@ export const apiRequest = async <ResponseType>(
     throw await toResponseError(response);
   }
 
+  return response;
+};
+
+/**
+ * Typed request to the Worker API: JSON bodies, or `FormData` as multipart (the browser sets the
+ * boundary). Throws ApiRequestError on any failure.
+ */
+export const apiRequest = async <ResponseType>(
+  path: string,
+  options: ApiRequestOptionsInterface = {},
+): Promise<ResponseType> => {
+  const response = await sendRequest(path, options);
+
   if (response.status === 204) {
     return undefined as ResponseType;
   }
 
   return (await response.json()) as ResponseType;
+};
+
+/** A file from the API (e.g. a CSV export) with the name from `Content-Disposition`. */
+export const apiDownload = async (
+  path: string,
+  options: ApiRequestOptionsInterface = {},
+): Promise<DownloadedFileInterface> => {
+  const response = await sendRequest(path, options);
+
+  return {
+    blob: await response.blob(),
+    fileName: getAttachmentFileName(response.headers) ?? DEFAULT_DOWNLOAD_FILE_NAME,
+  };
 };

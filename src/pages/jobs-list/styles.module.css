@@ -16,3 +16,19 @@
     padding: 12px;
   }
 }
+
+/* Export and create side by side; on mobile they share the full-width line equally. */
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions > * {
+    flex: 1 1 0;
+  }
+}

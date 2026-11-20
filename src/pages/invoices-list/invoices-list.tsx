@@ -1,10 +1,11 @@
+import { API_ROUTES } from '@shared/constants';
 import { invoicesListQuerySchema } from '@shared/schemas';
 import type { InvoiceStatusType } from '@shared/types';
 import { Button, Card } from 'antd';
 import { useNavigate } from 'react-router';
 
 import { useInfiniteInvoicesQuery, useInvoicesQuery } from '@/api';
-import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components';
+import { EmptyState, ErrorState, ExportCsvButton, ListSkeleton, PageHeader } from '@/components';
 import { useFormFactor, useListQueryParams } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
@@ -111,6 +112,14 @@ export const InvoicesListPage = () => {
       <PageHeader
         title="Invoices"
         description="Billing for completed jobs and payments received."
+        extra={
+          <ExportCsvButton
+            route={API_ROUTES.invoicesExport}
+            params={params}
+            isDisabled={total === 0}
+            isBlock={isMobile}
+          />
+        }
       />
       <InvoicesSummary status={params.status} onStatusChange={handleStatusChange} />
       <Card className={styles.card}>

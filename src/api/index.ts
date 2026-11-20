@@ -7,6 +7,7 @@ export {
   useSaveClientMutation,
 } from './clients';
 export { useCompanyQuery, useSaveCompanyMutation } from './company';
+export { type CsvExportRouteType, useCsvExportMutation } from './csv-export';
 export { useDashboardQuery } from './dashboard';
 export {
   type ApiRequestErrorCodeType,

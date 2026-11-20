@@ -51,3 +51,7 @@ export const toResponseError = async (response: Response): Promise<ApiRequestErr
     status: response.status,
   });
 };
+
+/** `attachment; filename="jobs-2026-11-19.csv"` → `jobs-2026-11-19.csv`. */
+export const getAttachmentFileName = (headers: Headers): string | null =>
+  /filename="([^"]+)"/.exec(headers.get('Content-Disposition') ?? '')?.[1] ?? null;

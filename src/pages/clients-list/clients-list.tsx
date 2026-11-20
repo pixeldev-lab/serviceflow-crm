@@ -1,10 +1,11 @@
 import { PlusOutlined } from '@ant-design/icons';
+import { API_ROUTES } from '@shared/constants';
 import { clientsListQuerySchema } from '@shared/schemas';
 import { Button, Card } from 'antd';
 import { useNavigate } from 'react-router';
 
 import { useClientsQuery, useClientTagsQuery, useInfiniteClientsQuery } from '@/api';
-import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components';
+import { EmptyState, ErrorState, ExportCsvButton, ListSkeleton, PageHeader } from '@/components';
 import { useFormFactor, useListQueryParams, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
@@ -105,9 +106,16 @@ export const ClientsListPage = () => {
         title="Clients"
         description="Residential and commercial clients, their properties and history."
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={handleNewClient} block={isMobile}>
-            New client
-          </Button>
+          <div className={styles.headerActions}>
+            <ExportCsvButton
+              route={API_ROUTES.clientsExport}
+              params={params}
+              isDisabled={total === 0}
+            />
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleNewClient}>
+              New client
+            </Button>
+          </div>
         }
       />
       <Card className={styles.card}>

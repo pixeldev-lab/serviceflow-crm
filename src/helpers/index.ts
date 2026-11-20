@@ -10,6 +10,7 @@ export { getInitials } from './get-initials';
 export { getTimeRange } from './get-time-range';
 export { pluralize } from './pluralize';
 export { preventEnterSubmit } from './prevent-enter-submit';
+export { saveFile } from './save-file';
 export { showFormErrors } from './show-form-errors';
 export { toFormFieldErrors, toZodFieldErrors } from './to-form-field-errors';
 export { toTelHref } from './to-tel-href';

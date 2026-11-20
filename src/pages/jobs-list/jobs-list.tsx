@@ -1,4 +1,5 @@
 import { PlusOutlined } from '@ant-design/icons';
+import { API_ROUTES } from '@shared/constants';
 import { jobsListQuerySchema } from '@shared/schemas';
 import type { JobStatusType } from '@shared/types';
 import { Button, Card } from 'antd';
@@ -6,7 +7,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useInfiniteJobsQuery, useJobsQuery, useTeamQuery } from '@/api';
-import { EmptyState, ErrorState, ListSkeleton, PageHeader } from '@/components';
+import { EmptyState, ErrorState, ExportCsvButton, ListSkeleton, PageHeader } from '@/components';
 import { useFormFactor, useListQueryParams, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
@@ -160,9 +161,16 @@ export const JobsListPage = () => {
         title="Jobs"
         description="Every job across crews, with status, schedule and value."
         extra={
-          <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob} block={isMobile}>
-            New job
-          </Button>
+          <div className={styles.headerActions}>
+            <ExportCsvButton
+              route={API_ROUTES.jobsExport}
+              params={params}
+              isDisabled={total === 0}
+            />
+            <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob}>
+              New job
+            </Button>
+          </div>
         }
       />
       <Card className={styles.card}>
