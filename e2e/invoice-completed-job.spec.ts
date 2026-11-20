@@ -19,7 +19,7 @@ test('a completed and paid job adds to the revenue on the dashboard', async ({ p
 
   const heading = page.getByRole('heading', { level: 1 });
 
-  await expect(heading.getByRole('button', { name: /^Status: In progress/ })).toBeVisible();
+  await expect(heading).toContainText('In progress');
   await page.getByRole('button', { name: /Complete job/ }).click();
   // Completed is final: the status shows as a plain tag.
   await expect(heading).toContainText('Completed');

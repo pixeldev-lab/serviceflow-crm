@@ -16,6 +16,7 @@ export { InfiniteScrollFooter } from './infinite-scroll-footer';
 export { InvoiceStatusTag } from './invoice-status-tag';
 export { JobPriority } from './job-priority';
 export { JobStatusControl } from './job-status-control';
+export { JobStatusOption } from './job-status-option';
 export { JobStatusTag } from './job-status-tag';
 export { ListSkeleton } from './list-skeleton';
 export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter-bar';

@@ -28,7 +28,7 @@ test('a new job with a crew appears on the schedule', async ({ page }) => {
 
   await expect(heading).toContainText('Lawn Mowing & Edging');
   // A job with a crew is scheduled right away.
-  await expect(heading.getByRole('button', { name: /^Status: Scheduled/ })).toBeVisible();
+  await expect(heading).toContainText('Scheduled');
 
   const jobNumber = (await heading.textContent())?.match(/#(\d+)/)?.[1];
 

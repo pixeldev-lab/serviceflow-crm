@@ -1,10 +1,17 @@
-import { EditOutlined } from '@ant-design/icons';
+import { EditOutlined, MoreOutlined } from '@ant-design/icons';
 import { JOB_LOCKED_STATUSES } from '@shared/constants';
-import { Button, Tooltip, Typography } from 'antd';
+import { Button, Typography } from 'antd';
 import { useNavigate, useParams } from 'react-router';
 
 import { isApiRequestError, useJobQuery } from '@/api';
-import { BackLink, ErrorState, JobStatusControl, PageHeader } from '@/components';
+import {
+  BackLink,
+  ErrorState,
+  HoverTooltip,
+  JobStatusControl,
+  JobStatusTag,
+  PageHeader,
+} from '@/components';
 import { formatDate, getTimeRange } from '@/helpers';
 import { useBackLink, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
@@ -15,6 +22,7 @@ import {
   JobInfoCard,
   JobInvoiceCard,
   JobNextStep,
+  NEXT_STEPS,
   JobPhotosCard,
   JobServicesCard,
   JobTimelineCard,
@@ -60,6 +68,7 @@ export const JobDetailsPage = () => {
   const details = jobQuery.data;
   const { job, client } = details;
   const isLocked = JOB_LOCKED_STATUSES.includes(job.status);
+  const nextStep = NEXT_STEPS[job.status];
 
   return (
     <div className={styles.page}>
@@ -72,7 +81,7 @@ export const JobDetailsPage = () => {
               #{job.number}
             </Typography.Text>
             <span>{job.title}</span>
-            <JobStatusControl jobId={job.id} status={job.status} hasCrew={Boolean(job.crewId)} />
+            <JobStatusTag status={job.status} />
           </span>
         }
         description={
@@ -85,11 +94,21 @@ export const JobDetailsPage = () => {
         }
         extra={
           <>
-            <Tooltip title={isLocked ? 'Completed and cancelled jobs cannot be edited' : undefined}>
+            <HoverTooltip
+              title={isLocked ? 'Completed and cancelled jobs cannot be edited' : undefined}
+            >
               <Button icon={<EditOutlined />} onClick={handleEdit} disabled={isLocked}>
                 Edit
               </Button>
-            </Tooltip>
+            </HoverTooltip>
+            {/* The primary button is the next step; the other transitions sit in this menu. */}
+            <JobStatusControl
+              jobId={job.id}
+              status={job.status}
+              hasCrew={Boolean(job.crewId)}
+              excludedStatuses={nextStep ? [nextStep.status] : undefined}
+              trigger={<Button icon={<MoreOutlined />} aria-label="Change status" />}
+            />
             <JobNextStep job={job} />
             {job.status === 'completed' && !details.invoice && (
               <CreateInvoiceButton jobId={job.id} linkState={originState} />

@@ -8,16 +8,17 @@ import { JOB_STATUS_LABELS } from '@/constants';
 import { useToast } from '@/hooks';
 
 import { JobStatusTag } from '../job-status-tag';
+import { CHANGE_STATUS_GROUP_KEY } from './constants';
 import { getStatusMenuItems } from './helpers';
 import styles from './styles.module.css';
 import type { JobStatusControlPropsInterface } from './types';
 
-/** Status tag that opens the allowed status changes; the change shows at once. */
+/** Status tag (or a custom trigger) that opens the allowed status changes; applies at once. */
 export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
-  const { jobId, status, hasCrew } = props;
+  const { jobId, status, hasCrew, excludedStatuses, trigger } = props;
   const toast = useToast();
   const { mutate } = useChangeJobStatusMutation();
-  const items = getStatusMenuItems(status, hasCrew);
+  const items = getStatusMenuItems(status, hasCrew, excludedStatuses);
 
   const handleMenuClick: MenuProps['onClick'] = ({ key, domEvent }) => {
     domEvent.stopPropagation();
@@ -41,7 +42,29 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
   };
 
   if (items.length === 0) {
-    return <JobStatusTag status={status} />;
+    return trigger ? null : <JobStatusTag status={status} />;
+  }
+
+  if (trigger) {
+    const groupedItems = [
+      {
+        key: CHANGE_STATUS_GROUP_KEY,
+        type: 'group' as const,
+        label: 'Change status',
+        children: items,
+      },
+    ];
+
+    return (
+      <Dropdown
+        menu={{ items: groupedItems, onClick: handleMenuClick }}
+        trigger={['click']}
+        placement="bottomRight"
+        autoFocus
+      >
+        {trigger}
+      </Dropdown>
+    );
   }
 
   return (

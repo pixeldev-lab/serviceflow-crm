@@ -1,0 +1,19 @@
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.option :global(.ant-tag) {
+  margin: 0;
+}
+
+.hint {
+  font-size: 12px;
+}
+
+/* A disabled option keeps its layout; the tag fades with the rest of the item. */
+:global(.ant-dropdown-menu-item-disabled) .option :global(.ant-tag) {
+  opacity: 0.6;
+}

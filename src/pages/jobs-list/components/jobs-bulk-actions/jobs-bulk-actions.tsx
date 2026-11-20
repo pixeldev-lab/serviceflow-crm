@@ -4,6 +4,7 @@ import type { MenuProps } from 'antd';
 import { App, Button, Dropdown } from 'antd';
 
 import { useBulkJobsMutation } from '@/api';
+import { JobStatusOption } from '@/components';
 import { pluralize } from '@/helpers';
 import { useToast } from '@/hooks';
 
@@ -26,7 +27,7 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
   ];
   const statusItems: MenuProps['items'] = STATUS_OPTIONS.map((option) => ({
     key: option.value,
-    label: option.label,
+    label: <JobStatusOption status={option.value} />,
   }));
 
   const run = (input: JobsBulkInputType) => {

@@ -1,5 +1,5 @@
 import type { JobDetailsInterface, JobInvoiceSummaryInterface, JobStatusType } from '@shared/types';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { createClientProperty, createJobListItem, renderPage, stubApi, TEAM } from '@/testing';
@@ -105,5 +105,35 @@ describe('JobDetailsPage: invoice right after completing the job', () => {
     expect(await screen.findByRole('heading', { name: 'Invoice page' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/invoices/inv_1');
     expect(await screen.findByText('INV-2001 created as a draft.')).toBeInTheDocument();
+  });
+});
+
+describe('JobDetailsPage: status actions', () => {
+  it('shows the status as a tag and offers the other transitions next to Edit', async () => {
+    stubApi({ 'GET /api/jobs/:id': () => createDetails('in_progress') });
+    const { user } = renderJobDetails();
+
+    const heading = await screen.findByRole('heading', { level: 1 });
+    expect(heading).toHaveTextContent('In progress');
+    expect(within(heading).queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Complete job/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Change status' }));
+    const menu = await screen.findByRole('menu');
+
+    // Completed is the primary button, so the menu holds only the step back.
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Mark as Scheduled']);
+  });
+
+  it('has no status menu for a completed job', async () => {
+    stubApi({ 'GET /api/jobs/:id': () => createDetails('completed', INVOICE) });
+    renderJobDetails();
+
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Completed');
+    expect(screen.queryByRole('button', { name: 'Change status' })).not.toBeInTheDocument();
   });
 });
