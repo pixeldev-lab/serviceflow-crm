@@ -26,3 +26,17 @@ export interface PhotoStorageInterface {
   db: D1Database;
   bucket: R2Bucket;
 }
+
+export interface UploadUrlsRowInterface {
+  src: string;
+  thumb: string;
+}
+
+export interface WorkspaceIdRowInterface {
+  id: string;
+}
+
+export interface PhotoReconcileResultInterface {
+  storedBytes: number;
+  deletedOrphans: number;
+}

@@ -2,7 +2,7 @@ import type { JobPhotosInterface, JobStatusType } from '@shared/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as JobsModule from '../jobs';
-import { addJobPhoto, deleteJobPhoto, deleteWorkspacePhotos, getPhotoResponse } from './photos';
+import { addJobPhoto, deleteJobPhoto, getPhotoResponse } from './photos';
 
 vi.mock('../jobs', async (importOriginal) => ({
   ...(await importOriginal<typeof JobsModule>()),
@@ -16,6 +16,8 @@ interface FakeDbOptionsInterface {
   /** Rows changed by the guarded photo update (0 = another request changed the photos). */
   updateChanges?: number;
   rateLimitCount?: number;
+  /** False: the R2 budget reservation changes no row (budget used up). */
+  isBudgetLeft?: boolean;
 }
 
 const EMPTY_PHOTOS: JobPhotosInterface = { before: [], after: [] };
@@ -56,8 +58,18 @@ const createFakeDb = (options: FakeDbOptionsInterface = {}) => {
     return statement;
   };
 
+  const batches: string[][] = [];
+  // Usage counters (reserve, record): the reservation is the third statement.
+  const batch = async (statements: unknown[]) => {
+    batches.push(statements.map(() => 'statement'));
+
+    return statements.map((_statement, index) => ({
+      meta: { changes: index === 2 && options.isBudgetLeft === false ? 0 : 1 },
+    }));
+  };
+
   // Only the methods the service calls are implemented.
-  return { db: { prepare } as unknown as D1Database, updates };
+  return { db: { prepare, batch } as unknown as D1Database, updates, batches };
 };
 
 /** R2 stand-in with the keys it holds. */
@@ -148,7 +160,7 @@ describe('addJobPhoto', () => {
   it('refuses a thumbnail over its size limit', async () => {
     const { db } = createFakeDb();
     const { bucket } = createFakeBucket();
-    const largeThumb = new Uint8Array(201 * 1024);
+    const largeThumb = new Uint8Array(101 * 1024);
     largeThumb.set(WEBP);
 
     await expect(
@@ -187,6 +199,17 @@ describe('addJobPhoto', () => {
       addJobPhoto({ db, bucket }, createUploadRequest('before'), 'ws_1', 'job_1'),
     ).rejects.toMatchObject({ code: 'RATE_LIMITED' });
     expect(keys.size).toBe(0);
+  });
+
+  it('refuses an upload before it reaches R2 when the R2 budget is used up', async () => {
+    const { db, updates } = createFakeDb({ isBudgetLeft: false });
+    const { bucket, mock } = createFakeBucket();
+
+    await expect(
+      addJobPhoto({ db, bucket }, createUploadRequest('before'), 'ws_1', 'job_1'),
+    ).rejects.toMatchObject({ code: 'RATE_LIMITED', message: expect.stringContaining('paused') });
+    expect(mock.put).not.toHaveBeenCalled();
+    expect(updates.filter((params) => params[1] === 'job_1')).toHaveLength(0);
   });
 
   it('removes the stored files when another request changed the photos first', async () => {
@@ -278,21 +301,5 @@ describe('getPhotoResponse', () => {
         code: 'NOT_FOUND',
       });
     }
-  });
-});
-
-describe('deleteWorkspacePhotos', () => {
-  it('deletes every key under the workspace prefix, page by page', async () => {
-    const { bucket, keys, listCalls } = createFakeBucket([
-      'ws/ws_1/a.webp',
-      'ws/ws_1/b.webp',
-      'ws/ws_1/c.webp',
-      'ws/ws_10/d.webp',
-    ]);
-
-    await deleteWorkspacePhotos(bucket, 'ws_1');
-
-    expect([...keys]).toEqual(['ws/ws_10/d.webp']);
-    expect(listCalls.length).toBeGreaterThan(1);
   });
 });

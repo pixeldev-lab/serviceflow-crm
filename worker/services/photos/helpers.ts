@@ -40,3 +40,14 @@ export const toPhotoUrl = (fileName: string) => `${PHOTO_URL_PREFIX}${fileName}`
 /** File name of an upload's URL, or null for a demo photo (a static file). */
 export const toPhotoFileNameFromUrl = (url: string): string | null =>
   url.startsWith(PHOTO_URL_PREFIX) ? url.slice(PHOTO_URL_PREFIX.length) : null;
+
+/** `class_a:2026-11`: R2 bills operations per calendar month. */
+export const toOperationsUsageKey = (date: Date) => `class_a:${date.toISOString().slice(0, 7)}`;
+
+/** `ws/<workspaceId>/pho_….webp` → `<workspaceId>`. */
+export const toWorkspaceIdFromKey = (key: string): string | null => key.split('/')[1] || null;
+
+export const toBatches = <ItemType>(items: ItemType[], size: number): ItemType[][] =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size),
+  );

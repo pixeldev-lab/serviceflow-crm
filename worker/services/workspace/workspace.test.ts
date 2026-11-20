@@ -1,10 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { deleteExpiredWorkspaces, resetWorkspace } from './workspace';
 
-vi.mock('../photos', () => ({ deleteWorkspacePhotos: vi.fn(async () => undefined) }));
+vi.mock('../photos', () => ({
+  getWorkspacePhotoKeys: vi.fn(),
+  deletePhotoKeys: vi.fn(),
+}));
 
-const { deleteWorkspacePhotos } = await import('../photos');
+const { deletePhotoKeys, getWorkspacePhotoKeys } = await import('../photos');
 
 /** D1 stand-in: lists the given expired workspaces, records the order of batches. */
 const createFakeDb = (expiredIds: string[], events: string[]) => {
@@ -22,35 +25,44 @@ const createFakeDb = (expiredIds: string[], events: string[]) => {
   return {
     prepare,
     batch: async () => {
-      events.push('batch');
+      events.push('data deleted');
       return [];
     },
   } as unknown as D1Database;
 };
 
 const bucket = {} as R2Bucket;
+let events: string[] = [];
+
+beforeEach(() => {
+  events = [];
+  vi.mocked(getWorkspacePhotoKeys).mockImplementation(async (_db, id) => {
+    events.push(`keys read ${id}`);
+    return [`ws/${id}/pho_1.webp`];
+  });
+  vi.mocked(deletePhotoKeys).mockImplementation(async (_db, _bucket, keys) => {
+    events.push(`files deleted ${keys.join(',')}`);
+  });
+});
 
 describe('workspace photo cleanup', () => {
-  it('deletes the uploads after the data of a reset workspace is replaced', async () => {
-    const events: string[] = [];
-    vi.mocked(deleteWorkspacePhotos).mockImplementation(async (_bucket, id) => {
-      events.push(`photos ${id}`);
-    });
-
+  it('reads the upload keys before a reset replaces the data, then deletes the files', async () => {
     await resetWorkspace(createFakeDb([], events), bucket, 'ws_1');
 
-    expect(events).toEqual(['batch', 'photos ws_1']);
+    expect(events).toEqual(['keys read ws_1', 'data deleted', 'files deleted ws/ws_1/pho_1.webp']);
   });
 
   it('deletes the uploads of every expired workspace', async () => {
-    const events: string[] = [];
-    vi.mocked(deleteWorkspacePhotos).mockImplementation(async (_bucket, id) => {
-      events.push(`photos ${id}`);
-    });
-
     const count = await deleteExpiredWorkspaces(createFakeDb(['ws_1', 'ws_2'], events), bucket);
 
     expect(count).toBe(2);
-    expect(events).toEqual(['batch', 'photos ws_1', 'batch', 'photos ws_2']);
+    expect(events).toEqual([
+      'keys read ws_1',
+      'data deleted',
+      'files deleted ws/ws_1/pho_1.webp',
+      'keys read ws_2',
+      'data deleted',
+      'files deleted ws/ws_2/pho_1.webp',
+    ]);
   });
 });

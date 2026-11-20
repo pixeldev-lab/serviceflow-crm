@@ -16,10 +16,10 @@ import {
   MAX_UPLOAD_BODY_BYTES,
   PHOTO_CACHE_CONTROL,
   PHOTO_FILE_PATTERN,
-  R2_DELETE_BATCH_SIZE,
   THUMB_SUFFIX,
   UPDATE_JOB_PHOTOS_SQL,
   UPLOADED_PHOTOS_COUNT_SQL,
+  WORKSPACE_UPLOADS_SQL,
 } from './constants';
 import {
   detectImageType,
@@ -27,7 +27,6 @@ import {
   toPhotoFileNameFromUrl,
   toPhotoKey,
   toPhotoUrl,
-  toWorkspacePhotosPrefix,
 } from './helpers';
 import type {
   CountRowInterface,
@@ -35,7 +34,9 @@ import type {
   PhotoStorageInterface,
   PhotoUploadInterface,
   UploadedImageInterface,
+  UploadUrlsRowInterface,
 } from './types';
+import { deletePhotoKeys, reservePhotoUpload } from './usage';
 
 const CHANGED_MESSAGE = "The job's photos changed meanwhile. Reload the page and try again.";
 
@@ -151,15 +152,15 @@ const putImage = (bucket: R2Bucket, key: string, image: UploadedImageInterface) 
     httpMetadata: { contentType: image.contentType, cacheControl: PHOTO_CACHE_CONTROL },
   });
 
-const deleteFiles = (bucket: R2Bucket, workspaceId: string, urls: string[]) => {
-  const keys = urls.flatMap((url) => {
+const toPhotoKeys = (workspaceId: string, urls: string[]) =>
+  urls.flatMap((url) => {
     const fileName = toPhotoFileNameFromUrl(url);
 
     return fileName ? [toPhotoKey(workspaceId, fileName)] : [];
   });
 
-  return keys.length > 0 ? bucket.delete(keys) : Promise.resolve();
-};
+const deleteFiles = (storage: PhotoStorageInterface, workspaceId: string, urls: string[]) =>
+  deletePhotoKeys(storage.db, storage.bucket, toPhotoKeys(workspaceId, urls));
 
 /**
  * Stores an upload in R2 and appends it to the job's group. Order: cheap checks, the rate limit
@@ -193,6 +194,7 @@ export const addJobPhoto = async (
     `photo-upload:${await getClientIpHash(request)}`,
     RATE_LIMITS.photoUpload,
   );
+  await reservePhotoUpload(db, upload.photo.bytes.byteLength + upload.thumb.bytes.byteLength);
 
   const id = createId('pho');
   const photoFile = toPhotoFileName(id, upload.photo.contentType);
@@ -207,7 +209,7 @@ export const addJobPhoto = async (
   const nextPhotos = { ...photos, [upload.group]: [...photos[upload.group], photo] };
 
   if (!(await savePhotos(db, workspaceId, jobId, row, nextPhotos))) {
-    await deleteFiles(bucket, workspaceId, [photo.src, photo.thumb]);
+    await deleteFiles(storage, workspaceId, [photo.src, photo.thumb]);
     throw new ApiError('CONFLICT', CHANGED_MESSAGE);
   }
 
@@ -221,7 +223,7 @@ export const deleteJobPhoto = async (
   jobId: string,
   photoId: string,
 ): Promise<JobDetailsInterface> => {
-  const { db, bucket } = storage;
+  const { db } = storage;
   const row = await getJobPhotosRow(db, workspaceId, jobId);
   const photos = parseJobPhotos(row.photos);
   const photo = [...photos.before, ...photos.after].find((item) => item.id === photoId);
@@ -240,7 +242,7 @@ export const deleteJobPhoto = async (
   }
 
   if (isUploadedPhoto(photo)) {
-    await deleteFiles(bucket, workspaceId, [photo.src, photo.thumb]);
+    await deleteFiles(storage, workspaceId, [photo.src, photo.thumb]);
   }
 
   return getJobDetails(db, workspaceId, jobId);
@@ -270,21 +272,19 @@ export const getPhotoResponse = async (
   return new Response(object.body, { headers });
 };
 
-/** Deletes every upload of a workspace (reset and expiry). */
-export const deleteWorkspacePhotos = async (bucket: R2Bucket, workspaceId: string) => {
-  let cursor: string | undefined;
+/**
+ * R2 keys of a workspace's uploads, read from its jobs. Read before the workspace's data is
+ * deleted; files that D1 does not know (a request that failed halfway) are removed by the
+ * hourly reconcile.
+ */
+export const getWorkspacePhotoKeys = async (db: D1Database, workspaceId: string) => {
+  const { results } = await db
+    .prepare(WORKSPACE_UPLOADS_SQL)
+    .bind(workspaceId)
+    .all<UploadUrlsRowInterface>();
 
-  do {
-    const listed = await bucket.list({
-      prefix: toWorkspacePhotosPrefix(workspaceId),
-      limit: R2_DELETE_BATCH_SIZE,
-      cursor,
-    });
-
-    if (listed.objects.length > 0) {
-      await bucket.delete(listed.objects.map((object) => object.key));
-    }
-
-    cursor = listed.truncated ? listed.cursor : undefined;
-  } while (cursor);
+  return toPhotoKeys(
+    workspaceId,
+    results.flatMap((row) => [row.src, row.thumb]),
+  );
 };

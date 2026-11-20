@@ -7,7 +7,7 @@ import {
   WORKSPACE_TTL_HOURS,
 } from '../../constants';
 import { getClientIpHash } from '../../helpers';
-import { deleteWorkspacePhotos } from '../photos';
+import { deletePhotoKeys, getWorkspacePhotoKeys } from '../photos';
 import { enforceRateLimit } from '../rate-limit';
 import { buildCloneStatements, buildDeleteDataStatements, toIsoSeconds } from './helpers';
 import type { WorkspaceRowInterface } from './types';
@@ -70,6 +70,7 @@ export const resolveWorkspace = async (
 /** Replaces all workspace data with a fresh copy of the template and deletes its uploads. */
 export const resetWorkspace = async (db: D1Database, bucket: R2Bucket, workspaceId: string) => {
   await enforceRateLimit(db, `workspace-reset:${workspaceId}`, RATE_LIMITS.workspaceReset);
+  const photoKeys = await getWorkspacePhotoKeys(db, workspaceId);
 
   await db.batch([
     ...buildDeleteDataStatements(db, workspaceId),
@@ -78,7 +79,7 @@ export const resetWorkspace = async (db: D1Database, bucket: R2Bucket, workspace
       .prepare('UPDATE workspaces SET last_seen_at = ?2 WHERE id = ?1')
       .bind(workspaceId, toIsoSeconds(new Date())),
   ]);
-  await deleteWorkspacePhotos(bucket, workspaceId);
+  await deletePhotoKeys(db, bucket, photoKeys);
 };
 
 /**
@@ -96,11 +97,13 @@ export const deleteExpiredWorkspaces = async (
     .all<Pick<WorkspaceRowInterface, 'id'>>();
 
   for (const { id } of results) {
+    const photoKeys = await getWorkspacePhotoKeys(db, id);
+
     await db.batch([
       ...buildDeleteDataStatements(db, id),
       db.prepare('DELETE FROM workspaces WHERE id = ?1').bind(id),
     ]);
-    await deleteWorkspacePhotos(bucket, id);
+    await deletePhotoKeys(db, bucket, photoKeys);
   }
 
   return results.length;

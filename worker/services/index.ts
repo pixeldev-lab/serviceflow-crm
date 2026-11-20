@@ -9,7 +9,14 @@ export {
 } from './clients';
 export { getCompanyProfile, updateCompanyProfile } from './company';
 export { getDashboard } from './dashboard';
-export { addJobPhoto, deleteJobPhoto, deleteWorkspacePhotos, getPhotoResponse } from './photos';
+export {
+  addJobPhoto,
+  deleteJobPhoto,
+  deletePhotoKeys,
+  getPhotoResponse,
+  getWorkspacePhotoKeys,
+  reconcilePhotoStorage,
+} from './photos';
 export {
   createInvoice,
   deleteInvoice,
