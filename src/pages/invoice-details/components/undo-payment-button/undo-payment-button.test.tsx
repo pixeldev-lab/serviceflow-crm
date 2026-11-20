@@ -1,6 +1,6 @@
 import { addDays, getTodayUtc } from '@shared/helpers';
 import type { InvoiceInterface } from '@shared/types';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -22,10 +22,13 @@ const PAID = {
 let api = stubApi({});
 
 const renderButton = (invoice: InvoiceInterface) =>
-  renderPage(<UndoPaymentButton invoice={invoice} />, {
-    path: '/invoices/:id',
-    url: '/invoices/inv_2142',
-  });
+  renderPage(
+    <main>
+      <h1 tabIndex={-1}>INV-2142</h1>
+      <UndoPaymentButton invoice={invoice} />
+    </main>,
+    { path: '/invoices/:id', url: '/invoices/inv_2142' },
+  );
 
 const openConfirm = async (user: ReturnType<typeof renderButton>['user']) => {
   await user.click(screen.getByRole('button', { name: /Undo payment/ }));
@@ -55,6 +58,10 @@ describe('UndoPaymentButton', () => {
 
     expect(await screen.findByText('Payment for INV-2142 undone.')).toBeInTheDocument();
     expect(api.find('DELETE', '/api/invoices/inv_2142/payment')).toHaveLength(1);
+    // On the page the button is gone with the payment, so focus goes to the heading.
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'INV-2142' })).toHaveFocus();
+    });
   });
 
   it('says the invoice will be overdue when its due date has passed', async () => {
@@ -73,5 +80,6 @@ describe('UndoPaymentButton', () => {
     await user.click(within(await openConfirm(user)).getByRole('button', { name: /Undo payment/ }));
 
     expect(await screen.findByText('Invoice INV-2142 has no payment to undo.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'INV-2142' })).not.toHaveFocus();
   });
 });

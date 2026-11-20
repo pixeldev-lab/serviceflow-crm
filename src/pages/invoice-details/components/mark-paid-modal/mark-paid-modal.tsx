@@ -3,6 +3,7 @@ import { DatePicker, Form, Modal, Typography } from 'antd';
 
 import { isApiRequestError, usePayInvoiceMutation } from '@/api';
 import {
+  focusPageHeading,
   formatDate,
   formatMoney,
   preventEnterSubmit,
@@ -39,6 +40,8 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
         onSuccess: () => {
           toast.success(`${invoice.number} marked as paid.`);
           onClose();
+          // The Mark as paid button is gone once the invoice is paid.
+          focusPageHeading();
         },
         onError: (error) => {
           if (isApiRequestError(error) && error.fields.length > 0) {

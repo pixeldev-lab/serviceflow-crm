@@ -14,10 +14,17 @@ let api = stubApi({});
 
 const renderModal = () => {
   const onClose = vi.fn();
-  const view = renderPage(<MarkPaidModal invoice={invoice} open onClose={onClose} />, {
-    path: '/invoices/:id',
-    url: '/invoices/inv_2142',
-  });
+  // The page heading takes focus after the payment: the Mark as paid button is gone by then.
+  const view = renderPage(
+    <main>
+      <h1 tabIndex={-1}>INV-2142</h1>
+      <MarkPaidModal invoice={invoice} open onClose={onClose} />
+    </main>,
+    {
+      path: '/invoices/:id',
+      url: '/invoices/inv_2142',
+    },
+  );
 
   return { ...view, onClose };
 };
@@ -48,6 +55,9 @@ describe('MarkPaidModal', () => {
       paidDate: '2026-11-18',
     });
     expect(await screen.findByText('INV-2142 marked as paid.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'INV-2142' })).toHaveFocus();
+    });
   });
 
   it('applies a typed date on Enter without submitting, then records it', async () => {

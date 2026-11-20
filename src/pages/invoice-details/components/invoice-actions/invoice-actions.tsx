@@ -3,6 +3,7 @@ import { Button } from 'antd';
 import { useState } from 'react';
 
 import { useSendInvoiceMutation } from '@/api';
+import { focusPageHeading } from '@/helpers';
 import { useToast } from '@/hooks';
 
 import { EditInvoiceModal } from '../edit-invoice-modal';
@@ -29,6 +30,8 @@ export const InvoiceActions = (props: InvoiceActionsPropsInterface) => {
     sendMutation.mutate(invoice.id, {
       onSuccess: () => {
         toast.success(`${invoice.number} marked as sent.`);
+        // The Mark as sent button is replaced by Mark as paid.
+        focusPageHeading();
       },
       onError: (error) => {
         toast.error(error);
