@@ -9,9 +9,19 @@ export interface JobStatusHistoryEntryInterface {
   at: string;
 }
 
+/** A job photo: a demo file in /images/jobs or an upload served by /api/photos. */
+export interface JobPhotoInterface {
+  /** Unique inside the job; uploads have `pho_…` ids. */
+  id: string;
+  /** Full-size image (opened in the preview). */
+  src: string;
+  /** Small copy shown in the photo card. */
+  thumb: string;
+}
+
 export interface JobPhotosInterface {
-  before: string[];
-  after: string[];
+  before: JobPhotoInterface[];
+  after: JobPhotoInterface[];
 }
 
 /** Why a job cannot be moved on the schedule. */

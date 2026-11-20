@@ -1,4 +1,5 @@
-import { toImagePath } from '../../download-images/helpers.ts';
+import type { JobPhotoInterface, JobPhotosInterface } from '../../../shared/types/index.ts';
+import { toImagePath, toThumbnailPath } from '../../download-images/helpers.ts';
 import { JOB_PHOTOS_MAX_AGE_DAYS, SERVICES } from '../constants.ts';
 import type { ClientSeedInterface, JobSeedInterface, PropertySeedInterface } from '../types.ts';
 
@@ -42,7 +43,13 @@ export const buildPropertyPhotos = (
  * Before/after photos by the category of the job's first service: recent completed jobs get both,
  * jobs in progress only "before"; older and open jobs have none.
  */
-export const getJobPhotos = (job: JobSeedInterface) => {
+const toJobPhoto = (name: string): JobPhotoInterface => ({
+  id: name,
+  src: toImagePath('jobs', name),
+  thumb: toThumbnailPath('jobs', name),
+});
+
+export const getJobPhotos = (job: JobSeedInterface): JobPhotosInterface => {
   const category = SERVICES.find((service) => service.id === job.lineItems[0]?.serviceId)?.category;
   const isRecent = job.scheduledDay >= -JOB_PHOTOS_MAX_AGE_DAYS;
 
@@ -51,10 +58,9 @@ export const getJobPhotos = (job: JobSeedInterface) => {
   }
 
   const prefix = toKebabCase(category);
-  const before = [toImagePath('jobs', `${prefix}-before`)];
 
   return {
-    before,
-    after: job.status === 'completed' ? [toImagePath('jobs', `${prefix}-after`)] : [],
+    before: [toJobPhoto(`${prefix}-before`)],
+    after: job.status === 'completed' ? [toJobPhoto(`${prefix}-after`)] : [],
   };
 };

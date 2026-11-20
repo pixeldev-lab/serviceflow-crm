@@ -9,9 +9,9 @@ import type { JobPhotosCardPropsInterface } from './types';
 export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
   const { photos } = props;
   const groups = [
-    { key: 'before', label: 'Before', urls: photos.before },
-    { key: 'after', label: 'After', urls: photos.after },
-  ].filter((group) => group.urls.length > 0);
+    { key: 'before', label: 'Before', items: photos.before },
+    { key: 'after', label: 'After', items: photos.after },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <Card title="Before & after">
@@ -30,11 +30,12 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
               <div key={group.key} className={styles.group}>
                 <Typography.Text type="secondary">{group.label}</Typography.Text>
                 <div className={styles.grid}>
-                  {group.urls.map((url, index) => (
+                  {group.items.map((photo, index) => (
                     <Image
-                      key={url}
-                      src={url}
-                      alt={getPhotoAlt(group.label, index, group.urls.length)}
+                      key={photo.id}
+                      src={photo.thumb}
+                      preview={{ src: photo.src }}
+                      alt={getPhotoAlt(group.label, index, group.items.length)}
                       loading="lazy"
                     />
                   ))}

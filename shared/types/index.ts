@@ -55,6 +55,7 @@ export type {
   JobInvoiceSummaryInterface,
   JobListItemInterface,
   JobMoveErrorType,
+  JobPhotoInterface,
   JobPhotosInterface,
   JobStatusHistoryEntryInterface,
 } from './job.ts';
