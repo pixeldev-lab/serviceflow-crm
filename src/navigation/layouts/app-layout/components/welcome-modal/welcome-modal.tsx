@@ -6,10 +6,9 @@ import { Illustration } from '@/components';
 import { GETTING_STARTED_STEPS, useGettingStarted } from '@/hooks';
 
 import { GETTING_STARTED_HEADING_ID } from '../../constants';
-import { focusElementById } from '../../helpers';
+import { focusElementById, labelDialogByHeading } from '../../helpers';
 
 import { STEP_ICONS } from './constants';
-import { labelDialogByHeading } from './helpers';
 import styles from './styles.module.css';
 
 /** Shown once, when the visitor's workspace has just been created. */

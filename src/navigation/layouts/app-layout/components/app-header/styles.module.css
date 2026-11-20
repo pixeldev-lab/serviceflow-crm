@@ -18,6 +18,15 @@
   min-width: 0;
 }
 
+.start {
+  flex: 1;
+}
+
+/* The account and checklist buttons keep their size; the search trigger takes what is left. */
+.end {
+  flex: none;
+}
+
 .mobile-logo {
   display: flex;
 }

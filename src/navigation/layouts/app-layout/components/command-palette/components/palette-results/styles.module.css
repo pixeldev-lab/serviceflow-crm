@@ -1,0 +1,17 @@
+.listbox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: opacity 0.2s;
+}
+
+.busy {
+  opacity: 0.6;
+}
+
+.group-title {
+  padding: 8px 12px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sf-color-text-secondary);
+}

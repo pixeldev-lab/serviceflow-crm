@@ -45,3 +45,11 @@ export const focusElementById = (id: string): void => {
     document.getElementById(id)?.focus();
   });
 };
+
+/**
+ * Ref callback for a dialog heading drawn in the body: names the dialog by it. antd sets
+ * `aria-labelledby` only for its own `title` prop.
+ */
+export const labelDialogByHeading = (heading: HTMLElement | null) => {
+  heading?.closest('[role="dialog"]')?.setAttribute('aria-labelledby', heading.id);
+};

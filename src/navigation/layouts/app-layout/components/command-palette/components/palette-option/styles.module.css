@@ -1,0 +1,66 @@
+.option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: var(--sf-border-radius);
+}
+
+.active {
+  background: var(--sf-color-primary-bg);
+}
+
+@media (forced-colors: active) {
+  .active {
+    outline: 2px solid Highlight;
+  }
+}
+
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  color: var(--sf-color-text-secondary);
+}
+
+.active .icon {
+  color: var(--sf-color-primary-text);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title,
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  color: var(--sf-color-text);
+}
+
+.description {
+  font-size: 12px;
+  color: var(--sf-color-text-secondary);
+}
+
+.extra {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+}
+
+.extra :global(.ant-tag) {
+  margin: 0;
+}

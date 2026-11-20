@@ -44,6 +44,7 @@ export {
 } from './jobs';
 export { QueryProvider } from './query-provider';
 export { getCachedSchedule, useScheduleQuery } from './schedule';
+export { useSearchQuery } from './search';
 export { useSaveServiceMutation, useServicesQuery } from './services';
 export { useTeamQuery, useTeamWorkloadQuery } from './team';
 export { useResetWorkspaceMutation, useWorkspaceQuery } from './workspace';
