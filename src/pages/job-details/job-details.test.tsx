@@ -136,4 +136,19 @@ describe('JobDetailsPage: status actions', () => {
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Completed');
     expect(screen.queryByRole('button', { name: 'Change status' })).not.toBeInTheDocument();
   });
+
+  it('says in text why the next step waits for a crew', async () => {
+    const details = createDetails('new');
+    details.job = { ...details.job, crewId: null };
+    stubApi({ 'GET /api/jobs/:id': () => details });
+    renderJobDetails();
+
+    const schedule = await screen.findByRole('button', { name: /Schedule/ });
+    expect(schedule).toBeDisabled();
+    expect(schedule).toHaveAccessibleDescription('Assign a crew to schedule this job. Edit job');
+    expect(screen.getByRole('link', { name: 'Edit job' })).toHaveAttribute(
+      'href',
+      '/jobs/job_1/edit',
+    );
+  });
 });
