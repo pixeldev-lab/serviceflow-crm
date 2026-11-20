@@ -3,8 +3,12 @@ import { useId, useState } from 'react';
 
 import { useCompanyQuery, useWorkspaceQuery } from '@/api';
 import { Illustration } from '@/components';
+import { GETTING_STARTED_STEPS, useGettingStarted } from '@/hooks';
 
-import { SUGGESTED_FLOWS } from './constants';
+import { GETTING_STARTED_HEADING_ID } from '../../constants';
+import { focusElementById } from '../../helpers';
+
+import { STEP_ICONS } from './constants';
 import { labelDialogByHeading } from './helpers';
 import styles from './styles.module.css';
 
@@ -13,20 +17,39 @@ export const WelcomeModal = () => {
   const { data: workspace } = useWorkspaceQuery();
   const { data: company } = useCompanyQuery();
   const [isDismissed, setIsDismissed] = useState(false);
+  const { setPanel } = useGettingStarted();
   const titleId = useId();
 
   const handleClose = () => {
     setIsDismissed(true);
   };
 
+  const handleShowAround = () => {
+    setIsDismissed(true);
+    setPanel('open');
+  };
+
+  // Focus goes to the checklist once the modal has let it go (antd returns it on close).
+  const handleAfterClose = () => {
+    if (document.getElementById(GETTING_STARTED_HEADING_ID)) {
+      focusElementById(GETTING_STARTED_HEADING_ID);
+    }
+  };
+
   return (
     <Modal
       open={Boolean(workspace?.isNew) && !isDismissed}
       onCancel={handleClose}
+      afterClose={handleAfterClose}
       footer={
-        <Button type="primary" size="large" block onClick={handleClose}>
-          Start exploring
-        </Button>
+        <div className={styles.actions}>
+          <Button size="large" onClick={handleClose}>
+            Explore on my own
+          </Button>
+          <Button type="primary" size="large" onClick={handleShowAround}>
+            Show me around
+          </Button>
+        </div>
       }
       width={520}
       centered
@@ -47,15 +70,15 @@ export const WelcomeModal = () => {
           anything.
         </Typography.Paragraph>
         <ul className={styles.flows}>
-          {SUGGESTED_FLOWS.map((flow) => {
-            const Icon = flow.icon;
+          {GETTING_STARTED_STEPS.map((step) => {
+            const Icon = STEP_ICONS[step.id];
 
             return (
-              <li key={flow.key} className={styles.flow}>
+              <li key={step.id} className={styles.flow}>
                 <span className={styles.flowIcon} aria-hidden="true">
                   <Icon />
                 </span>
-                <span>{flow.text}</span>
+                <span>{step.description}</span>
               </li>
             );
           })}

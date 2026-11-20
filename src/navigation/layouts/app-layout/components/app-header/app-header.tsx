@@ -2,6 +2,7 @@ import { MenuOutlined } from '@ant-design/icons';
 import { Button, Layout } from 'antd';
 
 import { AppLogo } from '../app-logo';
+import { GettingStartedButton } from '../getting-started-button';
 import { ThemeToggle } from '../theme-toggle';
 import { UserBadge } from '../user-badge';
 import styles from './styles.module.css';
@@ -30,6 +31,7 @@ export const AppHeader = (props: AppHeaderPropsInterface) => {
         )}
       </div>
       <div className={styles.end}>
+        <GettingStartedButton isCompact={isMobile} />
         <ThemeToggle />
         <UserBadge isCompact={isMobile} />
       </div>

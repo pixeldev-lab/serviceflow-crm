@@ -38,3 +38,10 @@ export const isFocusLost = (container: HTMLElement | null): boolean => {
     !activeElement || activeElement === document.body || Boolean(container?.contains(activeElement))
   );
 };
+
+/** Focuses an element after the current render (it may appear only with this state change). */
+export const focusElementById = (id: string): void => {
+  window.setTimeout(() => {
+    document.getElementById(id)?.focus();
+  });
+};

@@ -9,6 +9,6 @@ export const openApp = async (page: Page, path = '/') => {
 
   const welcome = page.getByRole('dialog', { name: 'Welcome to ServiceFlow' });
 
-  await welcome.getByRole('button', { name: 'Start exploring' }).click();
+  await welcome.getByRole('button', { name: 'Explore on my own' }).click();
   await expect(welcome).toBeHidden();
 };

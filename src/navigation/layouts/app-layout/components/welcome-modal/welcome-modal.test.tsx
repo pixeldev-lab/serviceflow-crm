@@ -14,7 +14,7 @@ describe('WelcomeModal', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Welcome to ServiceFlow' });
 
-    expect(dialog).toContainElement(screen.getByRole('button', { name: 'Start exploring' }));
+    expect(dialog).toContainElement(screen.getByRole('button', { name: 'Explore on my own' }));
   });
 
   it('names the company from the profile', async () => {

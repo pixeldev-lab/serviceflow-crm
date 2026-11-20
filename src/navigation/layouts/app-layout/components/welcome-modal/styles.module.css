@@ -44,3 +44,20 @@
 .note {
   font-size: 13px;
 }
+
+/* Two equal buttons; stacked on narrow phones, the primary one first. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 399px) {
+  .actions {
+    grid-template-columns: 1fr;
+  }
+
+  .actions > :last-child {
+    order: -1;
+  }
+}
