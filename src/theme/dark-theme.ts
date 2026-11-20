@@ -51,6 +51,12 @@ export const DARK_THEME: ThemeConfig = {
       headerBg: PALETTE.night900,
       bodyBg: PALETTE.night950,
     },
+    // The danger seed is light enough for red text on dark surfaces, too light for white text
+    // on a solid danger button (3.4:1), so that button gets dark text.
+    Button: {
+      ...BASE_THEME.components?.Button,
+      dangerColor: PALETTE.night950,
+    },
     // Active page number is text; the primary seed is too dark for it on dark surfaces.
     Pagination: {
       itemActiveColor: PALETTE.green300,
