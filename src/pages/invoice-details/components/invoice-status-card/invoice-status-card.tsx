@@ -2,7 +2,7 @@ import { Card, Descriptions, Typography } from 'antd';
 import { Link } from 'react-router';
 
 import { ClientTypeTag, InvoiceStatusTag } from '@/components';
-import { formatDate, formatMoney } from '@/helpers';
+import { formatDate, formatDateTime, formatMoney } from '@/helpers';
 import { buildPath } from '@/navigation/route-paths';
 
 import { getStatusNote } from './helpers';
@@ -33,6 +33,9 @@ export const InvoiceStatusCard = (props: InvoiceStatusCardPropsInterface) => {
         className={styles.descriptions}
         items={[
           { key: 'issued', label: 'Issued', children: formatDate(invoice.issueDate) },
+          ...(invoice.sentAt
+            ? [{ key: 'sent', label: 'Sent', children: formatDateTime(invoice.sentAt) }]
+            : []),
           { key: 'due', label: 'Due', children: formatDate(invoice.dueDate) },
           {
             key: 'job',
