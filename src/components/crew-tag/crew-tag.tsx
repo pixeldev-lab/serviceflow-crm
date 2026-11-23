@@ -1,5 +1,3 @@
-import { Typography } from 'antd';
-
 import styles from './styles.module.css';
 import type { CrewTagPropsInterface } from './types';
 
@@ -9,10 +7,10 @@ export const CrewTag = (props: CrewTagPropsInterface) => {
 
   if (!name) {
     return (
-      <Typography.Text type="secondary" className={styles.tag}>
+      <span className={`${styles.tag} ${styles.unassigned}`}>
         <span className={styles.emptyDot} aria-hidden="true" />
         Unassigned
-      </Typography.Text>
+      </span>
     );
   }
 

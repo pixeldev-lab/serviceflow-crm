@@ -5,6 +5,11 @@
   white-space: nowrap;
 }
 
+/* A span like the crew name: antd text would reset the size of its surroundings. */
+.unassigned {
+  color: var(--sf-color-text-secondary);
+}
+
 .dot,
 .empty-dot {
   flex: none;
