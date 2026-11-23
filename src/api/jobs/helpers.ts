@@ -242,6 +242,20 @@ export const setStatusInDashboard = (
   );
 };
 
+/** Today's jobs on the dashboard: a job moved to another day leaves, its crew and status follow. */
+export const moveJobInDashboard = (queryClient: QueryClient, movedJob: JobListItemInterface) => {
+  queryClient.setQueryData<DashboardInterface>(dashboardQueryKeys.all, (data) =>
+    data
+      ? {
+          ...data,
+          todayJobs: data.todayJobs
+            .filter((item) => item.id !== movedJob.id || movedJob.scheduledDate === data.today)
+            .map((item) => (item.id === movedJob.id ? movedJob : item)),
+        }
+      : data,
+  );
+};
+
 export const setStatusInDetails = (
   queryClient: QueryClient,
   jobId: string,

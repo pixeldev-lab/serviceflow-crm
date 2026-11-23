@@ -1,11 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import type { ScheduleInterface } from '@shared/types';
+import type { DashboardInterface, ScheduleInterface } from '@shared/types';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createJobListItem, createTestQueryClient } from '@/testing';
 
+import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
 import { useMoveJobMutation } from './use-move-job-mutation';
 
@@ -114,5 +115,42 @@ describe('useMoveJobMutation', () => {
     });
     expect(getCrewJobIds(CEDAR.id)).toEqual(['job_1']);
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: scheduleQueryKeys.all });
+  });
+
+  it.each([
+    ['the same day', '2026-11-17', ['job_1']],
+    ['another day', '2026-11-19', []],
+  ])('updates the dashboard at once for %s and rolls back', async (_day, date, shownIds) => {
+    const today = { today: '2026-11-17', todayJobs: [{ ...job, status: 'new', crewId: null }] };
+    queryClient.setQueryData(dashboardQueryKeys.all, today);
+    const { release } = deferFetch(
+      Response.json({ error: { code: 'CONFLICT', message: 'No.' } }, { status: 409 }),
+    );
+    const { result } = renderHook(useMoveJobMutation, { wrapper: Wrapper });
+    const getTodayJobs = () =>
+      queryClient.getQueryData<DashboardInterface>(dashboardQueryKeys.all)?.todayJobs ?? [];
+
+    act(() => {
+      result.current.mutate({
+        job: { ...job, status: 'new', crewId: null, crewName: null },
+        scheduledDate: date,
+        crew: CEDAR,
+      });
+    });
+
+    await waitFor(() => {
+      expect(result.current.isPending).toBe(true);
+    });
+    await waitFor(() => {
+      expect(getTodayJobs().map((item) => item.id)).toEqual(shownIds);
+      expect(getTodayJobs().every((item) => item.status === 'scheduled')).toBe(true);
+    });
+
+    release();
+
+    await waitFor(() => {
+      expect(result.current.isError).toBe(true);
+    });
+    expect(getTodayJobs()).toEqual(today.todayJobs);
   });
 });
