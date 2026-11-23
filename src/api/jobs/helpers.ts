@@ -14,6 +14,7 @@ import { clientsQueryKeys } from '../clients';
 import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
 import { teamQueryKeys } from '../team';
+import { CHANGE_JOB_MUTATION_KEY } from './constants';
 import { jobsQueryKeys } from './query-keys';
 
 type JobsPageType = PaginatedResponseInterface<JobListItemInterface>;
@@ -203,3 +204,12 @@ export const invalidateJobRelatedQueries = (queryClient: QueryClient) =>
     queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: teamQueryKeys.workload() }),
   ]);
+
+/**
+ * Runs after a move or status change settles. Only the last one running refetches: a refetch
+ * while another change is in flight would put that job back for a moment.
+ */
+export const invalidateAfterJobChange = (queryClient: QueryClient) =>
+  queryClient.isMutating({ mutationKey: CHANGE_JOB_MUTATION_KEY }) === 1
+    ? invalidateJobRelatedQueries(queryClient)
+    : undefined;

@@ -4,7 +4,7 @@ import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
 import { CHANGE_JOB_STATUS_MUTATION_KEY } from './constants';
 import {
-  invalidateJobRelatedQueries,
+  invalidateAfterJobChange,
   setStatusInDashboard,
   setStatusInDetails,
   setStatusInLists,
@@ -53,6 +53,6 @@ export const useChangeJobStatusMutation = () => {
     onSuccess: (details) => {
       queryClient.setQueryData(jobsQueryKeys.detail(details.job.id), details);
     },
-    onSettled: () => invalidateJobRelatedQueries(queryClient),
+    onSettled: () => invalidateAfterJobChange(queryClient),
   });
 };

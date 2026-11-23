@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { scheduleQueryKeys } from '../schedule';
 import { MOVE_JOB_MUTATION_KEY } from './constants';
 import {
-  invalidateJobRelatedQueries,
+  invalidateAfterJobChange,
   moveJobInDetails,
   moveJobInLists,
   moveJobInSchedule,
@@ -49,10 +49,6 @@ export const useMoveJobMutation = () => {
     onSuccess: (details) => {
       queryClient.setQueryData(jobsQueryKeys.detail(details.job.id), details);
     },
-    // A refetch while another move is in flight would put that card back for a moment.
-    onSettled: () =>
-      queryClient.isMutating({ mutationKey: MOVE_JOB_MUTATION_KEY }) === 1
-        ? invalidateJobRelatedQueries(queryClient)
-        : undefined,
+    onSettled: () => invalidateAfterJobChange(queryClient),
   });
 };
