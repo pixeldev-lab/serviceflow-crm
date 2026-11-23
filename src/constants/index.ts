@@ -1,3 +1,4 @@
+export { EMPTY_PROPERTY, NEW_CLIENT_VALUES } from './client-form-values';
 export { APP_NAME } from './app-name';
 export { DURATION_OPTIONS } from './duration-options';
 export { CLIENT_TYPE_LABELS } from './client-type-labels';

@@ -3,8 +3,9 @@ import { CLIENT_LIMITS } from '@shared/schemas';
 import { Button, Card, Form, Input } from 'antd';
 import { useId } from 'react';
 
-import { HoverTooltip } from '@/components';
-import { EMPTY_PROPERTY, PROPERTY_RULES } from '../../constants';
+import { HoverTooltip, PropertyAddressFields } from '@/components';
+import { EMPTY_PROPERTY } from '@/constants';
+
 import { getRemoveHint } from './helpers';
 import styles from './styles.module.css';
 import type { PropertiesFieldsPropsInterface } from './types';
@@ -66,62 +67,7 @@ export const PropertiesFields = (props: PropertiesFieldsPropsInterface) => {
                   <Form.Item name={[field.name, 'id']} hidden>
                     <Input />
                   </Form.Item>
-                  <div className={styles.grid}>
-                    <Form.Item
-                      className={styles.label}
-                      name={[field.name, 'label']}
-                      label="Label"
-                      rules={PROPERTY_RULES.label}
-                      required
-                    >
-                      <Input placeholder="Home, Office, Lake house" />
-                    </Form.Item>
-                    <Form.Item
-                      className={styles.street}
-                      name={[field.name, 'street']}
-                      label="Street address"
-                      rules={PROPERTY_RULES.street}
-                      required
-                    >
-                      <Input placeholder="1200 Live Oak Ln" autoComplete="street-address" />
-                    </Form.Item>
-                    <Form.Item
-                      className={styles.city}
-                      name={[field.name, 'city']}
-                      label="City"
-                      rules={PROPERTY_RULES.city}
-                      required
-                    >
-                      <Input autoComplete="address-level2" />
-                    </Form.Item>
-                    <Form.Item
-                      className={styles.state}
-                      name={[field.name, 'state']}
-                      label="State"
-                      rules={PROPERTY_RULES.state}
-                      required
-                    >
-                      <Input maxLength={2} autoComplete="address-level1" />
-                    </Form.Item>
-                    <Form.Item
-                      className={styles.zip}
-                      name={[field.name, 'zip']}
-                      label="ZIP"
-                      rules={PROPERTY_RULES.zip}
-                      required
-                    >
-                      <Input inputMode="numeric" autoComplete="postal-code" />
-                    </Form.Item>
-                    <Form.Item
-                      className={styles.area}
-                      name={[field.name, 'areaSqft']}
-                      label="Area"
-                      rules={PROPERTY_RULES.areaSqft}
-                      required
-                    >
-                      <Input inputMode="numeric" suffix="sq ft" placeholder="4,500" />
-                    </Form.Item>
-                  </div>
+                  <PropertyAddressFields path={[field.name]} />
                 </fieldset>
               );
             })}

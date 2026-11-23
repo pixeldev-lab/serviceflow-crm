@@ -1,5 +1,6 @@
 export { BackLink } from './back-link';
 export { ClientAvatar } from './client-avatar';
+export { ClientContactFields } from './client-contact-fields';
 export { ClientTypeTag } from './client-type-tag';
 export { CrewTag } from './crew-tag';
 export { DataTable } from './data-table';
@@ -22,6 +23,7 @@ export { ListSkeleton } from './list-skeleton';
 export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter-bar';
 export { MoveJobModal } from './move-job-modal';
 export { PageHeader } from './page-header';
+export { PropertyAddressFields } from './property-address-fields';
 export { RecordErrorState } from './record-error-state';
 export { ScheduleJobModal } from './schedule-job-modal';
 export { SearchInput } from './search-input';

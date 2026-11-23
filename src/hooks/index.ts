@@ -31,6 +31,7 @@ export {
   type ScheduleJobInterface,
   useScheduleJob,
 } from './use-schedule-job';
+export { useSubmitClient } from './use-submit-client';
 export { useThemeMode } from './use-theme-mode';
 export { useToast } from './use-toast';
 export { useUnsavedChangesGuard } from './use-unsaved-changes-guard';

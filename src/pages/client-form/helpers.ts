@@ -1,6 +1,6 @@
 import type { ClientDetailsInterface } from '@shared/types';
 
-import type { ClientFormValuesInterface } from './types';
+import type { ClientFormValuesInterface } from '@/types';
 
 export const toFormValues = (details: ClientDetailsInterface): ClientFormValuesInterface => ({
   type: details.client.type,
