@@ -20,9 +20,14 @@ export const focusElementIfLost = (id: string) => {
       const element = document.getElementById(id);
 
       if (element) {
-        element.focus();
+        // A row may have moved far away: the keyboard follows it, otherwise the view keeps its place.
+        element.focus({ preventScroll: true });
+
+        if (element.matches(':focus-visible')) {
+          element.scrollIntoView({ block: 'nearest' });
+        }
       } else {
-        // The view keeps its place: the heading may be far above a scrolled list.
+        // The heading may be far above a scrolled list too.
         document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
       }
     }

@@ -1,3 +1,4 @@
+import type { JobStatusType } from '@shared/types';
 import { screen, waitFor, within } from '@testing-library/react';
 import { type ReactElement, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -127,6 +128,35 @@ describe('JobStatusControl', () => {
     answer();
 
     expect(await screen.findByText('Job marked as in progress.')).toBeInTheDocument();
+  });
+
+  it('gives the focus to the page heading when the job is finished', async () => {
+    const FinishedJob = () => {
+      const [status, setStatus] = useState<JobStatusType>('in_progress');
+
+      return (
+        <main>
+          <h1 tabIndex={-1}>Jobs</h1>
+          <JobStatusControl
+            jobId="job_1"
+            status={status}
+            hasCrew
+            onScheduleRequest={onScheduleRequest}
+            onStatusChange={setStatus}
+          />
+        </main>
+      );
+    };
+
+    stubApi({ 'PATCH /api/jobs/:id/status': () => ({ job: { id: 'job_1' } }) });
+    const { user } = renderPage(<FinishedJob />, { path: '/', url: '/' });
+
+    await user.click(screen.getByRole('button', { name: /^Status: In progress/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as Completed' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Jobs' })).toHaveFocus();
+    });
   });
 
   it('leaves focus on the tag when opened with the mouse, so no item looks hovered', async () => {

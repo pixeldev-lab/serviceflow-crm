@@ -14,11 +14,29 @@ afterEach(() => {
 });
 
 describe('focusElementIfLost', () => {
-  it('focuses the element when the focus is nowhere', () => {
+  it('focuses the element without scrolling when the focus is nowhere', () => {
+    const row = document.getElementById('row');
+    const focus = vi.spyOn(row as HTMLElement, 'focus');
+
     focusElementIfLost('row');
     vi.advanceTimersByTime(DIALOG_CLOSE_MS);
 
-    expect(document.getElementById('row')).toHaveFocus();
+    expect(row).toHaveFocus();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it.each([
+    ['follows an element that moved away from the keyboard', true, 1],
+    ['keeps the view for mouse and touch', false, 0],
+  ])('%s', (_name, isFocusVisible, scrolls) => {
+    const row = document.getElementById('row') as HTMLElement;
+    const scrollIntoView = vi.spyOn(row, 'scrollIntoView').mockClear();
+    vi.spyOn(row, 'matches').mockReturnValue(isFocusVisible);
+
+    focusElementIfLost('row');
+    vi.advanceTimersByTime(DIALOG_CLOSE_MS);
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(scrolls);
   });
 
   it('leaves the focus where the user has moved it', () => {

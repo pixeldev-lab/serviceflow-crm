@@ -6,6 +6,7 @@ import type { MouseEvent } from 'react';
 
 import { useChangeJobStatusMutation } from '@/api';
 import { JOB_STATUS_LABELS } from '@/constants';
+import { focusElementIfLost } from '@/helpers';
 import { useMenuAutoFocus, useToast } from '@/hooks';
 
 import { JobStatusTag } from '../job-status-tag';
@@ -37,9 +38,12 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
 
     // The new status may take the job out of this view, so the control can unmount before the
     // answer; per-call `mutate` callbacks would be lost with it.
-    mutateAsync({ jobId, status: next }).then(() => {
-      toast.success(`Job marked as ${JOB_STATUS_LABELS[next].toLowerCase()}.`);
-    }, toast.error);
+    mutateAsync({ jobId, status: next })
+      .then(() => {
+        toast.success(`Job marked as ${JOB_STATUS_LABELS[next].toLowerCase()}.`);
+      }, toast.error)
+      // A finished job moves down the list or becomes a plain tag, and the focus would be lost.
+      .finally(() => focusElementIfLost(getJobStatusControlId(jobId)));
   };
 
   const handleTriggerClick = (event: MouseEvent) => {
