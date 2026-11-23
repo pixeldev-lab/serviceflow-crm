@@ -59,7 +59,9 @@ svg {
 
 /* Buttons: keyboard focus looks like hover (border, text and fill from antd's hover variables)
    instead of a thick ring drawn over the border. Solid buttons change little on hover, so they
-   also get a line inside the border in their text colour; link buttons get an underline. */
+   also get a line inside the border in their text colour; text buttons have no border of their
+   own and the dialog × neither, so theirs turns visible (the fill alone is 1.2:1); link buttons
+   get an underline. */
 .ant-btn:not(:disabled):not(.ant-btn-disabled):focus-visible {
   outline: none;
   border-color: var(--ant-btn-border-color-hover);
@@ -71,6 +73,14 @@ svg {
   box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 85%, transparent);
 }
 
+.ant-btn.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):focus-visible {
+  border-color: var(--sf-color-primary-text);
+}
+
+.ant-btn.ant-btn-variant-text.ant-btn-color-dangerous:not(:disabled):focus-visible {
+  border-color: currentColor;
+}
+
 .ant-btn-variant-link:not(:disabled):not(.ant-btn-disabled):focus-visible {
   text-decoration: underline;
 }
@@ -79,6 +89,15 @@ svg {
   outline: none;
   color: var(--sf-color-icon-hover);
   background-color: var(--sf-color-bg-text-hover);
+  box-shadow: inset 0 0 0 1px var(--sf-color-primary-text);
+}
+
+/* Forced colours (Windows High Contrast) drop box-shadows and custom colours: ring again. */
+@media (forced-colors: active) {
+  .ant-btn:not(:disabled):not(.ant-btn-disabled):focus-visible,
+  .ant-modal .ant-modal-close:focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
 
 /* The input clear button is a 12px icon; widen its hit area to 24px (WCAG 2.5.8) without
