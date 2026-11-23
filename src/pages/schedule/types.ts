@@ -11,6 +11,3 @@ export interface NewJobPathOptionsInterface {
 export type JobHandlerType = (job: JobListItemInterface) => void;
 
 export type MoveJobHandlerType = (variables: MoveJobVariablesInterface) => void;
-
-/** Starts a move unless the user declines an overlap; resolves whether it started. */
-export type MoveJobRequestType = (variables: MoveJobVariablesInterface) => Promise<boolean>;

@@ -1,7 +1,10 @@
 import type { CrewInterface, JobListItemInterface } from '@shared/types';
 import type { Dayjs } from 'dayjs';
 
-import type { MoveJobRequestType } from '../../types';
+import type { MoveJobVariablesInterface } from '@/api';
+
+/** Starts a move unless the user declines an overlap; resolves whether it started. */
+export type MoveJobRequestType = (variables: MoveJobVariablesInterface) => Promise<boolean>;
 
 export interface MoveJobModalPropsInterface {
   job: JobListItemInterface;

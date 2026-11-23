@@ -20,6 +20,7 @@ export { JobStatusOption } from './job-status-option';
 export { JobStatusTag } from './job-status-tag';
 export { ListSkeleton } from './list-skeleton';
 export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter-bar';
+export { MoveJobModal } from './move-job-modal';
 export { PageHeader } from './page-header';
 export { SearchInput } from './search-input';
 export { SectionCard } from './section-card';

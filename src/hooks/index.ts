@@ -22,6 +22,7 @@ export {
 export { type SetListParamsType, useListQueryParams } from './use-list-query-params';
 export { useMenuAutoFocus } from './use-menu-auto-focus';
 export { usePageHeadingFocus } from './use-page-heading-focus';
+export { type RequestJobMoveType, useRequestJobMove } from './use-request-job-move';
 export { useResetDemoData } from './use-reset-demo-data';
 export { useThemeMode } from './use-theme-mode';
 export { useToast } from './use-toast';
