@@ -3,10 +3,11 @@ import type { TeamInterface } from '@shared/types';
 
 import type { ActiveFilterChipInterface } from '@/components';
 import { JOB_PRIORITY_LABELS } from '@/constants';
+import { formatDateRange } from '@/helpers';
 import type { SetListParamsType } from '@/hooks';
 
 import { SORT_OPTIONS } from '../../constants';
-import { formatDateRange, getCrewLabel } from '../../helpers';
+import { getCrewLabel } from '../../helpers';
 
 /** Null when the list is sorted by a column that only the table offers. */
 export const getSortKey = (params: JobsListQueryType): string | null =>
