@@ -35,6 +35,11 @@ const INVOICE_NUMBER_SQL = 'CAST(SUBSTR(i.number, 5) AS INTEGER)';
 
 /** `{dir}` is replaced with ASC or DESC; the number breaks ties so pages never overlap. */
 export const INVOICE_SORT_SQL: Record<InvoicesListQueryType['sortBy'], string> = {
+  // What to collect from the longest overdue, what to send, then the payments from the latest.
+  unpaidFirst: `CASE i.status WHEN 'sent' THEN 1 WHEN 'draft' THEN 2 ELSE 3 END,
+    CASE WHEN i.status = 'sent' THEN i.due_date END,
+    CASE WHEN i.status = 'sent' THEN ${INVOICE_NUMBER_SQL} END,
+    i.paid_at DESC, ${INVOICE_NUMBER_SQL} DESC`,
   issueDate: 'i.issue_date {dir}',
   dueDate: 'i.due_date {dir}',
   number: `${INVOICE_NUMBER_SQL} {dir}`,

@@ -42,14 +42,14 @@ export const withSortOrder = (
       : column,
   );
 
-/** Table sorter → URL sort; clearing the sort returns to the default (newest first). */
+/** Table sorter → URL sort; clearing the sort returns to the default (unpaid first). */
 export const toSortParams = (
   sorter: SorterResult<InvoiceListItemInterface> | SorterResult<InvoiceListItemInterface>[],
 ): Pick<InvoicesListQueryType, 'sortBy' | 'sortOrder'> => {
   const activeSorter = Array.isArray(sorter) ? sorter[0] : sorter;
 
   if (!activeSorter?.order || !isSortField(activeSorter.columnKey)) {
-    return { sortBy: 'issueDate', sortOrder: 'desc' };
+    return { sortBy: 'unpaidFirst', sortOrder: 'desc' };
   }
 
   return {
@@ -111,8 +111,6 @@ export const getInvoiceColumns = (
     key: SORTABLE_COLUMNS.issueDate,
     title: 'Issued',
     sorter: true,
-    // The default sort: clearing it would bring the same order back, so it only changes direction.
-    sortDirections: ['descend', 'ascend', 'descend'],
     width: 130,
     render: (_, invoice) => formatDate(invoice.issueDate),
   },

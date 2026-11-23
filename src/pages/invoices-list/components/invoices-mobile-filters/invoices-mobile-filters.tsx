@@ -28,7 +28,7 @@ export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface
   };
 
   const handleSortChange = (key: string | null) => {
-    const option = SORT_OPTIONS.find((candidate) => candidate.key === key) ?? SORT_OPTIONS[0];
+    const option = SORT_OPTIONS.find((candidate) => candidate.key === key);
 
     if (option) {
       setParams({ sortBy: option.sortBy, sortOrder: option.sortOrder }, { replace: true });

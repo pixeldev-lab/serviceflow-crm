@@ -10,16 +10,19 @@ import { InvoicesTable } from './invoices-table';
 const setParams = vi.fn<SetListParamsType<InvoicesListQueryType>>();
 
 describe('InvoicesTable', () => {
-  // The default sort: clearing it would bring the same order back.
   it.each([
-    ['desc', 'asc'],
-    ['asc', 'desc'],
-  ])('turns the issue date from %s to %s', async (sortOrder, nextOrder) => {
+    [{}, { sortBy: 'issueDate', sortOrder: 'asc' }],
+    [
+      { sortBy: 'issueDate', sortOrder: 'asc' },
+      { sortBy: 'issueDate', sortOrder: 'desc' },
+    ],
+    [{ sortBy: 'issueDate' }, { sortBy: 'unpaidFirst', sortOrder: 'desc' }],
+  ])('turns the sort %o into %o by the Issued header', async (query, nextSort) => {
     const { user } = renderPage(
       <InvoicesTable
         invoices={[]}
         total={0}
-        params={invoicesListQuerySchema.parse({ sortOrder })}
+        params={invoicesListQuerySchema.parse(query)}
         setParams={setParams}
         onPageChange={vi.fn()}
         isFetching={false}
@@ -29,6 +32,6 @@ describe('InvoicesTable', () => {
 
     await user.click(screen.getByRole('columnheader', { name: /^Issued/ }));
 
-    expect(setParams).toHaveBeenLastCalledWith({ sortBy: 'issueDate', sortOrder: nextOrder });
+    expect(setParams).toHaveBeenLastCalledWith(nextSort);
   });
 });
