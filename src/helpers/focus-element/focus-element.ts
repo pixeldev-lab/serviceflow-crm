@@ -17,9 +17,14 @@ export const focusElementById = (id: string) => {
 export const focusElementIfLost = (id: string) => {
   window.setTimeout(() => {
     if (document.activeElement === document.body) {
-      const element = document.getElementById(id) ?? document.querySelector<HTMLElement>('main h1');
+      const element = document.getElementById(id);
 
-      element?.focus();
+      if (element) {
+        element.focus();
+      } else {
+        // The view keeps its place: the heading may be far above a scrolled list.
+        document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true });
+      }
     }
   }, DIALOG_CLOSE_MS);
 };
