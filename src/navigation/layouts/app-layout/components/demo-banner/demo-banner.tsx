@@ -1,10 +1,10 @@
 import { ExperimentOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 
+import { focusElementById } from '@/helpers';
 import { useGettingStarted } from '@/hooks';
 
 import { GETTING_STARTED_HEADING_ID } from '../../constants';
-import { focusElementById } from '../../helpers';
 
 import styles from './styles.module.css';
 import type { DemoBannerPropsInterface } from './types';

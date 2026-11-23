@@ -3,10 +3,11 @@ import { useCallback, useId, useState } from 'react';
 
 import { useCompanyQuery, useWorkspaceQuery } from '@/api';
 import { Illustration } from '@/components';
+import { focusElementById } from '@/helpers';
 import { GETTING_STARTED_STEPS, useGettingStarted } from '@/hooks';
 
 import { GETTING_STARTED_HEADING_ID } from '../../constants';
-import { focusElementById, labelDialogByHeading } from '../../helpers';
+import { labelDialogByHeading } from '../../helpers';
 
 import { STEP_ICONS } from './constants';
 import styles from './styles.module.css';

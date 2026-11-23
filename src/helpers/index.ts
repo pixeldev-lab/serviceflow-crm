@@ -1,5 +1,6 @@
 export { buildListPath } from './build-list-path';
 export { createZodRule } from './create-zod-rule';
+export { focusElementById, focusElementIfLost } from './focus-element';
 export { focusPageHeading } from './focus-page-heading';
 export { formatDate, formatDateTime, formatMonthYear, formatShortDay } from './format-date';
 export { formatDuration } from './format-duration';

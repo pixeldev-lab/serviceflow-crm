@@ -3,10 +3,11 @@ import { useEffect } from 'react';
 import { Link } from 'react-router';
 
 import { JobStatusControl } from '@/components';
+import { focusElementById } from '@/helpers';
 import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
-import { canDrag, focusElement, getCardLinkId } from '../../helpers';
+import { canDrag, getCardLinkId } from '../../helpers';
 import type { DraggedJobDataInterface } from '../../types';
 import { BoardCardContent } from '../board-card-content';
 import styles from './styles.module.css';
@@ -27,7 +28,7 @@ export const BoardCard = (props: BoardCardPropsInterface) => {
   useEffect(() => {
     if (focusJobIdRef.current === job.id) {
       focusJobIdRef.current = null;
-      focusElement(getCardLinkId(job.id));
+      focusElementById(getCardLinkId(job.id));
     }
   }, [focusJobIdRef, job.id]);
 

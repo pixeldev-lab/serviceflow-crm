@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 import { useChangeJobStatusMutation, useJobsBoardQuery, useTeamQuery } from '@/api';
 import { ErrorState, JobStatusTag, MoveJobModal } from '@/components';
 import { JOB_STATUS_LABELS } from '@/constants';
+import { focusElementById, focusElementIfLost } from '@/helpers';
 import { useDragSensors, useFitHeight, useRequestJobMove, useToast } from '@/hooks';
 
 import { MIN_BOARD_HEIGHT } from '../../constants';
@@ -16,8 +17,6 @@ import { BoardCardContent, BoardColumn } from './components';
 import { DRAG_INSTRUCTIONS, FOCUS_REQUEST_MS } from './constants';
 import {
   DRAG_ANNOUNCEMENTS,
-  focusElement,
-  focusElementIfLost,
   getCardLinkId,
   getBlockedMessage,
   getColumnStatus,
@@ -196,7 +195,7 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
           }}
           onClose={() => {
             setSchedulingJob(null);
-            focusElement(getCardLinkId(schedulingJob.id));
+            focusElementById(getCardLinkId(schedulingJob.id));
           }}
         />
       )}

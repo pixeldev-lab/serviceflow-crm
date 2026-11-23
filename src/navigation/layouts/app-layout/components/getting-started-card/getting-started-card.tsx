@@ -3,7 +3,7 @@ import { Button, Progress, Typography } from 'antd';
 import type { KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router';
 
-import { focusPageHeading } from '@/helpers';
+import { focusElementById, focusPageHeading } from '@/helpers';
 import {
   GETTING_STARTED_STEPS,
   type GettingStartedStepInterface,
@@ -15,7 +15,6 @@ import {
   GETTING_STARTED_CARD_ID,
   GETTING_STARTED_HEADING_ID,
 } from '../../constants';
-import { focusElementById } from '../../helpers';
 import styles from './styles.module.css';
 
 /**

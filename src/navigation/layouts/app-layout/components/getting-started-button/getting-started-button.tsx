@@ -2,6 +2,7 @@ import { CheckCircleOutlined, RocketOutlined } from '@ant-design/icons';
 import { Badge, Button } from 'antd';
 
 import { HoverTooltip } from '@/components';
+import { focusElementById } from '@/helpers';
 import { useGettingStarted } from '@/hooks';
 
 import {
@@ -9,7 +10,6 @@ import {
   GETTING_STARTED_CARD_ID,
   GETTING_STARTED_HEADING_ID,
 } from '../../constants';
-import { focusElementById } from '../../helpers';
 import styles from './styles.module.css';
 import type { GettingStartedButtonPropsInterface } from './types';
 

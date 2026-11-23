@@ -39,13 +39,6 @@ export const isFocusLost = (container: HTMLElement | null): boolean => {
   );
 };
 
-/** Focuses an element after the current render (it may appear only with this state change). */
-export const focusElementById = (id: string): void => {
-  window.setTimeout(() => {
-    document.getElementById(id)?.focus();
-  });
-};
-
 /**
  * Ref callback for a dialog heading drawn in the body: names the dialog by it. antd sets
  * `aria-labelledby` only for its own `title` prop.
