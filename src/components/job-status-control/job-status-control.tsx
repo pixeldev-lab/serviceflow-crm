@@ -1,3 +1,4 @@
+import { getJobStatusChangeError } from '@shared/helpers';
 import type { JobStatusType } from '@shared/types';
 import type { MenuProps } from 'antd';
 import { Dropdown } from 'antd';
@@ -14,15 +15,25 @@ import type { JobStatusControlPropsInterface } from './types';
 
 /** Status tag that opens the allowed status changes; the change shows at once. */
 export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
-  const { jobId, status, hasCrew, excludedStatuses } = props;
+  const { jobId, status, hasCrew, excludedStatuses, onScheduleRequest, onStatusChange } = props;
   const toast = useToast();
   const { mutateAsync } = useChangeJobStatusMutation();
   const { autoFocus, onTriggerClick } = useMenuAutoFocus();
-  const items = getStatusMenuItems(status, hasCrew, excludedStatuses);
+  const items = getStatusMenuItems(status, hasCrew, excludedStatuses, Boolean(onScheduleRequest));
 
   const handleMenuClick: MenuProps['onClick'] = ({ key, domEvent }) => {
     domEvent.stopPropagation();
     const next = key as JobStatusType;
+
+    if (getJobStatusChangeError(status, next, hasCrew) === 'needs_crew') {
+      // The same key press would also activate the button the opened dialog focuses.
+      domEvent.preventDefault();
+      onScheduleRequest?.();
+
+      return;
+    }
+
+    onStatusChange?.(next);
 
     // The new status may take the job out of this view, so the control can unmount before the
     // answer; per-call `mutate` callbacks would be lost with it.

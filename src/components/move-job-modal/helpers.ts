@@ -7,20 +7,33 @@ import { JOB_STATUS_LABELS } from '@/constants';
 import { UNASSIGNED_VALUE } from './constants';
 import type { CrewOptionInterface, MoveJobFormValuesInterface } from './types';
 
-export const getInitialValues = (job: JobListItemInterface): MoveJobFormValuesInterface => ({
+export const getInitialValues = (
+  job: JobListItemInterface,
+  isScheduling: boolean,
+): MoveJobFormValuesInterface => ({
   scheduledDate: dayjs(job.scheduledDate),
-  crewId: job.crewId ?? UNASSIGNED_VALUE,
+  crewId: isScheduling ? undefined : (job.crewId ?? UNASSIGNED_VALUE),
 });
 
-/** Crews, then Unassigned — disabled with the reason when the job needs a crew. */
+/**
+ * Crews, then Unassigned — disabled with the reason when the job needs a crew, left out when a
+ * crew has to be chosen.
+ */
 export const getCrewOptions = (
   crews: CrewInterface[],
   status: JobStatusType,
+  isScheduling: boolean,
 ): CrewOptionInterface[] => {
   const needsCrew = getJobMoveError(status, null) === 'needs_crew';
 
+  const options = crews.map((crew) => ({ value: crew.id, label: crew.name }));
+
+  if (isScheduling) {
+    return options;
+  }
+
   return [
-    ...crews.map((crew) => ({ value: crew.id, label: crew.name })),
+    ...options,
     {
       value: UNASSIGNED_VALUE,
       label: needsCrew
@@ -33,7 +46,7 @@ export const getCrewOptions = (
 
 export const toScheduleInput = (values: MoveJobFormValuesInterface) => ({
   scheduledDate: values.scheduledDate?.format('YYYY-MM-DD') ?? '',
-  crewId: values.crewId === UNASSIGNED_VALUE ? null : values.crewId,
+  crewId: values.crewId === UNASSIGNED_VALUE ? null : (values.crewId ?? null),
 });
 
 export const isUnchanged = (

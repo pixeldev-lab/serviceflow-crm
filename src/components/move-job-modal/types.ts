@@ -9,6 +9,8 @@ export type MoveJobRequestType = (variables: MoveJobVariablesInterface) => Promi
 export interface MoveJobModalPropsInterface {
   job: JobListItemInterface;
   crews: CrewInterface[];
+  /** Schedules a new job that has no crew yet: the crew must be chosen. */
+  isScheduling?: boolean;
   /** Asks about crew overlaps first; the dialog stays open when the user declines. */
   onMove: MoveJobRequestType;
   onClose: () => void;
@@ -16,8 +18,8 @@ export interface MoveJobModalPropsInterface {
 
 export interface MoveJobFormValuesInterface {
   scheduledDate: Dayjs | null;
-  /** A crew id or `UNASSIGNED_VALUE`. */
-  crewId: string;
+  /** A crew id or `UNASSIGNED_VALUE`; undefined until a crew is chosen for a new job. */
+  crewId?: string;
 }
 
 export interface CrewOptionInterface {

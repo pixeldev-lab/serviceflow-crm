@@ -3,19 +3,23 @@ import { DatePicker, Form, Modal, Select, Typography } from 'antd';
 
 import { getTimeRange, preventEnterSubmit, showFormErrors, toZodFieldErrors } from '@/helpers';
 
-import { MOVE_JOB_DATE_RULE, MOVE_JOB_FORM_ID } from './constants';
+import { MOVE_JOB_CREW_RULE, MOVE_JOB_DATE_RULE, MOVE_JOB_FORM_ID } from './constants';
 import { getCrewOptions, getInitialValues, isUnchanged, toScheduleInput } from './helpers';
 import styles from './styles.module.css';
 import type { MoveJobFormValuesInterface, MoveJobModalPropsInterface } from './types';
 
-/** "Move to…": another day and crew for a job; the start time is kept. Mounted only while open. */
+/**
+ * "Move to…": another day and crew for a job; the start time is kept. Also schedules a new job
+ * (`isScheduling`). Mounted only while open.
+ */
 export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
-  const { job, crews, onMove, onClose } = props;
+  const { job, crews, isScheduling = false, onMove, onClose } = props;
   const [form] = Form.useForm<MoveJobFormValuesInterface>();
-  const initialValues = getInitialValues(job);
+  const initialValues = getInitialValues(job, isScheduling);
   const values = Form.useWatch([], form) ?? initialValues;
-  const crewOptions = getCrewOptions(crews, job.status);
-  const willBeScheduled = job.status === 'new' && values.crewId !== initialValues.crewId;
+  const crewOptions = getCrewOptions(crews, job.status, isScheduling);
+  const willBeScheduled =
+    !isScheduling && job.status === 'new' && values.crewId !== initialValues.crewId;
 
   const handleSubmit = async () => {
     // Read every value from the store: onFinish only passes rendered fields.
@@ -42,12 +46,12 @@ export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
   return (
     <Modal
       open
-      title={`Move job #${job.number}`}
-      okText="Move"
+      title={`${isScheduling ? 'Schedule' : 'Move'} job #${job.number}`}
+      okText={isScheduling ? 'Schedule' : 'Move'}
       okButtonProps={{
         htmlType: 'submit',
         form: MOVE_JOB_FORM_ID,
-        disabled: isUnchanged(values, initialValues),
+        disabled: !isScheduling && isUnchanged(values, initialValues),
       }}
       onCancel={onClose}
       width={420}
@@ -80,10 +84,11 @@ export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
         <Form.Item
           name="crewId"
           label="Crew"
+          rules={[MOVE_JOB_CREW_RULE]}
           required
           extra={willBeScheduled ? 'The job will be scheduled for this crew.' : undefined}
         >
-          <Select options={crewOptions} />
+          <Select options={crewOptions} placeholder="Choose a crew" />
         </Form.Item>
       </Form>
     </Modal>
