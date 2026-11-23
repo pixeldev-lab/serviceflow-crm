@@ -126,8 +126,8 @@ export const JobsListPage = () => {
       title="No jobs match your filters"
       description={
         isBoard
-          ? 'Try another crew, priority or date range.'
-          : 'Try another status, crew or date range.'
+          ? 'Try a different search, crew, priority or date range.'
+          : 'Try a different search, status, crew or date range.'
       }
       action={<Button onClick={resetFilters}>Clear filters</Button>}
     />

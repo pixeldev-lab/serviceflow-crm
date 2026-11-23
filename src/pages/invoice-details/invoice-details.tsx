@@ -73,7 +73,11 @@ export const InvoiceDetailsPage = () => {
             <span className={styles.subtitle}>
               <span>{client.name}</span>
               <span>{formatMoney(invoice.totalCents)}</span>
-              <span>Due {formatDate(invoice.dueDate)}</span>
+              <span>
+                {invoice.paidAt
+                  ? `Paid ${formatDate(invoice.paidAt)}`
+                  : `Due ${formatDate(invoice.dueDate)}`}
+              </span>
             </span>
           }
           extra={<InvoiceActions details={details} />}

@@ -36,7 +36,9 @@ export const JobInvoiceCard = (props: JobInvoiceCardPropsInterface) => {
         </div>
       ) : (
         <Typography.Text type="secondary">
-          An invoice can be created once the job is completed.
+          {jobStatus === 'cancelled'
+            ? 'Cancelled jobs are not invoiced.'
+            : 'An invoice can be created once the job is completed.'}
         </Typography.Text>
       )}
     </Card>

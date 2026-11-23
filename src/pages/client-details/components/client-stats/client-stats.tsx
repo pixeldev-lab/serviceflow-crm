@@ -1,15 +1,14 @@
 import { Card, Typography } from 'antd';
 
-import { formatDate, formatMoney } from '@/helpers';
+import { formatMoney } from '@/helpers';
 
+import { getVisitStat } from './helpers';
 import styles from './styles.module.css';
 import type { ClientStatsPropsInterface } from './types';
 
 export const ClientStats = (props: ClientStatsPropsInterface) => {
   const { stats } = props;
-  const upcoming = stats.nextJobDate
-    ? { label: 'Next job', value: formatDate(stats.nextJobDate) }
-    : { label: 'Last job', value: stats.lastJobDate ? formatDate(stats.lastJobDate) : '—' };
+  const visit = getVisitStat(stats);
 
   return (
     <div className={styles.grid}>
@@ -41,12 +40,10 @@ export const ClientStats = (props: ClientStatsPropsInterface) => {
         </Typography.Text>
       </Card>
       <Card className={styles.stat}>
-        <Typography.Text type="secondary">{upcoming.label}</Typography.Text>
-        <span className={styles.value}>{upcoming.value}</span>
+        <Typography.Text type="secondary">{visit.label}</Typography.Text>
+        <span className={styles.value}>{visit.value}</span>
         <Typography.Text type="secondary" className={styles.hint}>
-          {stats.nextJobDate && stats.lastJobDate
-            ? `Last ${formatDate(stats.lastJobDate)}`
-            : 'Scheduled work'}
+          {visit.hint}
         </Typography.Text>
       </Card>
     </div>

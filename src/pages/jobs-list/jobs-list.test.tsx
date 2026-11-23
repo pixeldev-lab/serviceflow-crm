@@ -168,7 +168,9 @@ describe('JobsListPage board', () => {
     renderJobs('/jobs/board?search=zzz');
 
     expect(await screen.findByText('No jobs match your filters')).toBeInTheDocument();
-    expect(screen.getByText('Try another crew, priority or date range.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Try a different search, crew, priority or date range.'),
+    ).toBeInTheDocument();
   });
 
   it('keeps the filters but not the status when the view changes', async () => {
