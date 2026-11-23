@@ -1,5 +1,6 @@
 /**
- * Generates the demo template as SQL (tpl_* tables) with dates stored as offsets from today.
+ * Generates the demo template as SQL (tpl_* tables) with dates stored as working-day offsets
+ * from today.
  * Usage: node scripts/generate-seed/generate-seed.ts
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -18,6 +19,7 @@ import {
   COMPANY_PROFILE,
   CREW_MEMBERS,
   CREWS,
+  MINUTES_PER_DAY,
   OUTPUT_FILE,
   RANDOM_SEED,
   SERVICES,
@@ -27,6 +29,7 @@ import {
   createRandom,
   formatPhone,
   getStartOfTodayUtc,
+  getWorkingDate,
   toSlug,
 } from './helpers.ts';
 
@@ -220,6 +223,12 @@ console.log(
 );
 console.log(
   'Overdue invoices:',
-  invoices.filter((invoice) => invoice.status === 'sent' && invoice.dueDay < 0).length,
+  invoices.filter(
+    (invoice) =>
+      invoice.status === 'sent' &&
+      getWorkingDate(today, invoice.issueDay).getTime() +
+        COMPANY_PROFILE.paymentTermsDays * MINUTES_PER_DAY * 60_000 <
+        today.getTime(),
+  ).length,
 );
 console.log('Jobs today:', jobs.filter((job) => job.scheduledDay === 0).length);

@@ -20,8 +20,12 @@ import type {
 
 const SECOND_PROPERTY_LABELS = ['Rental house', 'Lake house', "Parents' home"];
 
+/** Working days since a client was added: before any of their jobs, at most 2.5 years ago. */
+const CLIENT_AGE_DAYS: [number, number] = [165, 640];
+
 const getCreatedMinute = (random: RandomInterface): number =>
-  -random.int(200, 900) * MINUTES_PER_DAY + random.int(9 * 60, 17 * 60);
+  -random.int(CLIENT_AGE_DAYS[0], CLIENT_AGE_DAYS[1]) * MINUTES_PER_DAY +
+  random.int(9 * 60, 17 * 60);
 
 export const buildClients = (random: RandomInterface): ClientsResultInterface => {
   const clients: ClientSeedInterface[] = [];

@@ -10,6 +10,12 @@ export type SqlValueType = string | number | null;
 
 export type SqlRowType = Record<string, SqlValueType>;
 
+export type GeneratorType<T> = () => T;
+
+export type KeyGetterType<T, K> = (value: T) => K;
+
+export type WeightGetterType<T> = (item: T) => number;
+
 export interface RandomInterface {
   next: () => number;
   int: (min: number, max: number) => number;
@@ -99,6 +105,24 @@ export interface StatusHistoryEntrySeedInterface {
   minute: number;
 }
 
+/** What is done for whom and when; the crew, the time and the history are added by `buildJobs`. */
+export interface JobPlanInterface {
+  day: number;
+  service: ServiceSeedInterface;
+  client: ClientSeedInterface;
+  property: PropertySeedInterface;
+  lineItems: LineItemSeedInterface[];
+  totalCents: number;
+  isCancelled: boolean;
+}
+
+export interface JobSlotInterface {
+  plan: JobPlanInterface;
+  crewId: string;
+  startMinute: number;
+  durationMinutes: number;
+}
+
 export interface JobSeedInterface {
   id: string;
   number: number;
@@ -143,6 +167,13 @@ export interface ActivitySeedInterface {
   entityId: string;
   message: string;
   createdMinute: number;
+}
+
+export interface JobsContextInterface {
+  random: RandomInterface;
+  today: Date;
+  clients: ClientSeedInterface[];
+  properties: PropertySeedInterface[];
 }
 
 export interface ClientsResultInterface {

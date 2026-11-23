@@ -1,5 +1,11 @@
-import { INSERT_CHUNK_SIZE, MINUTES_PER_DAY } from './constants.ts';
-import type { RandomInterface, SqlRowType, SqlValueType } from './types.ts';
+import { INSERT_CHUNK_SIZE, MINUTES_PER_DAY, WORKING_DAYS_PER_WEEK } from './constants.ts';
+import type {
+  GeneratorType,
+  KeyGetterType,
+  RandomInterface,
+  SqlRowType,
+  SqlValueType,
+} from './types.ts';
 
 /** Deterministic PRNG (mulberry32), so the template is identical on every run. */
 export const createRandom = (seed: number): RandomInterface => {
@@ -55,9 +61,24 @@ export const toSlug = (value: string): string =>
 
 export const formatPhone = (lineNumber: number): string => `(512) 555-${padNumber(lineNumber, 4)}`;
 
-/** Calendar date of a day offset, relative to the generation date (UTC). */
-export const getDateForDay = (today: Date, day: number): Date =>
-  new Date(today.getTime() + day * MINUTES_PER_DAY * 60_000);
+/**
+ * Date of a working-day offset (0 = today, even on a weekend), as the Worker computes it when a
+ * workspace is cloned on `today`.
+ */
+export const getWorkingDate = (today: Date, day: number): Date => {
+  const weekday = (today.getUTCDay() + 6) % 7;
+
+  if (day === 0) {
+    return today;
+  }
+
+  // Seen from a weekend, the previous working day is Friday and the next one is Monday.
+  const workingDay = Math.min(weekday, day > 0 ? 4 : 5) + day;
+  const week = Math.floor(workingDay / WORKING_DAYS_PER_WEEK);
+  const calendarDays = week * 7 + (workingDay - week * WORKING_DAYS_PER_WEEK) - weekday;
+
+  return new Date(today.getTime() + calendarDays * MINUTES_PER_DAY * 60_000);
+};
 
 export const getStartOfTodayUtc = (): Date => {
   const now = new Date();
@@ -108,13 +129,18 @@ export const buildInsertStatements = (table: string, rows: SqlRowType[]): string
   return statements;
 };
 
-/** Calls `generate` until it returns a value that is not in `used`, then remembers it. */
-export const generateUnique = <T>(used: Set<T>, generate: () => T): T => {
+/** Calls `generate` until the key of its value is not in `used`, then remembers the key. */
+export const generateUniqueBy = <T, K>(
+  used: Set<K>,
+  generate: GeneratorType<T>,
+  getKey: KeyGetterType<T, K>,
+): T => {
   for (let attempt = 0; attempt < 1_000; attempt += 1) {
     const value = generate();
+    const key = getKey(value);
 
-    if (!used.has(value)) {
-      used.add(value);
+    if (!used.has(key)) {
+      used.add(key);
 
       return value;
     }
@@ -122,3 +148,6 @@ export const generateUnique = <T>(used: Set<T>, generate: () => T): T => {
 
   throw new Error('Could not generate a unique value');
 };
+
+export const generateUnique = <T>(used: Set<T>, generate: GeneratorType<T>): T =>
+  generateUniqueBy(used, generate, (value) => value);

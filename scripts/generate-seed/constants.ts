@@ -12,12 +12,24 @@ export const OUTPUT_FILE = '.wrangler/seed/template.sql';
 
 export const MINUTES_PER_DAY = 24 * 60;
 
-/** Template window: jobs from ~6 months ago up to 2 weeks ahead. */
-export const PAST_DAYS = 182;
-export const FUTURE_DAYS = 14;
+/**
+ * All day offsets in the template are working days (Mon–Fri) from today; the Worker turns them
+ * into dates when it clones the template (worker/services/workspace/template-dates.ts).
+ */
+export const WORKING_DAYS_PER_WEEK = 5;
 
-/** Completed and in-progress jobs of the last N days have before/after photos. */
-export const JOB_PHOTOS_MAX_AGE_DAYS = 60;
+/**
+ * Template window: 29 weeks back (the six months of the revenue chart plus the time until the
+ * first of them are paid) and two weeks ahead.
+ */
+export const PAST_WEEKS = 29;
+
+/** Completed and in-progress jobs of the last N working days (2 months) have before/after photos. */
+export const JOB_PHOTOS_MAX_AGE_DAYS = 43;
+
+/** Jobs of today and of each of the next working days; the rest of the jobs are in the past. */
+export const TODAY_JOBS = 4;
+export const UPCOMING_JOBS_PER_DAY = [4, 4, 4, 4, 4, 3, 3, 3, 3, 3] as const;
 
 export const TARGET_COUNTS = {
   residentialClients: 30,
@@ -25,6 +37,21 @@ export const TARGET_COUNTS = {
   jobs: 180,
   activities: 30,
 } as const;
+
+/** Completed work of an average week before tax: $20–30k of payments per month. */
+export const WEEK_REVENUE_CENTS = 560_000;
+
+/** How much a busy or slow season moves the weekly jobs and revenue (0 = not at all). */
+export const SEASON_JOBS_SHARE = 0.5;
+export const SEASON_REVENUE_SHARE = 0.1;
+
+/** One job never makes a month on its own. */
+export const MAX_JOB_TOTAL_CENTS = 350_000;
+
+/** Random sets of jobs tried per week; the one closest to the weekly revenue is kept. */
+export const WEEK_PLAN_ATTEMPTS = 60;
+
+export const CANCELLED_SHARE = 0.07;
 
 /** Rows per INSERT statement, keeps statements small for remote D1 imports. */
 export const INSERT_CHUNK_SIZE = 25;
