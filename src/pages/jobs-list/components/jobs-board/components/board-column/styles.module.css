@@ -1,7 +1,9 @@
 .column {
+  /* Keeps the visually hidden count text inside, or it would widen the page. */
   position: relative;
   display: flex;
-  flex: 1 0 200px;
+  /* Narrower cards break their number, title and amount lines. Five fit from ~1366 px. */
+  flex: 1 0 196px;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
@@ -14,9 +16,7 @@
 .header {
   display: flex;
   flex: none;
-  gap: 8px;
   align-items: center;
-  justify-content: space-between;
   min-height: 44px;
   padding: 8px 12px;
 }
@@ -43,7 +43,7 @@
 .body {
   flex: 1;
   min-height: 0;
-  padding: 2px 8px 8px;
+  padding: 2px 6px 6px;
   overflow-y: auto;
   overscroll-behavior: contain;
   transition: opacity 0.2s;
@@ -75,36 +75,6 @@
   padding: 16px 8px;
   font-size: 13px;
   text-align: center;
-}
-
-/* Collapsed: the whole strip is the button. */
-.collapsed {
-  flex: 0 0 44px;
-}
-
-.collapsed .header {
-  flex: 1;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  padding: 8px 4px;
-}
-
-.collapsed .heading {
-  writing-mode: vertical-rl;
-}
-
-.collapsed .toggle::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-}
-
-.collapsed .toggle {
-  position: static;
-}
-
-.collapsed:hover {
-  background: var(--sf-color-fill-tertiary);
 }
 
 /* Drop states, the same as on the schedule grid. */

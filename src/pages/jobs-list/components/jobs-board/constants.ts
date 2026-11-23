@@ -1,7 +1,5 @@
 import type { JobStatusType } from '@shared/types';
 
-export const CANCELLED_TOGGLE_ID = 'board-cancelled-toggle';
-
 /** How long a moved card may take to appear in its new column and get the focus. */
 export const FOCUS_REQUEST_MS = 1000;
 

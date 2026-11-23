@@ -1,7 +1,7 @@
 /* Columns share the width and scroll sideways together when they do not fit. */
 .columns {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   overflow-x: auto;
 }
 

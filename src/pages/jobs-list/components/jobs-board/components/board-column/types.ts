@@ -11,10 +11,6 @@ export interface BoardColumnPropsInterface {
   /** The job being dragged, null when nothing is. */
   draggedJob: JobListItemInterface | null;
   focusJobIdRef: RefObject<string | null>;
-  /** A narrow strip with the count only; it still takes drops. */
-  isCollapsed: boolean;
-  /** Present on a column that can be collapsed. */
-  onToggle?: VoidFunction;
   onScheduleRequest: JobHandlerType;
   onStatusChange: JobStatusHandlerType;
 }

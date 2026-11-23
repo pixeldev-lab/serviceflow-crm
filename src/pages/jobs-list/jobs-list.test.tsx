@@ -71,9 +71,9 @@ beforeEach(() => {
 });
 
 describe('JobsListPage board', () => {
-  it('shows a column per status and keeps the cancelled one closed', async () => {
+  it('shows a column per status', async () => {
     jobs = [...jobs, createJobListItem({ id: 'job_x', title: 'Old job', status: 'cancelled' })];
-    const { user } = renderJobs('/jobs/board');
+    renderJobs('/jobs/board');
 
     expect(
       within(await findColumn('New 1 job')).getByRole('link', { name: 'Sod installation' }),
@@ -81,14 +81,9 @@ describe('JobsListPage board', () => {
     expect(await findColumn('Scheduled 1 job')).toBeInTheDocument();
     expect(await findColumn('In progress 0 jobs')).toHaveTextContent('No jobs in progress');
     expect(await findColumn('Completed 0 jobs')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Old job' })).not.toBeInTheDocument();
-
-    const toggle = screen.getByRole('button', { name: 'Show cancelled jobs' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await user.click(toggle);
-
-    expect(await screen.findByRole('link', { name: 'Old job' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Hide cancelled jobs' })).toHaveFocus();
+    expect(
+      within(await findColumn('Cancelled 1 job')).getByRole('link', { name: 'Old job' }),
+    ).toBeInTheDocument();
   });
 
   it('moves the card and the focus to the new column from the status menu', async () => {

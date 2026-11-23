@@ -1,13 +1,11 @@
-import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { useDroppable } from '@dnd-kit/core';
-import { Button, Skeleton, Typography } from 'antd';
-import { useEffect, useId } from 'react';
+import { Skeleton, Typography } from 'antd';
+import { useId } from 'react';
 
-import { ErrorState, HoverTooltip, InfiniteScrollFooter, JobStatusTag } from '@/components';
-import { JOB_STATUS_LABELS } from '@/constants';
+import { ErrorState, InfiniteScrollFooter, JobStatusTag } from '@/components';
 import { pluralize } from '@/helpers';
 
-import { CANCELLED_TOGGLE_ID, EMPTY_COLUMN_LABELS } from '../../constants';
+import { EMPTY_COLUMN_LABELS } from '../../constants';
 import { getDropAction } from '../../helpers';
 import type { BoardColumnDataInterface } from '../../types';
 import { BoardCard } from '../board-card';
@@ -17,31 +15,13 @@ import type { BoardColumnPropsInterface } from './types';
 
 /** Jobs of one status: a list that loads more while it scrolls, and a drop target. */
 export const BoardColumn = (props: BoardColumnPropsInterface) => {
-  const {
-    status,
-    query,
-    draggedJob,
-    focusJobIdRef,
-    isCollapsed,
-    onToggle,
-    onScheduleRequest,
-    onStatusChange,
-  } = props;
+  const { status, query, draggedJob, focusJobIdRef, onScheduleRequest, onStatusChange } = props;
   const headingId = useId();
   const data: BoardColumnDataInterface = { status };
-  const { setNodeRef, node, isOver } = useDroppable({ id: status, data });
-  const label = JOB_STATUS_LABELS[status];
+  const { setNodeRef, isOver } = useDroppable({ id: status, data });
   const jobs = query.data?.pages.flatMap((page) => page.items) ?? [];
   const total = query.data?.pages[0]?.total;
   const isDimmed = query.isPlaceholderData;
-  const isCollapsible = Boolean(onToggle);
-
-  // An opened column may start outside the visible part of the board.
-  useEffect(() => {
-    if (isCollapsible && !isCollapsed) {
-      node.current?.scrollIntoView({ block: 'nearest', inline: 'end' });
-    }
-  }, [isCollapsed, isCollapsible, node]);
 
   const dropClassName = (() => {
     const action = draggedJob ? getDropAction(draggedJob, status) : 'none';
@@ -56,8 +36,6 @@ export const BoardColumn = (props: BoardColumnPropsInterface) => {
 
     return `${styles.allowed} ${isOver ? styles.dropTarget : ''}`;
   })();
-
-  const toggleLabel = `${isCollapsed ? 'Show' : 'Hide'} ${label.toLowerCase()} jobs`;
 
   const renderBody = () => {
     if (query.isPending) {
@@ -126,7 +104,7 @@ export const BoardColumn = (props: BoardColumnPropsInterface) => {
   return (
     <section
       ref={setNodeRef}
-      className={`${styles.column} ${isCollapsed ? styles.collapsed : ''} ${dropClassName}`}
+      className={`${styles.column} ${dropClassName}`}
       aria-labelledby={headingId}
       aria-busy={isDimmed || query.isPending}
     >
@@ -139,24 +117,8 @@ export const BoardColumn = (props: BoardColumnPropsInterface) => {
             </span>
           )}
         </h2>
-        {onToggle && (
-          <HoverTooltip title={toggleLabel}>
-            <Button
-              id={CANCELLED_TOGGLE_ID}
-              type="text"
-              size="small"
-              className={styles.toggle}
-              icon={isCollapsed ? <LeftOutlined /> : <RightOutlined />}
-              aria-label={toggleLabel}
-              aria-expanded={!isCollapsed}
-              onClick={onToggle}
-            />
-          </HoverTooltip>
-        )}
       </header>
-      {!isCollapsed && (
-        <div className={`${styles.body} ${isDimmed ? styles.dimmed : ''}`}>{renderBody()}</div>
-      )}
+      <div className={`${styles.body} ${isDimmed ? styles.dimmed : ''}`}>{renderBody()}</div>
     </section>
   );
 };

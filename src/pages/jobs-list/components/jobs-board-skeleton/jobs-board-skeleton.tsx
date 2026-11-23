@@ -30,7 +30,6 @@ export const JobsBoardSkeleton = () => {
           ))}
         </div>
       ))}
-      <div className={styles.strip} />
     </div>
   );
 };

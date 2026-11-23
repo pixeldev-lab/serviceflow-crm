@@ -13,7 +13,7 @@ import { useDragSensors, useFitHeight, useRequestJobMove, useToast } from '@/hoo
 import { MIN_BOARD_HEIGHT } from '../../constants';
 import { JobsBoardSkeleton } from '../jobs-board-skeleton';
 import { BoardCardContent, BoardColumn } from './components';
-import { CANCELLED_TOGGLE_ID, DRAG_INSTRUCTIONS, FOCUS_REQUEST_MS } from './constants';
+import { DRAG_INSTRUCTIONS, FOCUS_REQUEST_MS } from './constants';
 import {
   DRAG_ANNOUNCEMENTS,
   focusElement,
@@ -42,7 +42,6 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
   const [draggedJob, setDraggedJob] = useState<JobListItemInterface | null>(null);
   // The new job whose crew and day are being chosen.
   const [schedulingJob, setSchedulingJob] = useState<JobListItemInterface | null>(null);
-  const [isCancelledShown, setIsCancelledShown] = useState(false);
   // A card moved with its status button takes the focus along to its new column.
   const focusJobIdRef = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -116,15 +115,6 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
     }
   };
 
-  const handleStatusChange = (job: JobListItemInterface, status: JobStatusType) => {
-    if (status === 'cancelled' && !isCancelledShown) {
-      // The card goes into the closed strip; its button takes the focus instead.
-      focusElement(CANCELLED_TOGGLE_ID);
-    } else {
-      requestFocus(job.id);
-    }
-  };
-
   const content = (() => {
     if (queries.every((query) => query.isPending)) {
       return <JobsBoardSkeleton />;
@@ -154,12 +144,8 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
             query={columns[status]}
             draggedJob={draggedJob}
             focusJobIdRef={focusJobIdRef}
-            isCollapsed={status === 'cancelled' && !isCancelledShown}
-            onToggle={
-              status === 'cancelled' ? () => setIsCancelledShown(!isCancelledShown) : undefined
-            }
             onScheduleRequest={handleScheduleRequest}
-            onStatusChange={handleStatusChange}
+            onStatusChange={(job) => requestFocus(job.id)}
           />
         ))}
       </div>

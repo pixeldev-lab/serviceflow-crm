@@ -1,18 +1,18 @@
 /* Same column widths as the board. */
 .root {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   overflow: hidden;
 }
 
 .column {
   display: flex;
-  flex: 1 0 200px;
+  flex: 1 0 196px;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
   overflow: hidden;
-  padding: 10px 8px 8px;
+  padding: 10px 6px 6px;
   background: var(--sf-color-fill-quaternary);
   border: 1px solid var(--sf-color-border-secondary);
   border-radius: var(--sf-border-radius-lg);
@@ -23,11 +23,4 @@
   background: var(--sf-color-bg-container);
   border: 1px solid var(--sf-color-border-secondary);
   border-radius: var(--sf-border-radius);
-}
-
-.strip {
-  flex: 0 0 44px;
-  background: var(--sf-color-fill-quaternary);
-  border: 1px solid var(--sf-color-border-secondary);
-  border-radius: var(--sf-border-radius-lg);
 }
