@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { type ReactElement, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
@@ -96,5 +96,16 @@ describe('JobStatusControl', () => {
     await screen.findByRole('menu');
 
     expect(trigger).toHaveFocus();
+  });
+
+  it('moves focus into the menu on the first opening with the keyboard', async () => {
+    const { user } = renderControl(<JobStatusControl jobId="job_1" status="scheduled" hasCrew />);
+
+    screen.getByRole('button', { name: /^Status: Scheduled/ }).focus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => {
+      expect(screen.getByRole('menuitem', { name: 'Mark as In progress' })).toHaveFocus();
+    });
   });
 });

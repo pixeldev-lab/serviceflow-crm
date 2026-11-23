@@ -34,7 +34,6 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
   const handleTriggerClick = (event: MouseEvent) => {
     // A row or card around the control must not open the job.
     event.stopPropagation();
-    onTriggerClick(event);
   };
 
   if (items.length === 0) {
@@ -47,6 +46,7 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
       <button
         type="button"
         className={styles.trigger}
+        onClickCapture={onTriggerClick}
         onClick={handleTriggerClick}
         aria-label={`Status: ${JOB_STATUS_LABELS[status]}. Change status`}
       >

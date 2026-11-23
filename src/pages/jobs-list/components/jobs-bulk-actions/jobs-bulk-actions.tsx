@@ -80,7 +80,7 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
           icon={<TeamOutlined />}
           loading={isPending}
           size={isCompact ? 'middle' : undefined}
-          onClick={crewMenuFocus.onTriggerClick}
+          onClickCapture={crewMenuFocus.onTriggerClick}
         >
           Assign crew <DownOutlined className={styles.caret} />
         </Button>
@@ -90,7 +90,7 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
         trigger={['click']}
         autoFocus={statusMenuFocus.autoFocus}
       >
-        <Button loading={isPending} onClick={statusMenuFocus.onTriggerClick}>
+        <Button loading={isPending} onClickCapture={statusMenuFocus.onTriggerClick}>
           Change status <DownOutlined className={styles.caret} />
         </Button>
       </Dropdown>

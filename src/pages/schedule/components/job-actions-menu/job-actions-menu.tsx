@@ -51,7 +51,7 @@ export const JobActionsMenu = (props: JobActionsMenuPropsInterface) => {
         icon={<MoreOutlined />}
         className={`${styles.trigger} ${className ?? ''}`}
         aria-label={`Actions for job #${job.number}`}
-        onClick={onTriggerClick}
+        onClickCapture={onTriggerClick}
       />
     </Dropdown>
   );
