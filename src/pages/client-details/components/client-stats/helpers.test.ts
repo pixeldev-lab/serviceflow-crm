@@ -1,5 +1,5 @@
 import type { ClientStatsInterface } from '@shared/types';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getVisitStat } from './helpers';
 
@@ -25,6 +25,13 @@ describe('getVisitStat', () => {
       value: 'Nov 17, 2026',
       hint: 'No upcoming jobs',
     });
+  });
+
+  it('does not call today’s job the end of the plan', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-17T09:00:00Z') });
+
+    expect(getVisitStat(createStats(null, '2026-11-17')).hint).toBe('Today');
+    vi.useRealTimers();
   });
 
   it('has no date without jobs', () => {

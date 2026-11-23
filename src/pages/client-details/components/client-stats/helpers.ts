@@ -1,3 +1,4 @@
+import { getTodayUtc } from '@shared/helpers';
 import type { ClientStatsInterface } from '@shared/types';
 
 import { formatDate } from '@/helpers';
@@ -16,7 +17,14 @@ export const getVisitStat = (stats: ClientStatsInterface): VisitStatInterface =>
     };
   }
 
-  return lastJobDate
-    ? { label: 'Last job', value: formatDate(lastJobDate), hint: 'No upcoming jobs' }
-    : { label: 'Last job', value: '—', hint: 'None yet' };
+  if (!lastJobDate) {
+    return { label: 'Last job', value: '—', hint: 'None yet' };
+  }
+
+  return {
+    label: 'Last job',
+    value: formatDate(lastJobDate),
+    // A job of today may still be ahead, so it does not say that nothing is coming.
+    hint: lastJobDate === getTodayUtc() ? 'Today' : 'No upcoming jobs',
+  };
 };
