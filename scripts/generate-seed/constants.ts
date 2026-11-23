@@ -51,7 +51,7 @@ export const CREW_MEMBERS: CrewMemberSeedInterface[] = [
     crewId: 'crew_oak',
     name: 'Diego Ramirez',
     role: 'Crew Lead',
-    skills: ['Lawn care', 'Planting', 'Team lead'],
+    skills: ['Lawn care', 'Planting', 'Edging'],
     color: '#5d8a34',
   },
   {
@@ -75,7 +75,7 @@ export const CREW_MEMBERS: CrewMemberSeedInterface[] = [
     crewId: 'crew_cedar',
     name: 'Priya Natarajan',
     role: 'Crew Lead',
-    skills: ['Irrigation', 'Drip systems', 'Team lead'],
+    skills: ['Irrigation', 'Drip systems', 'Controllers'],
     color: '#3b7a8a',
   },
   {
@@ -98,8 +98,8 @@ export const CREW_MEMBERS: CrewMemberSeedInterface[] = [
     id: 'mem_07',
     crewId: 'crew_maple',
     name: 'Ben Okafor',
-    role: 'Arborist',
-    skills: ['Tree trimming', 'Stump grinding', 'Team lead'],
+    role: 'Crew Lead',
+    skills: ['Tree trimming', 'Stump grinding', 'Certified arborist'],
     color: '#c18a2c',
   },
   {
