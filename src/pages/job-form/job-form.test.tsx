@@ -89,6 +89,46 @@ describe('JobFormPage', () => {
     expect(screen.getByText('Job total').querySelector('strong')).toHaveTextContent('$198.25');
   });
 
+  it('keeps the title of a saved job when its services change', async () => {
+    const service = SERVICES[0];
+
+    api = stubApi({
+      'GET /api/services': () => SERVICES,
+      'GET /api/team': () => TEAM,
+      'GET /api/clients': () => CLIENTS_PAGE,
+      'GET /api/clients/:id': () => clientDetails,
+      'GET /api/jobs/:id': () => ({
+        job: createJobListItem({
+          id: 'job_1',
+          title: 'Front yard only',
+          lineItems: [
+            {
+              serviceId: service.id,
+              name: service.name,
+              unit: service.unit,
+              unitPriceCents: service.unitPriceCents,
+              quantity: 1,
+            },
+          ],
+        }),
+        client: clientDetails.client,
+        property: clientDetails.properties[0],
+        crew: TEAM.crews[0],
+        invoice: null,
+      }),
+    });
+    const { user } = renderPage(<JobFormPage />, {
+      path: '/jobs/:id/edit',
+      url: '/jobs/job_1/edit',
+    });
+
+    expect(await screen.findByRole('textbox', { name: 'Title' })).toHaveValue('Front yard only');
+    await typeQuantity(user, 1, '2');
+
+    expect(screen.getByText('Job total').querySelector('strong')).toHaveTextContent('$130.00');
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Front yard only');
+  });
+
   it('shows field errors and focuses the first invalid field', async () => {
     const { user } = renderJobForm('/jobs/new');
 

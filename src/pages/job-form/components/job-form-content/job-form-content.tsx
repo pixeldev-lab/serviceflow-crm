@@ -74,8 +74,8 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   const handleValuesChange = (changed: Partial<JobFormValuesInterface>) => {
     setIsDirty(true);
 
-    // Suggest a title from the first service until the user types their own.
-    if (changed.lineItems && !form.isFieldTouched('title')) {
+    // Suggest a title for a new job from the first service until the user types their own.
+    if (!jobId && changed.lineItems && !form.isFieldTouched('title')) {
       const firstServiceId: unknown = form.getFieldValue(['lineItems', 0, 'serviceId']);
       const serviceName = servicesQuery.data?.find(
         (service) => service.id === firstServiceId,
