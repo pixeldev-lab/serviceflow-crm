@@ -1,13 +1,12 @@
 import type { JobStatusType } from '@shared/types';
 
-/** A click that moves less than this stays a click (opens the job). */
-export const MOUSE_DRAG_DISTANCE = 6;
-
-/** Touch needs a long press, so a swipe still scrolls the columns. */
-export const TOUCH_DRAG_DELAY_MS = 250;
-export const TOUCH_DRAG_TOLERANCE = 8;
-
 export const CANCELLED_TOGGLE_ID = 'board-cancelled-toggle';
+
+/** How long a moved card may take to appear in its new column and get the focus. */
+export const FOCUS_REQUEST_MS = 1000;
+
+/** Longer than the close animation of a dialog, which holds the focus until it ends. */
+export const DIALOG_CLOSE_MS = 500;
 
 export const DRAG_INSTRUCTIONS =
   'To change the status with the keyboard, use the status button on the card.';

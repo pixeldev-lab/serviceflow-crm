@@ -1,36 +1,23 @@
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
-import {
-  DndContext,
-  DragOverlay,
-  MouseSensor,
-  pointerWithin,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
+import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core';
 import { JOB_STATUSES } from '@shared/constants';
 import type { JobListItemInterface, JobStatusType } from '@shared/types';
 import { App } from 'antd';
 import { useRef, useState } from 'react';
 
-import { useChangeJobStatusMutation, useJobsBoardQuery } from '@/api';
+import { useChangeJobStatusMutation, useJobsBoardQuery, useTeamQuery } from '@/api';
 import { ErrorState, JobStatusTag, MoveJobModal } from '@/components';
 import { JOB_STATUS_LABELS } from '@/constants';
-import { useFitHeight, useRequestJobMove, useToast } from '@/hooks';
+import { useDragSensors, useFitHeight, useRequestJobMove, useToast } from '@/hooks';
 
 import { MIN_BOARD_HEIGHT } from '../../constants';
 import { JobsBoardSkeleton } from '../jobs-board-skeleton';
 import { BoardCardContent, BoardColumn } from './components';
-import {
-  CANCELLED_TOGGLE_ID,
-  DRAG_INSTRUCTIONS,
-  MOUSE_DRAG_DISTANCE,
-  TOUCH_DRAG_DELAY_MS,
-  TOUCH_DRAG_TOLERANCE,
-} from './constants';
+import { CANCELLED_TOGGLE_ID, DRAG_INSTRUCTIONS, FOCUS_REQUEST_MS } from './constants';
 import {
   DRAG_ANNOUNCEMENTS,
   focusElement,
+  focusElementIfLost,
   getCardLinkId,
   getBlockedMessage,
   getColumnStatus,
@@ -45,10 +32,11 @@ import type { JobsBoardPropsInterface } from './types';
  * button on the card does the same without a pointer.
  */
 export const JobsBoard = (props: JobsBoardPropsInterface) => {
-  const { filters, team, emptyState } = props;
+  const { filters, emptyState } = props;
   const toast = useToast();
   const { modal } = App.useApp();
   const columns = useJobsBoardQuery(filters);
+  const teamQuery = useTeamQuery();
   const { mutateAsync: changeStatus } = useChangeJobStatusMutation();
   const requestMove = useRequestJobMove();
   const [draggedJob, setDraggedJob] = useState<JobListItemInterface | null>(null);
@@ -59,18 +47,35 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
   const focusJobIdRef = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const height = useFitHeight(rootRef, MIN_BOARD_HEIGHT);
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: MOUSE_DRAG_DISTANCE } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: TOUCH_DRAG_DELAY_MS, tolerance: TOUCH_DRAG_TOLERANCE },
-    }),
-  );
+  const sensors = useDragSensors();
   const queries = Object.values(columns);
 
   const saveStatus = (job: JobListItemInterface, status: JobStatusType) => {
     changeStatus({ jobId: job.id, status }).then(() => {
       toast.success(`Job #${job.number} marked as ${JOB_STATUS_LABELS[status].toLowerCase()}.`);
     }, toast.error);
+  };
+
+  const requestFocus = (jobId: string) => {
+    focusJobIdRef.current = jobId;
+    // A card that does not appear (its column failed to load) must not take the focus later.
+    setTimeout(() => {
+      if (focusJobIdRef.current === jobId) {
+        focusJobIdRef.current = null;
+      }
+    }, FOCUS_REQUEST_MS);
+  };
+
+  /** Scheduling needs the crews; without them the reason is shown instead of an empty dialog. */
+  const handleScheduleRequest = (job: JobListItemInterface) => {
+    if (teamQuery.data) {
+      setSchedulingJob(job);
+
+      return;
+    }
+
+    toast.error(teamQuery.error ?? 'Crews are still loading. Try again in a moment.');
+    void teamQuery.refetch();
   };
 
   const handleDragStart = ({ active }: DragStartEvent) => {
@@ -91,7 +96,7 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
         toast.info(getBlockedMessage(job.status));
         break;
       case 'choose_crew':
-        setSchedulingJob(job);
+        handleScheduleRequest(job);
         break;
       case 'confirm':
         void modal.confirm({
@@ -116,7 +121,7 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
       // The card goes into the closed strip; its button takes the focus instead.
       focusElement(CANCELLED_TOGGLE_ID);
     } else {
-      focusJobIdRef.current = job.id;
+      requestFocus(job.id);
     }
   };
 
@@ -153,7 +158,7 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
             onToggle={
               status === 'cancelled' ? () => setIsCancelledShown(!isCancelledShown) : undefined
             }
-            onScheduleRequest={setSchedulingJob}
+            onScheduleRequest={handleScheduleRequest}
             onStatusChange={handleStatusChange}
           />
         ))}
@@ -189,13 +194,16 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
       {schedulingJob && (
         <MoveJobModal
           job={schedulingJob}
-          crews={team?.crews ?? []}
+          crews={teamQuery.data?.crews ?? []}
           isScheduling
           onMove={async (variables) => {
-            const isStarted = await requestMove(variables, true);
+            const isStarted = await requestMove(variables, true, () =>
+              // A confirm that opened after the server's answer returned the focus to nothing.
+              focusElementIfLost(getCardLinkId(variables.job.id)),
+            );
 
             if (isStarted) {
-              focusJobIdRef.current = variables.job.id;
+              requestFocus(variables.job.id);
             }
 
             return isStarted;

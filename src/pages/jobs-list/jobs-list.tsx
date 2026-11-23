@@ -148,7 +148,7 @@ export const JobsListPage = () => {
     if (isBoard) {
       return (
         <Suspense fallback={<JobsBoardSkeleton />}>
-          <JobsBoard filters={boardFilters} team={teamQuery.data} emptyState={emptyState} />
+          <JobsBoard filters={boardFilters} emptyState={emptyState} />
         </Suspense>
       );
     }

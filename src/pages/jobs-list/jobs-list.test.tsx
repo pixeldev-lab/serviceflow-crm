@@ -141,6 +141,20 @@ describe('JobsListPage board', () => {
     });
   });
 
+  it('says why a job cannot be scheduled when the crews failed to load', async () => {
+    const { user } = renderJobs('/jobs/board', {
+      'GET /api/team': () => apiErrorResponse(400, 'BAD_REQUEST', 'Crews are broken.'),
+    });
+
+    await user.click(
+      within(await findColumn('New 1 job')).getByRole('button', { name: /^Status: New/ }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: /Mark as Scheduled/ }));
+
+    expect(await screen.findByText('Crews are broken.')).toBeInTheDocument();
+    expect(screen.queryByText('Schedule job #1001')).not.toBeInTheDocument();
+  });
+
   it('keeps the other columns when one fails', async () => {
     renderJobs('/jobs/board', {
       'GET /api/jobs': (request) =>

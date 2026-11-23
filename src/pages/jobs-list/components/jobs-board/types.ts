@@ -1,11 +1,10 @@
-import type { JobListItemInterface, JobStatusType, TeamInterface } from '@shared/types';
+import type { JobListItemInterface, JobStatusType } from '@shared/types';
 import type { ReactNode } from 'react';
 
 import type { JobsBoardFiltersType } from '@/api';
 
 export interface JobsBoardPropsInterface {
   filters: JobsBoardFiltersType;
-  team: TeamInterface | undefined;
   /** Shown instead of the columns when no job matches. */
   emptyState: ReactNode;
 }

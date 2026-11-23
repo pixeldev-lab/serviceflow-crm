@@ -5,6 +5,7 @@ import type { JobListItemInterface, JobStatusType } from '@shared/types';
 
 import { JOB_STATUS_LABELS } from '@/constants';
 
+import { DIALOG_CLOSE_MS } from './constants';
 import type { BoardColumnDataInterface, DraggedJobDataInterface, DropActionType } from './types';
 
 /** dnd-kit keeps `data` untyped; these read what the board put there. */
@@ -21,6 +22,15 @@ export const focusElement = (id: string) => {
   setTimeout(() => {
     document.getElementById(id)?.focus();
   });
+};
+
+/** The same after a closing confirm is gone, unless the user has focused something else. */
+export const focusElementIfLost = (id: string) => {
+  setTimeout(() => {
+    if (document.activeElement === document.body) {
+      document.getElementById(id)?.focus();
+    }
+  }, DIALOG_CLOSE_MS);
 };
 
 export const canDrag = (job: JobListItemInterface): boolean =>

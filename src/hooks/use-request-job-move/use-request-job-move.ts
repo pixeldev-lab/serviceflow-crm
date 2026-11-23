@@ -25,28 +25,37 @@ export const useRequestJobMove = (): RequestJobMoveType => {
    * comes back as 409 after the rollback: the user is asked then, and the move is sent again
    * with `allowOverlap`.
    */
-  const moveJob = (variables: MoveJobVariablesInterface, isConfirmed: boolean) => {
+  const moveJob = (
+    variables: MoveJobVariablesInterface,
+    isConfirmed: boolean,
+    onFinish?: VoidFunction,
+  ) => {
     mutateAsync(variables).then(
       () => {
         if (isConfirmed) {
           toast.success(getMoveConfirmation(variables));
         }
+
+        onFinish?.();
       },
       async (error: unknown) => {
         if (!isScheduleOverlapError(error)) {
           toast.error(error);
+          onFinish?.();
 
           return;
         }
 
         if (await confirmOverlap(toMoveOverlap(variables, error.conflicts))) {
-          moveJob({ ...variables, allowOverlap: true }, isConfirmed);
+          moveJob({ ...variables, allowOverlap: true }, isConfirmed, onFinish);
+        } else {
+          onFinish?.();
         }
       },
     );
   };
 
-  return async (variables, isConfirmed) => {
+  return async (variables, isConfirmed, onFinish) => {
     const conflicts = findMoveOverlaps(
       getCachedSchedule(queryClient, variables.scheduledDate),
       variables,
@@ -56,7 +65,11 @@ export const useRequestJobMove = (): RequestJobMoveType => {
       return false;
     }
 
-    moveJob(conflicts.length > 0 ? { ...variables, allowOverlap: true } : variables, isConfirmed);
+    moveJob(
+      conflicts.length > 0 ? { ...variables, allowOverlap: true } : variables,
+      isConfirmed,
+      onFinish,
+    );
 
     return true;
   };
