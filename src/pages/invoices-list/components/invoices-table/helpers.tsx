@@ -6,11 +6,13 @@ import type { ColumnsType, SorterResult } from 'antd/es/table/interface';
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router';
 
-import { ClientAvatar, InvoiceStatusTag } from '@/components';
+import { ClientAvatar } from '@/components';
 import { formatDate, formatMoney } from '@/helpers';
 import type { BackLinkStateInterface } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
+import type { PayInvoiceHandlerType } from '../../types';
+import { InvoiceStatusControl } from '../invoice-status-control';
 import { SORTABLE_COLUMNS } from './constants';
 import styles from './styles.module.css';
 
@@ -61,6 +63,7 @@ export const toSortParams = (
 /** Table columns; links carry `linkState`, so the opened page returns to this list. */
 export const getInvoiceColumns = (
   linkState: BackLinkStateInterface,
+  onPayRequest: PayInvoiceHandlerType,
 ): ColumnsType<InvoiceListItemInterface> => [
   {
     key: SORTABLE_COLUMNS.number,
@@ -138,7 +141,7 @@ export const getInvoiceColumns = (
     key: 'status',
     title: 'Status',
     width: 110,
-    render: (_, invoice) => <InvoiceStatusTag status={invoice.status} />,
+    render: (_, invoice) => <InvoiceStatusControl invoice={invoice} onPayRequest={onPayRequest} />,
   },
   {
     key: SORTABLE_COLUMNS.totalCents,

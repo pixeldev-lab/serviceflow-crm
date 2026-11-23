@@ -1,4 +1,5 @@
 import type { InvoicesListQueryType } from '@shared/schemas';
+import type { InvoiceListItemInterface } from '@shared/types';
 
 import type { SetListParamsType } from '@/hooks';
 
@@ -6,6 +7,8 @@ export interface InvoicesFiltersPropsInterface {
   params: InvoicesListQueryType;
   setParams: SetListParamsType<InvoicesListQueryType>;
 }
+
+export type PayInvoiceHandlerType = (invoice: InvoiceListItemInterface) => void;
 
 export interface SortOptionInterface {
   key: string;

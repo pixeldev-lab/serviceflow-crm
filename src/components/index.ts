@@ -20,6 +20,7 @@ export { JobStatusControl } from './job-status-control';
 export { JobStatusOption } from './job-status-option';
 export { JobStatusTag } from './job-status-tag';
 export { ListSkeleton } from './list-skeleton';
+export { MarkPaidModal } from './mark-paid-modal';
 export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter-bar';
 export { MoveJobModal } from './move-job-modal';
 export { PageHeader } from './page-header';
@@ -29,3 +30,9 @@ export { ScheduleJobModal } from './schedule-job-modal';
 export { SearchInput } from './search-input';
 export { SectionCard } from './section-card';
 export { SegmentedField } from './segmented-field';
+export {
+  StatusMenuButton,
+  type StatusMenuClickHandlerType,
+  type StatusMenuItemsType,
+} from './status-menu-button';
+export { StatusOption } from './status-option';

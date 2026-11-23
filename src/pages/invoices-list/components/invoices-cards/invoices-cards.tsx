@@ -1,16 +1,17 @@
 import { Typography } from 'antd';
 import { Link } from 'react-router';
 
-import { InfiniteScrollFooter, InvoiceStatusTag } from '@/components';
+import { InfiniteScrollFooter } from '@/components';
 import { formatDate, formatMoney, pluralize } from '@/helpers';
 import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
+import { InvoiceStatusControl } from '../invoice-status-control';
 import styles from './styles.module.css';
 import type { InvoicesCardsPropsInterface } from './types';
 
 export const InvoicesCards = (props: InvoicesCardsPropsInterface) => {
-  const { invoices, total, hasMore, isLoadingMore, onLoadMore } = props;
+  const { invoices, total, hasMore, isLoadingMore, onLoadMore, onPayRequest } = props;
   const linkState = useOriginState('Invoices');
   const countLabel = pluralize(total, 'invoice');
 
@@ -22,21 +23,24 @@ export const InvoicesCards = (props: InvoicesCardsPropsInterface) => {
       <ul className={styles.list}>
         {invoices.map((invoice) => (
           <li key={invoice.id}>
-            <Link
-              to={buildPath.invoiceDetails(invoice.id)}
-              state={linkState}
-              className={styles.card}
-            >
+            <div className={styles.card}>
               <div className={styles.header}>
                 <div className={styles.title}>
-                  <Typography.Text strong ellipsis>
+                  {/* The link stretches over the whole card; the status control sits above it. */}
+                  <Link
+                    to={buildPath.invoiceDetails(invoice.id)}
+                    state={linkState}
+                    className={styles.titleLink}
+                  >
                     {invoice.clientName}
-                  </Typography.Text>
+                  </Link>
                   <Typography.Text type="secondary" className={styles.subtitle} ellipsis>
                     {invoice.number} · Job #{invoice.jobNumber}
                   </Typography.Text>
                 </div>
-                <InvoiceStatusTag status={invoice.status} />
+                <span className={styles.status}>
+                  <InvoiceStatusControl invoice={invoice} onPayRequest={onPayRequest} />
+                </span>
               </div>
               <div className={styles.meta}>
                 <Typography.Text
@@ -49,7 +53,7 @@ export const InvoicesCards = (props: InvoicesCardsPropsInterface) => {
                 </Typography.Text>
                 <strong className={styles.total}>{formatMoney(invoice.totalCents)}</strong>
               </div>
-            </Link>
+            </div>
           </li>
         ))}
       </ul>

@@ -26,6 +26,7 @@ describe('InvoicesTable', () => {
         setParams={setParams}
         onPageChange={vi.fn()}
         isFetching={false}
+        onPayRequest={vi.fn()}
       />,
       { path: '/', url: '/' },
     );

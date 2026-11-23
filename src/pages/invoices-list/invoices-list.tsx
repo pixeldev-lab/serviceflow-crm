@@ -1,14 +1,25 @@
 import { API_ROUTES } from '@shared/constants';
 import { invoicesListQuerySchema } from '@shared/schemas';
+import type { InvoiceListItemInterface } from '@shared/types';
 import { Button, Card } from 'antd';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useInfiniteInvoicesQuery, useInvoicesQuery } from '@/api';
-import { EmptyState, ErrorState, ExportCsvButton, ListSkeleton, PageHeader } from '@/components';
+import {
+  EmptyState,
+  ErrorState,
+  ExportCsvButton,
+  ListSkeleton,
+  MarkPaidModal,
+  PageHeader,
+} from '@/components';
+import { focusElementById, focusElementIfLost } from '@/helpers';
 import { useFormFactor, useListQueryParams } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
+  getInvoiceStatusControlId,
   InvoicesCards,
   InvoicesMobileFilters,
   InvoicesSummary,
@@ -24,6 +35,8 @@ export const InvoicesListPage = () => {
   const { isMobile } = useFormFactor();
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
     useListQueryParams(invoicesListQuerySchema);
+  // The page owns the dialog, so a row that moves or leaves the list does not take it away.
+  const [payingInvoice, setPayingInvoice] = useState<InvoiceListItemInterface | null>(null);
   // Only the query for the current layout runs.
   const pagedQuery = useInvoicesQuery(params, !isMobile);
   const infiniteQuery = useInfiniteInvoicesQuery(toInvoicesFilters(params), isMobile);
@@ -40,6 +53,14 @@ export const InvoicesListPage = () => {
 
   const handleRetry = () => {
     void activeQuery.refetch();
+  };
+
+  const handleClosePayment = () => {
+    setPayingInvoice(null);
+
+    if (payingInvoice) {
+      focusElementById(getInvoiceStatusControlId(payingInvoice.id));
+    }
   };
 
   const handleLoadMore = () => {
@@ -91,6 +112,7 @@ export const InvoicesListPage = () => {
           hasMore={infiniteQuery.hasNextPage}
           isLoadingMore={infiniteQuery.isFetchingNextPage}
           onLoadMore={handleLoadMore}
+          onPayRequest={setPayingInvoice}
         />
       );
     }
@@ -103,6 +125,7 @@ export const InvoicesListPage = () => {
         setParams={setParams}
         onPageChange={setPage}
         isFetching={pagedQuery.isPlaceholderData}
+        onPayRequest={setPayingInvoice}
       />
     );
   };
@@ -139,6 +162,14 @@ export const InvoicesListPage = () => {
         )}
         {renderContent()}
       </Card>
+      {payingInvoice && (
+        <MarkPaidModal
+          invoice={payingInvoice}
+          open
+          onClose={handleClosePayment}
+          onPaid={() => focusElementIfLost(getInvoiceStatusControlId(payingInvoice.id))}
+        />
+      )}
     </>
   );
 };

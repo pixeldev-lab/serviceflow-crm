@@ -3,11 +3,11 @@ import { Button } from 'antd';
 import { useState } from 'react';
 
 import { useSendInvoiceMutation } from '@/api';
+import { MarkPaidModal } from '@/components';
 import { focusPageHeading } from '@/helpers';
 import { useToast } from '@/hooks';
 
 import { EditInvoiceModal } from '../edit-invoice-modal';
-import { MarkPaidModal } from '../mark-paid-modal';
 import type { InvoiceActionsPropsInterface } from './types';
 
 /**
@@ -80,7 +80,13 @@ export const InvoiceActions = (props: InvoiceActionsPropsInterface) => {
           Mark as paid
         </Button>
       )}
-      <MarkPaidModal invoice={invoice} open={isPayModalOpen} onClose={handleClosePayModal} />
+      <MarkPaidModal
+        invoice={invoice}
+        open={isPayModalOpen}
+        onClose={handleClosePayModal}
+        // The Mark as paid button is gone once the invoice is paid.
+        onPaid={focusPageHeading}
+      />
       {isEditModalOpen && <EditInvoiceModal details={details} onClose={handleCloseEditModal} />}
     </>
   );

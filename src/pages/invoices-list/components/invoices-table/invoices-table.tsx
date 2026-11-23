@@ -15,10 +15,13 @@ import styles from './styles.module.css';
 import type { InvoicesTablePropsInterface } from './types';
 
 export const InvoicesTable = (props: InvoicesTablePropsInterface) => {
-  const { invoices, total, params, setParams, onPageChange, isFetching } = props;
+  const { invoices, total, params, setParams, onPageChange, isFetching, onPayRequest } = props;
   const navigate = useNavigate();
   const linkState = useOriginState('Invoices');
-  const columns = useMemo(() => getInvoiceColumns(linkState), [linkState]);
+  const columns = useMemo(
+    () => getInvoiceColumns(linkState, onPayRequest),
+    [linkState, onPayRequest],
+  );
 
   const handleChange: TableProps<InvoiceListItemInterface>['onChange'] = (
     _pagination,

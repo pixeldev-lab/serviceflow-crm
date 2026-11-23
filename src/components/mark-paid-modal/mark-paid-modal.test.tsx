@@ -14,19 +14,13 @@ let api = stubApi({});
 
 const renderModal = () => {
   const onClose = vi.fn();
-  // The page heading takes focus after the payment: the Mark as paid button is gone by then.
+  const onPaid = vi.fn();
   const view = renderPage(
-    <main>
-      <h1 tabIndex={-1}>INV-2142</h1>
-      <MarkPaidModal invoice={invoice} open onClose={onClose} />
-    </main>,
-    {
-      path: '/invoices/:id',
-      url: '/invoices/inv_2142',
-    },
+    <MarkPaidModal invoice={invoice} open onClose={onClose} onPaid={onPaid} />,
+    { path: '/', url: '/' },
   );
 
-  return { ...view, onClose };
+  return { ...view, onClose, onPaid };
 };
 
 beforeEach(() => {
@@ -41,7 +35,7 @@ afterEach(() => {
 
 describe('MarkPaidModal', () => {
   it('records the payment for today by default', async () => {
-    const { user, onClose } = renderModal();
+    const { user, onClose, onPaid } = renderModal();
 
     expect(screen.getByText('$216.50')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Payment date' })).toHaveValue('Nov 18, 2026');
@@ -55,9 +49,7 @@ describe('MarkPaidModal', () => {
       paidDate: '2026-11-18',
     });
     expect(await screen.findByText('INV-2142 marked as paid.')).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'INV-2142' })).toHaveFocus();
-    });
+    expect(onPaid).toHaveBeenCalledOnce();
   });
 
   it('applies a typed date on Enter without submitting, then records it', async () => {
@@ -94,6 +86,19 @@ describe('MarkPaidModal', () => {
     expect(
       await screen.findByText('The payment date cannot be before the issue date'),
     ).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('stays open while the payment is being saved', async () => {
+    api = stubApi({ 'POST /api/invoices/:id/payment': () => new Promise(() => undefined) });
+    const { user, onClose } = renderModal();
+
+    await user.click(screen.getByRole('button', { name: 'Mark as paid' }));
+    await waitFor(() => {
+      expect(api.find('POST', '/api/invoices/inv_2142/payment')).toHaveLength(1);
+    });
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
     expect(onClose).not.toHaveBeenCalled();
   });
 });

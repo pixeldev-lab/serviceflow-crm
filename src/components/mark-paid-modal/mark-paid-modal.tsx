@@ -3,7 +3,6 @@ import { DatePicker, Form, Modal, Typography } from 'antd';
 
 import { isApiRequestError, usePayInvoiceMutation } from '@/api';
 import {
-  focusPageHeading,
   formatDate,
   formatMoney,
   preventEnterSubmit,
@@ -18,8 +17,9 @@ import { getInitialValues, isPaymentDateDisabled, toPaymentInput } from './helpe
 import styles from './styles.module.css';
 import type { MarkPaidFormValuesInterface, MarkPaidModalPropsInterface } from './types';
 
+/** Records a payment; the dialog stays open until the answer comes. */
 export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
-  const { invoice, open, onClose } = props;
+  const { invoice, open, onClose, onPaid } = props;
   const [form] = Form.useForm<MarkPaidFormValuesInterface>();
   const toast = useToast();
   const { completeStep } = useGettingStarted();
@@ -42,8 +42,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
           toast.success(`${invoice.number} marked as paid.`);
           completeStep('collect-payment');
           onClose();
-          // The Mark as paid button is gone once the invoice is paid.
-          focusPageHeading();
+          onPaid();
         },
         onError: (error) => {
           if (isApiRequestError(error) && error.fields.length > 0) {
@@ -58,11 +57,17 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
     );
   };
 
+  const handleCancel = () => {
+    if (!isPending) {
+      onClose();
+    }
+  };
+
   return (
     <Modal
       title={`Mark ${invoice.number} as paid`}
       open={open}
-      onCancel={onClose}
+      onCancel={handleCancel}
       onOk={form.submit}
       okText="Mark as paid"
       confirmLoading={isPending}
