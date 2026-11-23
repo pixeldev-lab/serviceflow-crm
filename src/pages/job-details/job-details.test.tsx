@@ -150,3 +150,12 @@ describe('JobDetailsPage: status actions', () => {
     );
   });
 });
+
+describe('JobDetailsPage: invoice card', () => {
+  it('does not promise an invoice for a cancelled job', async () => {
+    stubApi({ 'GET /api/jobs/:id': () => createDetails('cancelled') });
+    renderJobDetails();
+
+    expect(await screen.findByText('Cancelled jobs are not invoiced.')).toBeInTheDocument();
+  });
+});
