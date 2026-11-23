@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { InvoiceDetailsInterface } from '@shared/types';
 
+import { isApiRequestError } from '../client';
 import { clientsQueryKeys } from '../clients';
 import { dashboardQueryKeys } from '../dashboard';
 import { jobsQueryKeys } from '../jobs';
@@ -27,4 +28,11 @@ export const onInvoiceSaved = async (
 ) => {
   queryClient.setQueryData(invoicesQueryKeys.detail(details.invoice.id), details);
   await invalidateInvoiceRelatedQueries(queryClient);
+};
+
+/** Refused in the current state: the invoice was changed elsewhere, so show what it is now. */
+export const refreshOnConflict = (queryClient: QueryClient, error: Error) => {
+  if (isApiRequestError(error) && error.code === 'CONFLICT') {
+    void queryClient.invalidateQueries({ queryKey: invoicesQueryKeys.all });
+  }
 };
