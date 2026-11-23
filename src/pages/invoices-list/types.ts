@@ -22,8 +22,10 @@ export interface PaidDatesInterface {
 /** `today` is a UTC date, like every date of the demo. */
 export type GetPaidDatesType = (today: string) => PaidDatesInterface;
 
+export type PaidPresetKeyType = 'this-month' | 'last-month' | 'last-30';
+
 export interface PaidPresetInterface {
-  key: string;
+  key: PaidPresetKeyType;
   label: string;
   getDates: GetPaidDatesType;
 }

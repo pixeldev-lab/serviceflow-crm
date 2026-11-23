@@ -1,4 +1,4 @@
-import { addDays } from '@shared/helpers';
+import { addDays, getMonthStart } from '@shared/helpers';
 import type { DashboardComparisonInterface, DashboardInterface } from '@shared/types';
 
 import { buildListPath, formatMoney, pluralize } from '@/helpers';
@@ -27,7 +27,11 @@ export const buildKpiCards = (dashboard: DashboardInterface): KpiCardInterface[]
       key: 'revenue',
       label: 'Revenue this month',
       value: formatMoney(revenue.amountCents),
-      path: buildListPath(ROUTE_PATHS.invoices, { status: ['paid'] }),
+      path: buildListPath(ROUTE_PATHS.invoices, {
+        status: ['paid'],
+        paidFrom: getMonthStart(today),
+        paidTo: today,
+      }),
       note: pluralize(revenue.count, 'payment'),
       tone: 'default',
       change: toChange(

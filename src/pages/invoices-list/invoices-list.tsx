@@ -1,6 +1,5 @@
 import { API_ROUTES } from '@shared/constants';
 import { invoicesListQuerySchema } from '@shared/schemas';
-import type { InvoiceStatusType } from '@shared/types';
 import { Button, Card } from 'antd';
 import { useNavigate } from 'react-router';
 
@@ -16,8 +15,9 @@ import {
   InvoicesTable,
   InvoicesToolbar,
 } from './components';
-import { toInvoicesFilters, toStatusPatch } from './helpers';
+import { toInvoicesFilters } from './helpers';
 import styles from './styles.module.css';
+import type { InvoicesFilterPatchType } from './types';
 
 export const InvoicesListPage = () => {
   const navigate = useNavigate();
@@ -30,8 +30,8 @@ export const InvoicesListPage = () => {
   const activeQuery = isMobile ? infiniteQuery : pagedQuery;
   const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
 
-  const handleStatusChange = (status: InvoiceStatusType[]) => {
-    setParams(toStatusPatch(status), { replace: isMobile });
+  const handleFilter = (patch: InvoicesFilterPatchType) => {
+    setParams(patch, { replace: isMobile });
   };
 
   const handleOpenJobs = () => {
@@ -121,7 +121,7 @@ export const InvoicesListPage = () => {
           />
         }
       />
-      <InvoicesSummary status={params.status} onStatusChange={handleStatusChange} />
+      <InvoicesSummary params={params} onFilter={handleFilter} />
       <Card className={styles.card}>
         {isMobile ? (
           <InvoicesMobileFilters

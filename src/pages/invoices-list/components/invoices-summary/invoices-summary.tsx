@@ -1,18 +1,21 @@
+import { getTodayUtc } from '@shared/helpers';
 import { Skeleton, Typography } from 'antd';
 
 import { useInvoicesSummaryQuery } from '@/api';
 import { ErrorState } from '@/components';
 import { formatMoney, pluralize } from '@/helpers';
 
+import { toStatusPatch } from '../../helpers';
 import { SUMMARY_CARDS } from './constants';
-import { isSameStatuses } from './helpers';
+import { getCardFilter, isCardActive } from './helpers';
 import styles from './styles.module.css';
 import type { InvoicesSummaryPropsInterface } from './types';
 
-/** Workspace totals; each card is a toggle that filters the list by its statuses. */
+/** Workspace totals; each card is a toggle that shows the invoices it counts. */
 export const InvoicesSummary = (props: InvoicesSummaryPropsInterface) => {
-  const { status, onStatusChange } = props;
+  const { params, onFilter } = props;
   const summaryQuery = useInvoicesSummaryQuery();
+  const today = getTodayUtc();
 
   const handleRetry = () => {
     void summaryQuery.refetch();
@@ -35,7 +38,7 @@ export const InvoicesSummary = (props: InvoicesSummaryPropsInterface) => {
     <div className={styles.row} role="group" aria-label="Invoice totals">
       {SUMMARY_CARDS.map((card) => {
         const bucket = summaryQuery.data?.[card.key];
-        const isActive = isSameStatuses(status, card.statuses);
+        const isActive = isCardActive(card, params, today);
 
         return (
           <button
@@ -44,7 +47,7 @@ export const InvoicesSummary = (props: InvoicesSummaryPropsInterface) => {
             className={styles.card}
             data-tone={card.tone}
             aria-pressed={isActive}
-            onClick={() => onStatusChange(isActive ? [] : card.statuses)}
+            onClick={() => onFilter(isActive ? toStatusPatch([]) : getCardFilter(card, today))}
           >
             <span className={styles.label}>{card.label}</span>
             {bucket ? (
