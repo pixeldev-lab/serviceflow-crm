@@ -11,6 +11,7 @@ import {
   apiErrorResponse,
   chooseSelectOption,
   createClientDetails,
+  createClientProperty,
   createJobListItem,
   createScheduleConflict,
   renderPage,
@@ -206,6 +207,74 @@ describe('JobFormPage', () => {
 
     expect(await screen.findByText(/Services take about 2 h/)).toBeInTheDocument();
     expect(getSelectText('Duration')).toContain('3 h');
+  });
+
+  it('creates a client from the search without losing the job', async () => {
+    const created = createClientDetails({
+      client: { ...clientDetails.client, id: 'cli_new', name: 'Zzyx Gardens' },
+      properties: [createClientProperty({ id: 'prp_new', street: '7 New Road' })],
+    });
+
+    api = stubApi({
+      'GET /api/services': () => SERVICES,
+      'GET /api/team': () => TEAM,
+      'GET /api/clients': (request) =>
+        request.query.get('search') ? { ...CLIENTS_PAGE, items: [], total: 0 } : CLIENTS_PAGE,
+      'GET /api/clients/:id': () => created,
+      'POST /api/clients': () => created,
+    });
+    const { user } = renderJobForm('/jobs/new');
+
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    const clientSelect = screen.getByRole('combobox', { name: 'Client' });
+
+    await user.type(clientSelect, 'Zzyx Gardens');
+    expect(await screen.findByText('No clients match “Zzyx Gardens”')).toBeInTheDocument();
+    await user.click(screen.getByTitle('New client “Zzyx Gardens”'));
+
+    const dialog = within(await screen.findByRole('dialog', { name: 'New client' }));
+
+    expect(dialog.getByRole('textbox', { name: 'Full name' })).toHaveValue('Zzyx Gardens');
+    await user.click(dialog.getByRole('button', { name: 'Create client' }));
+    expect(await dialog.findByText('Enter a valid email')).toBeInTheDocument();
+
+    await user.type(dialog.getByRole('textbox', { name: 'Email' }), 'zoe@zzyx.com');
+    await user.type(dialog.getByRole('textbox', { name: 'Phone' }), '(512) 555-0111');
+    await user.type(dialog.getByRole('textbox', { name: 'Street address' }), '7 New Road');
+    await user.type(dialog.getByRole('textbox', { name: 'City' }), 'Austin');
+    await user.type(dialog.getByRole('textbox', { name: 'ZIP' }), '78701');
+    await user.type(dialog.getByRole('textbox', { name: 'Area' }), '4500');
+    await user.click(dialog.getByRole('button', { name: 'Create client' }));
+
+    expect(await screen.findByText('Client created.')).toBeInTheDocument();
+    expect(await screen.findByText(/— 7 New Road, /)).toBeInTheDocument();
+    expect(api.find('POST', '/api/clients')[0]?.body).toMatchObject({
+      type: 'residential',
+      name: 'Zzyx Gardens',
+      properties: [{ label: 'Home', street: '7 New Road', areaSqft: 4500 }],
+    });
+    expect(screen.queryByRole('dialog', { name: 'New client' })).not.toBeInTheDocument();
+    // The job is still being filled in and was not submitted together with the client.
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Lawn Mowing');
+    expect(api.find('POST', '/api/jobs')).toHaveLength(0);
+  });
+
+  it('asks before discarding a started client and keeps the job form', async () => {
+    const { user, router } = renderJobForm('/jobs/new');
+
+    await user.click(screen.getByRole('button', { name: /New client/ }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'New client' }));
+
+    await user.type(dialog.getByRole('textbox', { name: 'Full name' }), 'Zoe');
+    await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await user.click(await screen.findByRole('button', { name: 'Discard' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'New client' })).not.toBeInTheDocument();
+    });
+    // Nothing is unsaved any more, so leaving does not ask.
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/jobs'));
   });
 
   it('shows field errors and focuses the first invalid field', async () => {

@@ -1,5 +1,7 @@
+import { PlusOutlined } from '@ant-design/icons';
 import { JOB_STATUSES_WITH_CREW } from '@shared/constants';
 import { jobInputSchema, type JobInputType } from '@shared/schemas';
+import type { ClientDetailsInterface } from '@shared/types';
 import type { FormRule } from 'antd';
 import { Button, Card, DatePicker, Form, Input, Select, TimePicker } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
@@ -13,7 +15,13 @@ import {
   useTeamQuery,
 } from '@/api';
 import { SegmentedField } from '@/components';
-import { preventEnterSubmit, showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import {
+  focusElementIfLost,
+  preventEnterSubmit,
+  showFormErrors,
+  toFormFieldErrors,
+  toZodFieldErrors,
+} from '@/helpers';
 import {
   useConfirmScheduleOverlap,
   useGettingStarted,
@@ -23,8 +31,10 @@ import {
 import { buildPath } from '@/navigation/route-paths';
 
 import {
+  CLIENT_FIELD_ID,
   DEFAULT_DURATION_MINUTES,
   JOB_RULES,
+  NEW_CLIENT_BUTTON_ID,
   NO_CREW_VALUE,
   PRIORITY_SEGMENTS,
   TIME_FORMAT,
@@ -38,6 +48,7 @@ import {
 import type { JobFormValuesInterface } from '../../types';
 import { ClientPropertyFields } from '../client-property-fields';
 import { DurationField } from '../duration-field';
+import { NewClientModal } from '../new-client-modal';
 import { WorkFields } from '../work-fields';
 import styles from './styles.module.css';
 import type { JobFormContentPropsInterface } from './types';
@@ -53,6 +64,9 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   const saveMutation = useSaveJobMutation();
   const confirmOverlap = useConfirmScheduleOverlap();
   const [isDirty, setIsDirty] = useState(false);
+  /** Name for the new client dialog; `null` while it is closed. */
+  const [newClientName, setNewClientName] = useState<string | null>(null);
+  const [isNewClientDirty, setIsNewClientDirty] = useState(false);
   const [savedJobId, setSavedJobId] = useState<string | null>(null);
   const jobId = details?.job.id;
   const needsCrew = details ? JOB_STATUSES_WITH_CREW.includes(details.job.status) : false;
@@ -68,7 +82,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
     ? [{ required: true, message: 'A scheduled job needs a crew' }]
     : [];
 
-  useUnsavedChangesGuard(isDirty);
+  useUnsavedChangesGuard(isDirty || isNewClientDirty);
 
   // Navigate after the guard has seen `isDirty = false`, so saving never asks to discard.
   useEffect(() => {
@@ -113,6 +127,23 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
     if (!jobId && changed.lineItems) {
       suggestFromServices();
     }
+  };
+
+  const handleNewClient = () => {
+    setNewClientName('');
+  };
+
+  const handleNewClientClose = () => {
+    setNewClientName(null);
+    // Back to where the dialog was opened: the search (its text became the name) or the button.
+    focusElementIfLost(newClientName ? CLIENT_FIELD_ID : NEW_CLIENT_BUTTON_ID);
+  };
+
+  const handleClientCreated = (created: ClientDetailsInterface) => {
+    form.setFieldValue('clientId', created.client.id);
+    form.setFieldValue('propertyId', created.properties[0]?.id);
+    setIsDirty(true);
+    handleNewClientClose();
   };
 
   const handleCancel = () => {
@@ -174,69 +205,94 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   };
 
   return (
-    <Form<JobFormValuesInterface>
-      form={form}
-      layout="vertical"
-      initialValues={initialValues}
-      onValuesChange={handleValuesChange}
-      onFinish={handleFinish}
-      requiredMark="optional"
-      scrollToFirstError={{ block: 'center', behavior: 'smooth', focus: true }}
-      className={styles.form}
-    >
-      <Card title="Client">
-        <ClientPropertyFields initialClientName={details?.client.name} />
-      </Card>
-      <WorkFields savedItems={details?.job.lineItems} />
-      <Card title="Schedule">
-        <div className={styles.grid}>
-          <Form.Item name="scheduledDate" label="Date" rules={JOB_RULES.scheduledDate} required>
-            <DatePicker
-              className={styles.full}
-              format="MMM D, YYYY"
-              allowClear={false}
-              onKeyDown={preventEnterSubmit}
-            />
-          </Form.Item>
-          <Form.Item name="startTime" label="Start time" rules={JOB_RULES.startTime} required>
-            <TimePicker
-              className={styles.full}
-              format={TIME_FORMAT}
-              minuteStep={15}
-              needConfirm={false}
-              allowClear={false}
-              onKeyDown={preventEnterSubmit}
-            />
-          </Form.Item>
-          <DurationField savedItems={details?.job.lineItems} />
-          <Form.Item
-            name="crewId"
-            label="Crew"
-            rules={crewRules}
-            required={needsCrew}
-            getValueProps={(value: string | null) => ({ value: value ?? NO_CREW_VALUE })}
-            normalize={(value: string) => (value === NO_CREW_VALUE ? null : value)}
-            extra={needsCrew ? undefined : 'Jobs with a crew are scheduled right away.'}
-          >
-            <Select options={crewOptions} loading={teamQuery.isPending} />
-          </Form.Item>
-        </div>
-      </Card>
-      <Card title="Details">
-        <SegmentedField name="priority" label="Priority" options={PRIORITY_SEGMENTS} />
-        <Form.Item name="notes" label="Notes for the crew" rules={JOB_RULES.notes}>
-          <Input.TextArea
-            autoSize={{ minRows: 3, maxRows: 8 }}
-            placeholder="Gate codes, pets, where to park, what to watch out for"
+    <>
+      <Form<JobFormValuesInterface>
+        form={form}
+        layout="vertical"
+        initialValues={initialValues}
+        onValuesChange={handleValuesChange}
+        onFinish={handleFinish}
+        requiredMark="optional"
+        scrollToFirstError={{ block: 'center', behavior: 'smooth', focus: true }}
+        className={styles.form}
+      >
+        <Card
+          title="Client"
+          extra={
+            <Button
+              id={NEW_CLIENT_BUTTON_ID}
+              type="link"
+              icon={<PlusOutlined />}
+              onClick={handleNewClient}
+            >
+              New client
+            </Button>
+          }
+        >
+          <ClientPropertyFields
+            initialClientName={details?.client.name}
+            onNewClient={setNewClientName}
           />
-        </Form.Item>
-      </Card>
-      <div className={styles.actions}>
-        <Button onClick={handleCancel}>Cancel</Button>
-        <Button type="primary" htmlType="submit" loading={saveMutation.isPending}>
-          {jobId ? 'Save changes' : 'Create job'}
-        </Button>
-      </div>
-    </Form>
+        </Card>
+        <WorkFields savedItems={details?.job.lineItems} />
+        <Card title="Schedule">
+          <div className={styles.grid}>
+            <Form.Item name="scheduledDate" label="Date" rules={JOB_RULES.scheduledDate} required>
+              <DatePicker
+                className={styles.full}
+                format="MMM D, YYYY"
+                allowClear={false}
+                onKeyDown={preventEnterSubmit}
+              />
+            </Form.Item>
+            <Form.Item name="startTime" label="Start time" rules={JOB_RULES.startTime} required>
+              <TimePicker
+                className={styles.full}
+                format={TIME_FORMAT}
+                minuteStep={15}
+                needConfirm={false}
+                allowClear={false}
+                onKeyDown={preventEnterSubmit}
+              />
+            </Form.Item>
+            <DurationField savedItems={details?.job.lineItems} />
+            <Form.Item
+              name="crewId"
+              label="Crew"
+              rules={crewRules}
+              required={needsCrew}
+              getValueProps={(value: string | null) => ({ value: value ?? NO_CREW_VALUE })}
+              normalize={(value: string) => (value === NO_CREW_VALUE ? null : value)}
+              extra={needsCrew ? undefined : 'Jobs with a crew are scheduled right away.'}
+            >
+              <Select options={crewOptions} loading={teamQuery.isPending} />
+            </Form.Item>
+          </div>
+        </Card>
+        <Card title="Details">
+          <SegmentedField name="priority" label="Priority" options={PRIORITY_SEGMENTS} />
+          <Form.Item name="notes" label="Notes for the crew" rules={JOB_RULES.notes}>
+            <Input.TextArea
+              autoSize={{ minRows: 3, maxRows: 8 }}
+              placeholder="Gate codes, pets, where to park, what to watch out for"
+            />
+          </Form.Item>
+        </Card>
+        <div className={styles.actions}>
+          <Button onClick={handleCancel}>Cancel</Button>
+          <Button type="primary" htmlType="submit" loading={saveMutation.isPending}>
+            {jobId ? 'Save changes' : 'Create job'}
+          </Button>
+        </div>
+      </Form>
+      {newClientName !== null && (
+        <NewClientModal
+          initialName={newClientName}
+          onCreated={handleClientCreated}
+          onDirtyChange={setIsNewClientDirty}
+          onClose={handleNewClientClose}
+        />
+      )}
+    </>
   );
 };

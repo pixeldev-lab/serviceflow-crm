@@ -42,3 +42,8 @@ export const NO_CREW_VALUE = '';
 export const TIME_FORMAT = 'HH:mm';
 
 export const DATE_FORMAT = 'YYYY-MM-DD';
+
+/** Id of the client select (antd uses the field's name). */
+export const CLIENT_FIELD_ID = 'clientId';
+
+export const NEW_CLIENT_BUTTON_ID = 'new-client-button';

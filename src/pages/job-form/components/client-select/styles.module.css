@@ -1,0 +1,24 @@
+.option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.description {
+  color: var(--sf-color-text-secondary);
+}
+
+/* Inline, so that a long search text ends with the option's ellipsis. */
+.new {
+  font-weight: 500;
+  color: var(--sf-color-link);
+}
+
+.plus {
+  margin-right: 8px;
+}
+
+/* antd's empty text is the disabled colour, which is not readable. */
+.empty {
+  color: var(--sf-color-text-secondary);
+}

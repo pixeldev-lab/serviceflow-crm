@@ -4,16 +4,6 @@
   column-gap: 16px;
 }
 
-.option {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.description {
-  color: var(--sf-color-text-tertiary);
-}
-
 @media (max-width: 767px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
