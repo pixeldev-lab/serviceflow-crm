@@ -3,7 +3,7 @@ import type { JobsListQueryType } from '@shared/schemas';
 import type { TeamInterface } from '@shared/types';
 import dayjs from 'dayjs';
 
-import type { JobsFiltersType } from '@/api';
+import type { JobsBoardFiltersType, JobsFiltersType } from '@/api';
 
 import { DATE_PRESETS, UNASSIGNED_LABEL } from './constants';
 import type { DatePresetInterface, DateRangeInterface } from './types';
@@ -19,6 +19,15 @@ export const toJobsFilters = (params: JobsListQueryType): JobsFiltersType => ({
   dateTo: params.dateTo,
   sortBy: params.sortBy,
   sortOrder: params.sortOrder,
+});
+
+/** Filters the list and the board share; the board columns are the statuses. */
+export const toBoardFilters = (params: JobsListQueryType): JobsBoardFiltersType => ({
+  search: params.search,
+  priority: params.priority,
+  crewId: params.crewId,
+  dateFrom: params.dateFrom,
+  dateTo: params.dateTo,
 });
 
 /** Filters only (no paging or sorting), used to reset the selection when they change. */

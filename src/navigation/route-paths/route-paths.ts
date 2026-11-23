@@ -3,6 +3,7 @@ import { generatePath } from 'react-router';
 export const ROUTE_PATHS = {
   dashboard: '/',
   jobs: '/jobs',
+  jobsBoard: '/jobs/board',
   jobNew: '/jobs/new',
   jobDetails: '/jobs/:id',
   jobEdit: '/jobs/:id/edit',

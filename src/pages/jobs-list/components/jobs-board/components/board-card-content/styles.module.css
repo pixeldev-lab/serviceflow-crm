@@ -1,0 +1,68 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 8px 10px;
+  font-size: 13px;
+}
+
+.top,
+.bottom {
+  display: flex;
+  gap: 4px 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A long amount goes to its own line instead of squeezing the crew. */
+.bottom {
+  flex-wrap: wrap;
+}
+
+.bottom :global(.ant-typography) {
+  font-size: inherit;
+}
+
+.number {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.priority {
+  color: var(--sf-color-error);
+}
+
+/* Above the stretched title link. */
+.status {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.status :global(.ant-tag) {
+  margin: 0;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.line {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.amount {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

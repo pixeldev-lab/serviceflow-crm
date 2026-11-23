@@ -3,6 +3,8 @@ import type { TeamInterface } from '@shared/types';
 
 import type { SetListParamsType } from '@/hooks';
 
+export type JobsViewType = 'list' | 'board';
+
 export interface JobsFiltersPropsInterface {
   params: JobsListQueryType;
   setParams: SetListParamsType<JobsListQueryType>;

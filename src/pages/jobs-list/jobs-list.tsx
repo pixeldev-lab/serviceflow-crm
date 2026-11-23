@@ -1,17 +1,20 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { API_ROUTES } from '@shared/constants';
 import { jobsListQuerySchema } from '@shared/schemas';
+import { toSearchParams } from '@shared/helpers';
 import type { JobStatusType } from '@shared/types';
 import { Button, Card } from 'antd';
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 
 import { useInfiniteJobsQuery, useJobsQuery, useTeamQuery } from '@/api';
 import { EmptyState, ErrorState, ExportCsvButton, ListSkeleton, PageHeader } from '@/components';
+import { runWhenIdle } from '@/helpers';
 import { useFormFactor, useListQueryParams, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
+  JobsBoardSkeleton,
   JobsBulkBar,
   JobsCards,
   JobsMobileFilters,
@@ -19,20 +22,27 @@ import {
   JobsStatusChips,
   JobsTable,
   JobsToolbar,
+  JobsViewSwitch,
 } from './components';
-import { getFiltersKey, toJobsFilters } from './helpers';
+import { JOBS_BOARD_LOADER, JOBS_BOARD_PRELOAD_TIMEOUT_MS } from './constants';
+import { getFiltersKey, toBoardFilters, toJobsFilters } from './helpers';
 import styles from './styles.module.css';
-import type { JobsSelectionInterface } from './types';
+import type { JobsSelectionInterface, JobsViewType } from './types';
+
+const JobsBoard = lazy(() => JOBS_BOARD_LOADER().then((module) => ({ default: module.JobsBoard })));
 
 export const JobsListPage = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const originState = useOriginState('Jobs');
   const { isMobile } = useFormFactor();
+  // Phones show the list at both addresses: the status chips and cards do the board's job there.
+  const isBoard = pathname === ROUTE_PATHS.jobsBoard && !isMobile;
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
     useListQueryParams(jobsListQuerySchema);
   const teamQuery = useTeamQuery();
   // Only the query for the current layout runs.
-  const pagedQuery = useJobsQuery(params, !isMobile);
+  const pagedQuery = useJobsQuery(params, !isMobile && !isBoard);
   const infiniteQuery = useInfiniteJobsQuery(toJobsFilters(params), isMobile);
   const activeQuery = isMobile ? infiniteQuery : pagedQuery;
   const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
@@ -41,6 +51,21 @@ export const JobsListPage = () => {
   const [isSelecting, setIsSelecting] = useState(false);
   // A selection made under other filters does not apply to what is on screen now.
   const selectedIds = selection.key === filtersKey ? selection.ids : [];
+
+  const boardFilters = toBoardFilters(params);
+  // The board ignores a status filter in the URL, so it does not count there.
+  const hasShownFilters = isBoard ? toSearchParams(boardFilters).size > 0 : hasActiveFilters;
+
+  useEffect(
+    () =>
+      isMobile
+        ? undefined
+        : runWhenIdle(() => {
+            // A failed preload is retried when the board is opened.
+            JOBS_BOARD_LOADER().catch(() => undefined);
+          }, JOBS_BOARD_PRELOAD_TIMEOUT_MS),
+    [isMobile],
+  );
 
   const setSelectedIds = (ids: string[]) => {
     setSelection({ key: filtersKey, ids });
@@ -76,6 +101,13 @@ export const JobsListPage = () => {
     setParams({ status }, { replace: true });
   };
 
+  const handleViewChange = (view: JobsViewType) => {
+    void navigate({
+      pathname: view === 'board' ? ROUTE_PATHS.jobsBoard : ROUTE_PATHS.jobs,
+      search: toSearchParams(boardFilters).toString(),
+    });
+  };
+
   const handleNewJob = () => {
     void navigate(ROUTE_PATHS.jobNew, { state: originState });
   };
@@ -88,7 +120,39 @@ export const JobsListPage = () => {
     void infiniteQuery.fetchNextPage();
   };
 
+  const emptyState = hasShownFilters ? (
+    <EmptyState
+      illustration="search"
+      title="No jobs match your filters"
+      description={
+        isBoard
+          ? 'Try another crew, priority or date range.'
+          : 'Try another status, crew or date range.'
+      }
+      action={<Button onClick={resetFilters}>Clear filters</Button>}
+    />
+  ) : (
+    <EmptyState
+      illustration="jobs"
+      title="No jobs yet"
+      description="Create a job to schedule work for a client."
+      action={
+        <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob}>
+          New job
+        </Button>
+      }
+    />
+  );
+
   const renderContent = () => {
+    if (isBoard) {
+      return (
+        <Suspense fallback={<JobsBoardSkeleton />}>
+          <JobsBoard filters={boardFilters} team={teamQuery.data} emptyState={emptyState} />
+        </Suspense>
+      );
+    }
+
     if (activeQuery.isPending) {
       return <ListSkeleton rows={8} columns={6} />;
     }
@@ -104,25 +168,7 @@ export const JobsListPage = () => {
     }
 
     if (total === 0) {
-      return hasActiveFilters ? (
-        <EmptyState
-          illustration="search"
-          title="No jobs match your filters"
-          description="Try another status, crew or date range."
-          action={<Button onClick={resetFilters}>Clear filters</Button>}
-        />
-      ) : (
-        <EmptyState
-          illustration="jobs"
-          title="No jobs yet"
-          description="Create a job to schedule work for a client."
-          action={
-            <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob}>
-              New job
-            </Button>
-          }
-        />
-      );
+      return emptyState;
     }
 
     if (isMobile) {
@@ -159,13 +205,21 @@ export const JobsListPage = () => {
     <div className={isMobile && isSelecting ? styles.withSelectionBar : undefined}>
       <PageHeader
         title="Jobs"
-        description="Every job across crews, with status, schedule and value."
+        documentTitle={isBoard ? 'Jobs board' : undefined}
+        description={
+          isBoard
+            ? 'Jobs by status. Drag a card or use its status menu to move it.'
+            : 'Every job across crews, with status, schedule and value.'
+        }
         extra={
           <div className={styles.headerActions}>
+            {!isMobile && (
+              <JobsViewSwitch value={isBoard ? 'board' : 'list'} onChange={handleViewChange} />
+            )}
             <ExportCsvButton
               route={API_ROUTES.jobsExport}
-              params={params}
-              isDisabled={total === 0}
+              params={isBoard ? { ...params, status: [] } : params}
+              isDisabled={!isBoard && total === 0}
             />
             <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob}>
               New job
@@ -192,10 +246,11 @@ export const JobsListPage = () => {
               params={params}
               setParams={setParams}
               team={teamQuery.data}
-              hasActiveFilters={hasActiveFilters}
+              isStatusHidden={isBoard}
+              hasActiveFilters={hasShownFilters}
               onResetFilters={resetFilters}
             />
-            {selectedIds.length > 0 && (
+            {!isBoard && selectedIds.length > 0 && (
               <JobsBulkBar
                 selectedIds={selectedIds}
                 team={teamQuery.data}

@@ -27,6 +27,7 @@ const router = createBrowserRouter([
         children: [
           { path: ROUTE_PATHS.dashboard, lazy: { Component: PAGE_LOADERS.dashboard } },
           { path: ROUTE_PATHS.jobs, lazy: { Component: PAGE_LOADERS.jobsList } },
+          { path: ROUTE_PATHS.jobsBoard, lazy: { Component: PAGE_LOADERS.jobsList } },
           { path: ROUTE_PATHS.jobNew, lazy: { Component: PAGE_LOADERS.jobForm } },
           { path: ROUTE_PATHS.jobDetails, lazy: { Component: PAGE_LOADERS.jobDetails } },
           { path: ROUTE_PATHS.jobEdit, lazy: { Component: PAGE_LOADERS.jobForm } },

@@ -1,0 +1,16 @@
+/* Columns share the width and scroll sideways together when they do not fit. */
+.columns {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+}
+
+/* The copy of the card that follows the pointer. */
+.overlay {
+  color: var(--sf-color-text);
+  cursor: grabbing;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-primary);
+  border-radius: var(--sf-border-radius);
+  box-shadow: var(--sf-box-shadow-secondary);
+}

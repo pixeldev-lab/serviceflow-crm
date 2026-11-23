@@ -4,6 +4,15 @@ import { JOB_PRIORITY_LABELS, JOB_STATUS_LABELS } from '@/constants';
 
 import type { DatePresetInterface, JobsSortOptionInterface } from './types';
 
+/** The board (and its drag library) loads only when it is opened. */
+export const JOBS_BOARD_LOADER = () => import('./components/jobs-board');
+
+/** Smallest board; in shorter windows the page scrolls instead. */
+export const MIN_BOARD_HEIGHT = 360;
+
+/** The board chunk is fetched when the browser is idle after the page, at the latest after this. */
+export const JOBS_BOARD_PRELOAD_TIMEOUT_MS = 3000;
+
 export const STATUS_OPTIONS = JOB_STATUSES.map((status) => ({
   value: status,
   label: JOB_STATUS_LABELS[status],

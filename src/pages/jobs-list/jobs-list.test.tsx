@@ -1,0 +1,195 @@
+import type { JobListItemInterface } from '@shared/types';
+import { screen, waitFor, within } from '@testing-library/react';
+import { Grid } from 'antd';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  apiErrorResponse,
+  type ApiStubRequestInterface,
+  type ApiStubRoutesType,
+  createJobListItem,
+  renderPage,
+  stubApi,
+  TEAM,
+} from '@/testing';
+
+import { JobsListPage } from './jobs-list';
+
+const DESKTOP_SCREENS = { xs: true, sm: true, md: true, lg: true };
+const MOBILE_SCREENS = { xs: true, sm: false, md: false, lg: false };
+
+/** The crew select ignores clicks until the closed card menu's motion is over (jsdom). */
+const MENU_MOTION_MS = 500;
+
+const NEW_JOB = createJobListItem({
+  id: 'job_new',
+  number: 1001,
+  title: 'Sod installation',
+  status: 'new',
+  crewId: null,
+  crewName: null,
+  crewColor: null,
+});
+const SCHEDULED_JOB = createJobListItem({ id: 'job_scheduled', number: 1002 });
+
+let jobs: JobListItemInterface[] = [];
+
+const listJobs = ({ query }: ApiStubRequestInterface) => {
+  const status = query.get('status')?.split(',') ?? [];
+  const items = jobs.filter((job) => status.length === 0 || status.includes(job.status));
+
+  return { items, total: items.length, page: 1, pageSize: 20 };
+};
+
+const saveJob = (id: string, patch: Partial<JobListItemInterface>) => {
+  jobs = jobs.map((job) => (job.id === id ? { ...job, ...patch } : job));
+
+  return { job: jobs.find((job) => job.id === id) };
+};
+
+const renderJobs = (url: string, routes: ApiStubRoutesType = {}) => {
+  const api = stubApi({
+    'GET /api/team': () => TEAM,
+    'GET /api/jobs': listJobs,
+    'PATCH /api/jobs/:id/status': ({ pathParams, body }) =>
+      saveJob(pathParams.id ?? '', body as Partial<JobListItemInterface>),
+    'PATCH /api/jobs/:id/schedule': ({ pathParams }) =>
+      saveJob(pathParams.id ?? '', { crewId: 'crew_oak', status: 'scheduled' }),
+    ...routes,
+  });
+  const page = <JobsListPage />;
+
+  return { api, ...renderPage(page, { path: '/jobs', url, routes: { '/jobs/board': page } }) };
+};
+
+/** Columns are named by their heading: "Scheduled 1 job". */
+const findColumn = (name: string) => screen.findByRole('region', { name });
+
+beforeEach(() => {
+  jobs = [NEW_JOB, SCHEDULED_JOB];
+  vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+});
+
+describe('JobsListPage board', () => {
+  it('shows a column per status and keeps the cancelled one closed', async () => {
+    jobs = [...jobs, createJobListItem({ id: 'job_x', title: 'Old job', status: 'cancelled' })];
+    const { user } = renderJobs('/jobs/board');
+
+    expect(
+      within(await findColumn('New 1 job')).getByRole('link', { name: 'Sod installation' }),
+    ).toBeInTheDocument();
+    expect(await findColumn('Scheduled 1 job')).toBeInTheDocument();
+    expect(await findColumn('In progress 0 jobs')).toHaveTextContent('No jobs in progress');
+    expect(await findColumn('Completed 0 jobs')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Old job' })).not.toBeInTheDocument();
+
+    const toggle = screen.getByRole('button', { name: 'Show cancelled jobs' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+
+    expect(await screen.findByRole('link', { name: 'Old job' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide cancelled jobs' })).toHaveFocus();
+  });
+
+  it('moves the card and the focus to the new column from the status menu', async () => {
+    const { user, api } = renderJobs('/jobs/board');
+    const column = await findColumn('Scheduled 1 job');
+
+    await user.click(within(column).getByRole('button', { name: /^Status: Scheduled/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as In progress' }));
+
+    const target = await findColumn('In progress 1 job');
+    const link = within(target).getByRole('link', { name: 'Lawn mowing' });
+    await waitFor(() => {
+      expect(link).toHaveFocus();
+    });
+    expect(api.find('PATCH', '/api/jobs/job_scheduled/status')[0]?.body).toEqual({
+      status: 'in_progress',
+    });
+    expect(await screen.findByText('Job marked as in progress.')).toBeInTheDocument();
+  });
+
+  it('asks for a crew before a job without one is scheduled', async () => {
+    const { user, api } = renderJobs('/jobs/board');
+
+    await user.click(
+      within(await findColumn('New 1 job')).getByRole('button', { name: /^Status: New/ }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: /Mark as Scheduled/ }));
+    // By text: antd gives the toolbar's selects the same id as the dialog title in tests.
+    await screen.findByText('Schedule job #1001');
+    const dialog = screen.getByRole('dialog');
+    await new Promise((resolve) => setTimeout(resolve, MENU_MOTION_MS));
+
+    await user.click(screen.getByRole('button', { name: 'Schedule' }));
+    expect(
+      await screen.findByText('Choose a crew', { selector: '.ant-form-item-explain-error' }),
+    ).toBeInTheDocument();
+    expect(api.find('PATCH', '/api/jobs/job_new/schedule')).toHaveLength(0);
+
+    // The toolbar has a "Crew" filter too, so the select is taken from the dialog.
+    await user.click(within(dialog).getByRole('combobox', { name: 'Crew' }));
+    await user.click(
+      await screen.findByText('Oak Crew', { selector: '.ant-select-item-option-content' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Schedule' }));
+
+    expect(await findColumn('Scheduled 2 jobs')).toBeInTheDocument();
+    expect(api.find('PATCH', '/api/jobs/job_new/schedule')[0]?.body).toEqual({
+      scheduledDate: NEW_JOB.scheduledDate,
+      crewId: 'crew_oak',
+    });
+  });
+
+  it('keeps the other columns when one fails', async () => {
+    renderJobs('/jobs/board', {
+      'GET /api/jobs': (request) =>
+        request.query.get('status') === 'completed'
+          ? apiErrorResponse(400, 'BAD_REQUEST', 'Broken.')
+          : listJobs(request),
+    });
+
+    const failed = await findColumn('Completed');
+    expect(await within(failed).findByRole('button', { name: /Try again/ })).toBeInTheDocument();
+    expect(await findColumn('New 1 job')).toBeInTheDocument();
+  });
+
+  it('offers to clear the filters when nothing matches', async () => {
+    jobs = [];
+    renderJobs('/jobs/board?search=zzz');
+
+    expect(await screen.findByText('No jobs match your filters')).toBeInTheDocument();
+    expect(screen.getByText('Try another crew, priority or date range.')).toBeInTheDocument();
+  });
+
+  it('keeps the filters but not the status when the view changes', async () => {
+    const { user, router } = renderJobs('/jobs?status=new&crewId=unassigned&page=2');
+
+    // The radio itself takes no pointer events; its label does.
+    await user.click(await screen.findByText('Board'));
+
+    expect(router.state.location.pathname).toBe('/jobs/board');
+    expect(router.state.location.search).toBe('?crewId=unassigned');
+    expect(screen.queryByRole('combobox', { name: 'Status' })).not.toBeInTheDocument();
+  });
+
+  it('adds one history entry for an arrow key on the switch', async () => {
+    const { user, router } = renderJobs('/jobs');
+    const navigate = vi.spyOn(router, 'navigate');
+
+    (await screen.findByRole('radio', { name: 'List' })).focus();
+    await user.keyboard('{ArrowRight}');
+
+    expect(router.state.location.pathname).toBe('/jobs/board');
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the list on phones', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(MOBILE_SCREENS);
+    renderJobs('/jobs/board');
+
+    expect(await screen.findByText('2 jobs')).toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: 'View' })).not.toBeInTheDocument();
+  });
+});

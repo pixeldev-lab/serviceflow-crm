@@ -1,0 +1,4 @@
+/* antd's track has the page's background, so outside a card only its edge shows it. */
+.switch {
+  box-shadow: inset 0 0 0 1px var(--sf-color-border);
+}

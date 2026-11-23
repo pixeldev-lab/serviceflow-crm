@@ -10,7 +10,7 @@ import styles from './styles.module.css';
 import type { JobsToolbarPropsInterface } from './types';
 
 export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
-  const { params, setParams, team, hasActiveFilters, onResetFilters } = props;
+  const { params, setParams, team, isStatusHidden, hasActiveFilters, onResetFilters } = props;
 
   const handleSearch = (search: string) => {
     setParams({ search }, { replace: true });
@@ -40,17 +40,19 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
         onSearch={handleSearch}
         placeholder="Search #, title, client or city"
       />
-      <Select
-        className={styles.select}
-        mode="multiple"
-        maxTagCount="responsive"
-        value={params.status}
-        onChange={handleStatusChange}
-        options={STATUS_OPTIONS}
-        placeholder="All statuses"
-        allowClear
-        aria-label="Status"
-      />
+      {!isStatusHidden && (
+        <Select
+          className={styles.select}
+          mode="multiple"
+          maxTagCount="responsive"
+          value={params.status}
+          onChange={handleStatusChange}
+          options={STATUS_OPTIONS}
+          placeholder="All statuses"
+          allowClear
+          aria-label="Status"
+        />
+      )}
       <Select
         className={styles.select}
         mode="multiple"

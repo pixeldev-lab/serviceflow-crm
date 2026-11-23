@@ -1,0 +1,130 @@
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 0 200px;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--sf-color-fill-quaternary);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius-lg);
+  transition: background-color 0.2s;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.heading :global(.ant-tag) {
+  margin: 0;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--sf-color-text-secondary);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transition: opacity 0.2s;
+}
+
+.dimmed {
+  opacity: 0.6;
+}
+
+.jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.placeholder {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius);
+}
+
+.empty {
+  display: block;
+  padding: 16px 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Collapsed: the whole strip is the button. */
+.collapsed {
+  flex: 0 0 44px;
+}
+
+.collapsed .header {
+  flex: 1;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 8px 4px;
+}
+
+.collapsed .heading {
+  writing-mode: vertical-rl;
+}
+
+.collapsed .toggle::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.collapsed .toggle {
+  position: static;
+}
+
+.collapsed:hover {
+  background: var(--sf-color-fill-tertiary);
+}
+
+/* Drop states, the same as on the schedule grid. */
+.allowed {
+  background: var(--sf-color-primary-bg);
+}
+
+.allowed.drop-target {
+  box-shadow: inset 0 0 0 2px var(--sf-color-primary);
+}
+
+.blocked {
+  cursor: not-allowed;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    var(--sf-color-fill-tertiary) 6px 12px
+  );
+}
+
+.blocked.blocked-over {
+  box-shadow: inset 0 0 0 2px var(--sf-color-error);
+}

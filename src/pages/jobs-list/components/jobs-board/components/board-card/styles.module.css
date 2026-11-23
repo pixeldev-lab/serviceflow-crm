@@ -1,0 +1,50 @@
+.card {
+  position: relative;
+  background: var(--sf-color-bg-container);
+  border: 1px solid var(--sf-color-border-secondary);
+  border-radius: var(--sf-border-radius);
+  transition:
+    border-color 0.2s,
+    opacity 0.2s;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--sf-color-primary-border);
+}
+
+.link,
+.link:hover {
+  color: var(--sf-color-text);
+}
+
+.link {
+  -webkit-touch-callout: none;
+}
+
+/* Stretched link: the whole card opens the job. */
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* The ring goes around the card, not around the text of the stretched link. */
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 1px;
+}
+
+.draggable .link::after {
+  cursor: grab;
+}
+
+/* The card stays in its column as a faded placeholder while its copy follows the pointer. */
+.dragging {
+  border-style: dashed;
+  opacity: 0.45;
+}
