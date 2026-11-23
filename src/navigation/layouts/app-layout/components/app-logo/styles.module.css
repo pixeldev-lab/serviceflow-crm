@@ -29,6 +29,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* While the sidebar's width animates, the name is cut instead of running under the toggle. */
+  overflow: hidden;
   line-height: 1.2;
 }
 

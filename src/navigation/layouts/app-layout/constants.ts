@@ -1,4 +1,5 @@
-export const SIDER_WIDTH = 248;
+/** Wide enough for the logo with the demo company name and the collapse toggle in one row. */
+export const SIDER_WIDTH = 264;
 export const SIDER_COLLAPSED_WIDTH = 72;
 export const DRAWER_WIDTH = 280;
 
