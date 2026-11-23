@@ -111,6 +111,8 @@ export const getInvoiceColumns = (
     key: SORTABLE_COLUMNS.issueDate,
     title: 'Issued',
     sorter: true,
+    // The default sort: clearing it would bring the same order back, so it only changes direction.
+    sortDirections: ['descend', 'ascend', 'descend'],
     width: 130,
     render: (_, invoice) => formatDate(invoice.issueDate),
   },
