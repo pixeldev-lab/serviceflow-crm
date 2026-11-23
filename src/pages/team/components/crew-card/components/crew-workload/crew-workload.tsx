@@ -66,7 +66,7 @@ export const CrewWorkload = (props: CrewWorkloadPropsInterface) => {
         // The bars say the same to screen readers ("over capacity").
         <p className={styles.legend} aria-hidden="true">
           <span className={styles.legendMark} />
-          Over {formatHours(CREW_DAY_CAPACITY_MINUTES)} a day or on a weekend
+          Over {formatHours(CREW_DAY_CAPACITY_MINUTES)} a day or weekend work
         </p>
       )}
       <div className={styles.stats}>
