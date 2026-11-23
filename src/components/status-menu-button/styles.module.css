@@ -23,3 +23,8 @@
 .trigger:hover :global(.ant-tag) {
   filter: brightness(0.96);
 }
+
+.trigger[aria-busy] {
+  cursor: progress;
+  opacity: 0.6;
+}

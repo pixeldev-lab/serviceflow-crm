@@ -3,7 +3,7 @@ import { getJobStatusChangeError } from '@shared/helpers';
 import type { JobStatusType } from '@shared/types';
 
 import { JobStatusOption } from '../job-status-option';
-import type { StatusMenuItemsType } from './types';
+import type { StatusMenuItemsType } from '../status-menu-button';
 
 export const getJobStatusControlId = (jobId: string): string => `job-status-${jobId}`;
 

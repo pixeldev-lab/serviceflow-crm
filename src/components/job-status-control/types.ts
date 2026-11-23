@@ -1,7 +1,4 @@
 import type { JobStatusType } from '@shared/types';
-import type { MenuProps } from 'antd';
-
-export type StatusMenuItemsType = NonNullable<MenuProps['items']>;
 
 export interface JobStatusControlPropsInterface {
   jobId: string;
