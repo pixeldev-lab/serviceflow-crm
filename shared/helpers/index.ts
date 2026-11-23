@@ -7,6 +7,7 @@ export {
   getWeekStart,
   isValidDate,
 } from './dates.ts';
+export { type DurationItemInterface, estimateJobDuration } from './job-duration.ts';
 export { getJobPhotoAddError, isUploadedPhoto } from './job-photos.ts';
 export { getJobMoveError, getMovedJobStatus } from './job-move.ts';
 export { getJobStatusChangeError, type JobStatusChangeErrorType } from './job-status-change.ts';

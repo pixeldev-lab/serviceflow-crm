@@ -1,3 +1,4 @@
+import { estimateJobDuration } from '../../../shared/helpers/index.ts';
 import type { JobPriorityType, JobStatusType } from '../../../shared/types/index.ts';
 import { CATEGORY_CREWS, CREWS, JOB_NOTES, MINUTES_PER_DAY, SERVICES } from '../constants.ts';
 import { formatTime, padNumber } from '../helpers.ts';
@@ -15,21 +16,21 @@ import { buildJobPlans } from './build-job-plans.ts';
 const WORK_DAY_START = 7 * 60 + 30;
 const WORK_DAY_END = 17 * 60 + 30;
 const TRAVEL_MINUTES = 30;
+const DEFAULT_DURATION_MINUTES = 60;
 const FIRST_JOB_NUMBER = 1001;
 /** Today's first jobs that start before 9:00 are under way; the others wait to be started. */
 const FIRST_JOBS_END = 9 * 60;
 const MAX_JOBS_UNDER_WAY = 2;
 
-const getDuration = (lineItems: LineItemSeedInterface[]): number => {
-  const minutes = lineItems.reduce((sum, item) => {
-    const service = SERVICES.find((candidate) => candidate.id === item.serviceId);
-    const base = service?.durationMinutes ?? 60;
-
-    return sum + base + Math.max(0, item.quantity - 1) * Math.round(base / 6);
-  }, 0);
-
-  return Math.min(Math.ceil(minutes / 30) * 30, 8 * 60);
-};
+const getDuration = (lineItems: LineItemSeedInterface[]): number =>
+  estimateJobDuration(
+    lineItems.map((item) => ({
+      durationMinutes:
+        SERVICES.find((service) => service.id === item.serviceId)?.durationMinutes ??
+        DEFAULT_DURATION_MINUTES,
+      quantity: item.quantity,
+    })),
+  ) ?? DEFAULT_DURATION_MINUTES;
 
 const getStatus = (
   random: RandomInterface,
