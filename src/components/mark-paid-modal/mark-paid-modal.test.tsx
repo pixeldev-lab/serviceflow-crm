@@ -97,7 +97,8 @@ describe('MarkPaidModal', () => {
     await waitFor(() => {
       expect(api.find('POST', '/api/invoices/inv_2142/payment')).toHaveLength(1);
     });
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    await user.keyboard('{Escape}');
 
     expect(onClose).not.toHaveBeenCalled();
   });

@@ -71,6 +71,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
       onOk={form.submit}
       okText="Mark as paid"
       confirmLoading={isPending}
+      cancelButtonProps={{ disabled: isPending }}
       destroyOnHidden
       width={420}
     >
