@@ -1,3 +1,4 @@
+import { estimateJobDuration } from '@shared/helpers';
 import type { JobInputType } from '@shared/schemas';
 import type { JobDetailsInterface, LineItemInterface, ServiceInterface } from '@shared/types';
 import dayjs from 'dayjs';
@@ -79,6 +80,21 @@ const toQuantity = (value: LineItemFormValuesInterface['quantity']): number => {
 
   return Number.isFinite(quantity) && quantity > 0 ? quantity : 0;
 };
+
+/** Estimate from the chosen services; `null` until one is chosen and the catalog is loaded. */
+export const getEstimatedDuration = (
+  lineItems: (LineItemFormValuesInterface | undefined)[],
+  services: ServiceInterface[],
+): number | null =>
+  estimateJobDuration(
+    lineItems.flatMap((item) => {
+      const service = services.find((candidate) => candidate.id === item?.serviceId);
+
+      return item && service
+        ? [{ durationMinutes: service.durationMinutes, quantity: toQuantity(item.quantity) }]
+        : [];
+    }),
+  );
 
 /** Unit price shown for a line: the job's saved price, else today's catalog price. */
 export const getUnitPriceCents = (

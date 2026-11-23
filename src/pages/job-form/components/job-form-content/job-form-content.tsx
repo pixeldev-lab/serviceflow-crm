@@ -13,7 +13,6 @@ import {
   useTeamQuery,
 } from '@/api';
 import { SegmentedField } from '@/components';
-import { DURATION_OPTIONS } from '@/constants';
 import { preventEnterSubmit, showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import {
   useConfirmScheduleOverlap,
@@ -23,10 +22,22 @@ import {
 } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
-import { JOB_RULES, NO_CREW_VALUE, PRIORITY_SEGMENTS, TIME_FORMAT } from '../../constants';
-import { getNewJobValues, toFormValues, toJobInputValues } from '../../helpers';
+import {
+  DEFAULT_DURATION_MINUTES,
+  JOB_RULES,
+  NO_CREW_VALUE,
+  PRIORITY_SEGMENTS,
+  TIME_FORMAT,
+} from '../../constants';
+import {
+  getEstimatedDuration,
+  getNewJobValues,
+  toFormValues,
+  toJobInputValues,
+} from '../../helpers';
 import type { JobFormValuesInterface } from '../../types';
 import { ClientPropertyFields } from '../client-property-fields';
+import { DurationField } from '../duration-field';
 import { LineItemsFields } from '../line-items-fields';
 import styles from './styles.module.css';
 import type { JobFormContentPropsInterface } from './types';
@@ -71,20 +82,35 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
     }
   }, [backLink, jobId, navigate, savedJobId]);
 
+  /**
+   * Fills in the title and duration of a new job until the user enters their own.
+   * `setFields`, because `setFieldValue` marks the field as touched.
+   */
+  const suggestFromServices = () => {
+    const services = servicesQuery.data ?? [];
+    const lineItems: JobFormValuesInterface['lineItems'] = form.getFieldValue('lineItems');
+    const serviceName = services.find((service) => service.id === lineItems[0]?.serviceId)?.name;
+
+    if (serviceName && !form.isFieldTouched('title')) {
+      form.setFields([{ name: 'title', value: serviceName, errors: [], touched: false }]);
+    }
+
+    if (!form.isFieldTouched('durationMinutes')) {
+      form.setFields([
+        {
+          name: 'durationMinutes',
+          value: getEstimatedDuration(lineItems, services) ?? DEFAULT_DURATION_MINUTES,
+          touched: false,
+        },
+      ]);
+    }
+  };
+
   const handleValuesChange = (changed: Partial<JobFormValuesInterface>) => {
     setIsDirty(true);
 
-    // Suggest a title for a new job from the first service until the user types their own.
-    if (!jobId && changed.lineItems && !form.isFieldTouched('title')) {
-      const firstServiceId: unknown = form.getFieldValue(['lineItems', 0, 'serviceId']);
-      const serviceName = servicesQuery.data?.find(
-        (service) => service.id === firstServiceId,
-      )?.name;
-
-      if (serviceName) {
-        // `setFieldValue` would mark the title as touched, so it would be suggested only once.
-        form.setFields([{ name: 'title', value: serviceName, errors: [], touched: false }]);
-      }
+    if (!jobId && changed.lineItems) {
+      suggestFromServices();
     }
   };
 
@@ -181,14 +207,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
               onKeyDown={preventEnterSubmit}
             />
           </Form.Item>
-          <Form.Item
-            name="durationMinutes"
-            label="Duration"
-            rules={JOB_RULES.durationMinutes}
-            required
-          >
-            <Select options={DURATION_OPTIONS} showSearch optionFilterProp="label" />
-          </Form.Item>
+          <DurationField savedItems={details?.job.lineItems} />
           <Form.Item
             name="crewId"
             label="Crew"

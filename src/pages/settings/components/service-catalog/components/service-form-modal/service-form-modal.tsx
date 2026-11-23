@@ -132,7 +132,7 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
           label="Typical duration"
           rules={SERVICE_RULES.durationMinutes}
           required
-          extra="Per unit; a starting point for job planning."
+          extra="For the first unit; each extra unit adds less. Used to estimate jobs."
         >
           <Select options={DURATION_OPTIONS} showSearch optionFilterProp="label" />
         </Form.Item>

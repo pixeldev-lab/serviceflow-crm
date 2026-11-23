@@ -1,4 +1,8 @@
-import type { ClientListItemInterface, JobDetailsInterface } from '@shared/types';
+import type {
+  ClientListItemInterface,
+  JobDetailsInterface,
+  JobListItemInterface,
+} from '@shared/types';
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -53,6 +57,43 @@ const typeQuantity = async (user: UserEvent, index: number, value: string) => {
   await user.type(input, value);
 };
 
+const stubSavedJob = (overrides: Partial<JobListItemInterface>) => {
+  const service = SERVICES[0];
+
+  api = stubApi({
+    'GET /api/services': () => SERVICES,
+    'GET /api/team': () => TEAM,
+    'GET /api/clients': () => CLIENTS_PAGE,
+    'GET /api/clients/:id': () => clientDetails,
+    'GET /api/jobs/:id': () => ({
+      job: createJobListItem({
+        id: 'job_1',
+        lineItems: [
+          {
+            serviceId: service.id,
+            name: service.name,
+            unit: service.unit,
+            unitPriceCents: service.unitPriceCents,
+            quantity: 1,
+          },
+        ],
+        ...overrides,
+      }),
+      client: clientDetails.client,
+      property: clientDetails.properties[0],
+      crew: TEAM.crews[0],
+      invoice: null,
+    }),
+  });
+};
+
+const renderEditForm = () =>
+  renderPage(<JobFormPage />, { path: '/jobs/:id/edit', url: '/jobs/job_1/edit' });
+
+/** The chosen value of an antd select. */
+const getSelectText = (label: string) =>
+  screen.getByRole('combobox', { name: label }).closest('.ant-select')?.textContent;
+
 beforeEach(() => {
   api = stubApi({
     'GET /api/services': () => SERVICES,
@@ -95,43 +136,63 @@ describe('JobFormPage', () => {
   });
 
   it('keeps the title of a saved job when its services change', async () => {
-    const service = SERVICES[0];
-
-    api = stubApi({
-      'GET /api/services': () => SERVICES,
-      'GET /api/team': () => TEAM,
-      'GET /api/clients': () => CLIENTS_PAGE,
-      'GET /api/clients/:id': () => clientDetails,
-      'GET /api/jobs/:id': () => ({
-        job: createJobListItem({
-          id: 'job_1',
-          title: 'Front yard only',
-          lineItems: [
-            {
-              serviceId: service.id,
-              name: service.name,
-              unit: service.unit,
-              unitPriceCents: service.unitPriceCents,
-              quantity: 1,
-            },
-          ],
-        }),
-        client: clientDetails.client,
-        property: clientDetails.properties[0],
-        crew: TEAM.crews[0],
-        invoice: null,
-      }),
-    });
-    const { user } = renderPage(<JobFormPage />, {
-      path: '/jobs/:id/edit',
-      url: '/jobs/job_1/edit',
-    });
+    stubSavedJob({ title: 'Front yard only' });
+    const { user } = renderEditForm();
 
     expect(await screen.findByRole('textbox', { name: 'Title' })).toHaveValue('Front yard only');
     await typeQuantity(user, 1, '2');
 
     expect(screen.getByText('Job total').querySelector('strong')).toHaveTextContent('$130.00');
     expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Front yard only');
+  });
+
+  it('estimates the duration of a new job from its services', async () => {
+    const { user } = renderJobForm(PREFILLED_URL);
+
+    expect(getSelectText('Duration')).toContain('1 h');
+    expect(screen.queryByText('Estimated from the services.')).not.toBeInTheDocument();
+
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    await user.click(screen.getByRole('button', { name: /Add service/ }));
+    await chooseSelectOption(user, 'Service 2', 'Hedge Trimming');
+
+    await waitFor(() => expect(getSelectText('Duration')).toContain('2 h'));
+    expect(screen.getByText('Estimated from the services.')).toBeInTheDocument();
+
+    await typeQuantity(user, 2, '4');
+    await waitFor(() => expect(getSelectText('Duration')).toContain('2 h 30 min'));
+  });
+
+  it('offers the estimate instead of a duration changed by hand', async () => {
+    const { user } = renderJobForm(PREFILLED_URL);
+
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    await chooseSelectOption(user, 'Duration', '45 min');
+    await typeQuantity(user, 1, '7');
+
+    expect(getSelectText('Duration')).toContain('45 min');
+    await user.click(screen.getByRole('button', { name: 'Use 2 h' }));
+
+    expect(getSelectText('Duration')).toContain('2 h');
+    expect(screen.getByText('Estimated from the services.')).toHaveFocus();
+
+    // Follows the services again.
+    await typeQuantity(user, 1, '1');
+    await waitFor(() => expect(getSelectText('Duration')).toContain('1 h'));
+  });
+
+  it('keeps the duration of a saved job and offers the estimate once services change', async () => {
+    stubSavedJob({ durationMinutes: 180 });
+    const { user } = renderEditForm();
+
+    await screen.findByRole('textbox', { name: 'Title' });
+    await waitFor(() => expect(screen.getByText('Job total')).toBeInTheDocument());
+    expect(screen.queryByText(/Services take about/)).not.toBeInTheDocument();
+
+    await typeQuantity(user, 1, '7');
+
+    expect(await screen.findByText(/Services take about 2 h/)).toBeInTheDocument();
+    expect(getSelectText('Duration')).toContain('3 h');
   });
 
   it('shows field errors and focuses the first invalid field', async () => {
@@ -166,7 +227,7 @@ describe('JobFormPage', () => {
       title: 'Lawn Mowing',
       scheduledDate: '2026-11-20',
       startTime: '08:00',
-      durationMinutes: 60,
+      durationMinutes: 90,
       priority: 'medium',
       lineItems: [{ serviceId: 'svc_mowing', quantity: 1.5 }],
       notes: '',
