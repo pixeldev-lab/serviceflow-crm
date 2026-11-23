@@ -46,7 +46,7 @@ export const ClientSelect = (props: ClientSelectPropsInterface) => {
     }
 
     return clientsQuery.isError
-      ? 'Couldn’t load clients. Check your connection and try again.'
+      ? 'Could not load clients. Check your connection and try again.'
       : 'No clients yet';
   };
 

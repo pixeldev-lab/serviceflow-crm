@@ -188,7 +188,7 @@ describe('JobFormPage', () => {
     await user.click(screen.getByRole('button', { name: 'Use 2 h' }));
 
     expect(getSelectText('Duration')).toContain('2 h');
-    expect(screen.getByText('Estimated from the services.')).toHaveFocus();
+    expect(screen.getByText('Estimated from the services.').parentElement).toHaveFocus();
 
     // Follows the services again.
     await typeQuantity(user, 1, '1');

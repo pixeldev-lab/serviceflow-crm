@@ -21,11 +21,12 @@ export const DurationField = (props: DurationFieldPropsInterface) => {
   const lineItems = Form.useWatch('lineItems', form);
   const durationMinutes = Form.useWatch('durationMinutes', form);
   const servicesQuery = useServicesQuery({ includeInactive: true });
-  const labelId = useId();
+  const textId = useId();
   const hintRef = useRef<HTMLSpanElement>(null);
   const estimate = getEstimatedDuration(lineItems ?? [], servicesQuery.data ?? []);
   // A saved job keeps its planned time; the estimate matters only after its services changed.
   const savedEstimate = savedItems && getEstimatedDuration(savedItems, servicesQuery.data ?? []);
+  const isEstimateUsed = estimate === durationMinutes;
   const isHintShown = estimate !== null && estimate !== savedEstimate;
 
   const handleUseEstimate = () => {
@@ -36,16 +37,19 @@ export const DurationField = (props: DurationFieldPropsInterface) => {
   };
 
   const hint = isHintShown && (
-    <span ref={hintRef} tabIndex={-1} role="status" className={styles.hint}>
-      {estimate === durationMinutes ? (
-        'Estimated from the services.'
-      ) : (
+    <span ref={hintRef} tabIndex={-1} className={styles.hint}>
+      <span id={textId} role="status">
+        {isEstimateUsed
+          ? 'Estimated from the services.'
+          : `Services take about ${formatDuration(estimate)}.`}
+      </span>
+      {!isEstimateUsed && (
         <>
-          <span id={labelId}>Services take about {formatDuration(estimate)}. </span>
+          {' '}
           <Button
             type="link"
             className={styles.use}
-            aria-describedby={labelId}
+            aria-describedby={textId}
             onClick={handleUseEstimate}
           >
             Use {formatDuration(estimate)}
