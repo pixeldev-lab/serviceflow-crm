@@ -31,6 +31,8 @@ export const InvoicesCards = (props: InvoicesCardsPropsInterface) => {
                     to={buildPath.invoiceDetails(invoice.id)}
                     state={linkState}
                     className={styles.titleLink}
+                    // The client's name alone would not say which invoice opens.
+                    aria-label={`${invoice.number}, ${invoice.clientName}`}
                   >
                     {invoice.clientName}
                   </Link>

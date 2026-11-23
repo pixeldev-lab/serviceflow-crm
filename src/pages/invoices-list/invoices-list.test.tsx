@@ -167,6 +167,7 @@ describe('InvoicesListPage payments', () => {
     vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(MOBILE_SCREENS);
     const { user, router } = renderInvoices();
 
+    expect(await screen.findByRole('link', { name: 'INV-2001, Aaron Brennan' })).toBeVisible();
     await user.click(await findStatusButton('Overdue'));
     await user.click(await screen.findByRole('menuitem', { name: /^Mark as Paid/ }));
 
