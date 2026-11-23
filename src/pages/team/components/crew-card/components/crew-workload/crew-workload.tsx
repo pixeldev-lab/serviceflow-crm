@@ -1,3 +1,4 @@
+import { CREW_DAY_CAPACITY_MINUTES } from '@shared/constants';
 import { Link } from 'react-router';
 
 import { pluralize } from '@/helpers';
@@ -17,6 +18,7 @@ import type { CrewWorkloadPropsInterface } from './types';
 /** Booked hours this week (per day and in total) and links to the crew's jobs. */
 export const CrewWorkload = (props: CrewWorkloadPropsInterface) => {
   const { workload, today, completedSince } = props;
+  const hasOvertime = workload.days.some((day) => day.minutes > day.capacityMinutes);
   const utilization = getUtilization(workload.bookedMinutes, workload.capacityMinutes);
 
   return (
@@ -60,6 +62,13 @@ export const CrewWorkload = (props: CrewWorkloadPropsInterface) => {
           );
         })}
       </ol>
+      {hasOvertime && (
+        // The bars say the same to screen readers ("over capacity").
+        <p className={styles.legend} aria-hidden="true">
+          <span className={styles.legendMark} />
+          Over {formatHours(CREW_DAY_CAPACITY_MINUTES)} a day or on a weekend
+        </p>
+      )}
       <div className={styles.stats}>
         <Link to={buildOpenJobsPath(workload.crewId)} className={styles.stat}>
           <span className={styles.statValue}>{workload.openJobCount}</span>
