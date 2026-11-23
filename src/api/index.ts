@@ -29,6 +29,7 @@ export {
   useUpdateInvoiceMutation,
 } from './invoices';
 export {
+  type JobsBoardFiltersType,
   type JobsFiltersType,
   type MoveJobVariablesInterface,
   useAddJobPhotoMutation,
@@ -38,6 +39,7 @@ export {
   useInfiniteJobsQuery,
   useIsJobStatusChanging,
   useJobQuery,
+  useJobsBoardQuery,
   useJobsQuery,
   useMoveJobMutation,
   useSaveJobMutation,

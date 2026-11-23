@@ -14,8 +14,9 @@ import { clientsQueryKeys } from '../clients';
 import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
 import { teamQueryKeys } from '../team';
-import { CHANGE_JOB_MUTATION_KEY } from './constants';
+import { BOARD_SORT_ORDERS, CHANGE_JOB_MUTATION_KEY } from './constants';
 import { jobsQueryKeys } from './query-keys';
+import type { JobsBoardFiltersType } from './types';
 
 type JobsPageType = PaginatedResponseInterface<JobListItemInterface>;
 type JobsListDataType = JobsPageType | InfiniteData<JobsPageType>;
@@ -31,7 +32,71 @@ const byDateAndTime = (a: JobListItemInterface, b: JobListItemInterface) =>
   a.startTime.localeCompare(b.startTime) ||
   a.number - b.number;
 
-/** Replaces a job in every cached list (paged and infinite). */
+const getBoardOrder = (status: JobStatusType) =>
+  BOARD_SORT_ORDERS[status] === 'asc'
+    ? byDateAndTime
+    : (a: JobListItemInterface, b: JobListItemInterface) => byDateAndTime(b, a);
+
+const removeFromPages = (data: InfiniteData<JobsPageType>, jobId: string) => ({
+  ...data,
+  pages: data.pages.map((page) => ({
+    ...page,
+    total: page.total - 1,
+    items: page.items.filter((item) => item.id !== jobId),
+  })),
+});
+
+/** Puts the job where the column's order wants it (after the loaded jobs when it is later). */
+const insertIntoPages = (data: InfiniteData<JobsPageType>, job: JobListItemInterface) => {
+  if (data.pages.some((page) => page.items.some((item) => item.id === job.id))) {
+    return data;
+  }
+
+  const order = getBoardOrder(job.status);
+  const foundIndex = data.pages.findIndex((page) => {
+    const last = page.items.at(-1);
+
+    return last !== undefined && order(job, last) < 0;
+  });
+  const pageIndex = foundIndex === -1 ? data.pages.length - 1 : foundIndex;
+
+  return {
+    ...data,
+    pages: data.pages.map((page, index) => ({
+      ...page,
+      total: page.total + 1,
+      items: index === pageIndex ? [...page.items, job].sort(order) : page.items,
+    })),
+  };
+};
+
+/** Moves jobs whose status changed into the column of that status, on every cached board. */
+const relocateBoardJobs = (queryClient: QueryClient) => {
+  const columns = queryClient.getQueriesData<InfiniteData<JobsPageType>>({
+    queryKey: jobsQueryKeys.boards(),
+  });
+
+  columns.forEach(([queryKey, data]) => {
+    // The key is `jobsQueryKeys.boardColumn(filters, status)`.
+    const [filters, status] = queryKey.slice(-2) as [JobsBoardFiltersType, JobStatusType];
+    const misplaced = data?.pages.flatMap((page) =>
+      page.items.filter((item) => item.status !== status),
+    );
+
+    misplaced?.forEach((job) => {
+      queryClient.setQueryData<InfiniteData<JobsPageType>>(
+        queryKey,
+        (column) => column && removeFromPages(column, job.id),
+      );
+      queryClient.setQueryData<InfiniteData<JobsPageType>>(
+        jobsQueryKeys.boardColumn(filters, job.status),
+        (column) => column && insertIntoPages(column, job),
+      );
+    });
+  });
+};
+
+/** Replaces a job in every cached list (paged and infinite); board cards change columns. */
 const patchJobInLists = (
   queryClient: QueryClient,
   jobId: string,
@@ -54,6 +119,7 @@ const patchJobInLists = (
 
     return { ...data, items: data.items.map(patchItem) };
   });
+  relocateBoardJobs(queryClient);
 };
 
 /** Sets a job's status in every cached list (paged and infinite). */

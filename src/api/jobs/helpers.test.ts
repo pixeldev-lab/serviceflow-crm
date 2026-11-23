@@ -3,6 +3,7 @@ import { DEFAULT_PAGE_SIZE } from '@shared/constants';
 import type {
   JobDetailsInterface,
   JobListItemInterface,
+  JobStatusType,
   PaginatedResponseInterface,
   ScheduleInterface,
 } from '@shared/types';
@@ -20,6 +21,7 @@ import {
   toMovedJob,
 } from './helpers';
 import { jobsQueryKeys } from './query-keys';
+import type { JobsBoardFiltersType } from './types';
 
 type PageType = PaginatedResponseInterface<JobListItemInterface>;
 
@@ -209,5 +211,112 @@ describe('moveJobInDetails', () => {
     moveJobInDetails(queryClient, toMovedJob(job, '2026-11-21', CEDAR), CEDAR);
 
     expect(getHistory()).toEqual(['scheduled']);
+  });
+});
+
+describe('job changes on the board', () => {
+  const FILTERS = { search: '', priority: [], crewId: [], dateFrom: undefined, dateTo: undefined };
+  const OTHER_FILTERS = { ...FILTERS, crewId: [OAK.id] };
+  const newJob = createJobListItem({
+    id: 'job_new',
+    number: 1010,
+    status: 'new',
+    crewId: null,
+    scheduledDate: '2026-11-19',
+    startTime: '10:00',
+  });
+  const cancelledJob = createJobListItem({ ...newJob, id: 'job_cancelled', status: 'cancelled' });
+
+  const setColumn = (
+    status: JobStatusType,
+    pages: JobListItemInterface[][],
+    filters: JobsBoardFiltersType = FILTERS,
+  ) => {
+    const total = pages.flat().length;
+
+    queryClient.setQueryData<InfiniteData<PageType>>(jobsQueryKeys.boardColumn(filters, status), {
+      pages: pages.map((items, index) => ({ items, total, page: index + 1, pageSize: 2 })),
+      pageParams: pages.map((_, index) => index + 1),
+    });
+  };
+  const getColumn = (status: JobStatusType, filters: JobsBoardFiltersType = FILTERS) => {
+    const pages =
+      queryClient.getQueryData<InfiniteData<PageType>>(jobsQueryKeys.boardColumn(filters, status))
+        ?.pages ?? [];
+
+    return {
+      ids: pages.map((page) => page.items.map((item) => item.id)),
+      totals: pages.map((page) => page.total),
+    };
+  };
+
+  it('moves the card to the column of its new status, in date order, and fixes the counts', () => {
+    setColumn('new', [[newJob]]);
+    setColumn('scheduled', [[job, earlyCedarJob], [lateCedarJob]]);
+
+    setStatusInLists(queryClient, 'job_new', 'scheduled');
+
+    expect(getColumn('new')).toEqual({ ids: [[]], totals: [0] });
+    // 18 Nov, 19 Nov 08:00 | 19 Nov 10:00 (moved), 19 Nov 13:00
+    expect(getColumn('scheduled')).toEqual({
+      ids: [
+        ['job_1', 'job_2'],
+        ['job_new', 'job_3'],
+      ],
+      totals: [4, 4],
+    });
+  });
+
+  it('puts a job later than the loaded ones at the end', () => {
+    setColumn('new', [[{ ...newJob, scheduledDate: '2026-12-24' }]]);
+    setColumn('scheduled', [[job]]);
+
+    setStatusInLists(queryClient, 'job_new', 'scheduled');
+
+    expect(getColumn('scheduled').ids).toEqual([['job_1', 'job_new']]);
+  });
+
+  it('starts finished columns with the latest day', () => {
+    setColumn('new', [[newJob]]);
+    setColumn('cancelled', [
+      [
+        { ...cancelledJob, id: 'late', scheduledDate: '2026-11-25' },
+        { ...cancelledJob, id: 'early', scheduledDate: '2026-11-02' },
+      ],
+    ]);
+
+    setStatusInLists(queryClient, 'job_new', 'cancelled');
+
+    expect(getColumn('cancelled').ids).toEqual([['late', 'job_new', 'early']]);
+  });
+
+  it('moves a new job that got a crew into Scheduled with that crew', () => {
+    setColumn('new', [[newJob]]);
+    setColumn('scheduled', [[]]);
+
+    moveJobInLists(queryClient, toMovedJob(newJob, '2026-11-20', CEDAR));
+
+    expect(getColumn('new').ids).toEqual([[]]);
+    expect(
+      queryClient.getQueryData<InfiniteData<PageType>>(
+        jobsQueryKeys.boardColumn(FILTERS, 'scheduled'),
+      )?.pages[0]?.items[0],
+    ).toMatchObject({ id: 'job_new', crewName: 'Cedar Crew', scheduledDate: '2026-11-20' });
+  });
+
+  it('keeps boards with other filters apart and leaves plain lists in place', () => {
+    const listKey = jobsQueryKeys.lists();
+    setColumn('new', [[newJob]]);
+    setColumn('scheduled', [[job]], OTHER_FILTERS);
+    queryClient.setQueryData(listKey, toPage([newJob]));
+
+    setStatusInLists(queryClient, 'job_new', 'scheduled');
+
+    expect(getColumn('new').ids).toEqual([[]]);
+    expect(getColumn('scheduled', OTHER_FILTERS).ids).toEqual([['job_1']]);
+    expect(queryClient.getQueryData<PageType>(listKey)?.items[0]).toMatchObject({
+      id: 'job_new',
+      status: 'scheduled',
+    });
   });
 });

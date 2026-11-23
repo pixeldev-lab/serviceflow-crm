@@ -9,6 +9,9 @@ import type {
 /** List filters without pagination, for the infinite (mobile) list. */
 export type JobsFiltersType = Omit<JobsListQueryType, 'page' | 'pageSize'>;
 
+/** Board filters: the columns set the status and the order. */
+export type JobsBoardFiltersType = Omit<JobsFiltersType, 'status' | 'sortBy' | 'sortOrder'>;
+
 export interface SaveJobVariablesInterface {
   /** Absent when creating a job. */
   jobId?: string;
