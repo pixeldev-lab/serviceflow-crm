@@ -16,7 +16,7 @@ import type { JobStatusControlPropsInterface } from './types';
 export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
   const { jobId, status, hasCrew, excludedStatuses } = props;
   const toast = useToast();
-  const { mutate } = useChangeJobStatusMutation();
+  const { mutateAsync } = useChangeJobStatusMutation();
   const { autoFocus, onTriggerClick } = useMenuAutoFocus();
   const items = getStatusMenuItems(status, hasCrew, excludedStatuses);
 
@@ -24,17 +24,11 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
     domEvent.stopPropagation();
     const next = key as JobStatusType;
 
-    mutate(
-      { jobId, status: next },
-      {
-        onSuccess: () => {
-          toast.success(`Job marked as ${JOB_STATUS_LABELS[next].toLowerCase()}.`);
-        },
-        onError: (error) => {
-          toast.error(error);
-        },
-      },
-    );
+    // The new status may take the job out of this view, so the control can unmount before the
+    // answer; per-call `mutate` callbacks would be lost with it.
+    mutateAsync({ jobId, status: next }).then(() => {
+      toast.success(`Job marked as ${JOB_STATUS_LABELS[next].toLowerCase()}.`);
+    }, toast.error);
   };
 
   const handleTriggerClick = (event: MouseEvent) => {

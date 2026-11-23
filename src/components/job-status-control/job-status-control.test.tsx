@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { renderPage, stubApi } from '@/testing';
@@ -53,6 +53,39 @@ describe('JobStatusControl', () => {
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByText('Cancelled')).toBeInTheDocument();
+  });
+
+  // A status change can take the job out of the view (another board column, a filtered list).
+  it('reports the change even when the control unmounts before the answer', async () => {
+    let answer: VoidFunction = () => undefined;
+    const ControlInList = () => {
+      const [isShown, setIsShown] = useState(true);
+
+      return (
+        <>
+          {isShown && <JobStatusControl jobId="job_1" status="scheduled" hasCrew />}
+          <button type="button" onClick={() => setIsShown(false)}>
+            Leave the view
+          </button>
+        </>
+      );
+    };
+
+    stubApi({
+      'PATCH /api/jobs/:id/status': () =>
+        new Promise((resolve) => {
+          answer = () => resolve({ job: { id: 'job_1' } });
+        }),
+    });
+    const { user } = renderPage(<ControlInList />, { path: '/', url: '/' });
+
+    await user.click(screen.getByRole('button', { name: /^Status: Scheduled/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as In progress' }));
+    await user.click(screen.getByRole('button', { name: 'Leave the view' }));
+    expect(screen.queryByRole('button', { name: /^Status/ })).not.toBeInTheDocument();
+    answer();
+
+    expect(await screen.findByText('Job marked as in progress.')).toBeInTheDocument();
   });
 
   it('leaves focus on the tag when opened with the mouse, so no item looks hovered', async () => {
