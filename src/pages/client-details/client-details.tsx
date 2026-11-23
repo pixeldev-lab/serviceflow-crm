@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router';
 
 import { isApiRequestError, useClientQuery } from '@/api';
 import { BackLink, ClientAvatar, ClientTypeTag, ErrorState, PageHeader } from '@/components';
+import { toTelHref } from '@/helpers';
 import { useBackLink, useGettingStarted, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
@@ -85,13 +86,15 @@ export const ClientDetailsPage = () => {
         }
         description={
           <span className={styles.contacts}>
-            {[client.type === 'commercial' ? client.contactName : null, client.email, client.phone]
-              .filter(Boolean)
-              .map((item) => (
-                <span key={item} className={styles.contact}>
-                  {item}
-                </span>
-              ))}
+            {client.type === 'commercial' && (
+              <span className={styles.contact}>{client.contactName}</span>
+            )}
+            <span className={styles.contact}>
+              <a href={`mailto:${client.email}`}>{client.email}</a>
+            </span>
+            <span className={styles.contact}>
+              <a href={toTelHref(client.phone)}>{client.phone}</a>
+            </span>
           </span>
         }
         extra={

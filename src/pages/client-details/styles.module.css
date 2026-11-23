@@ -67,6 +67,12 @@
     flex-direction: column;
   }
 
+  /* A comfortable tap target for the mail and phone links. */
+  .contact a {
+    display: inline-block;
+    padding-block: 5px;
+  }
+
   .contact + .contact::before {
     content: none;
   }
