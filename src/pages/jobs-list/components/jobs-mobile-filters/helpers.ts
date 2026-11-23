@@ -8,10 +8,14 @@ import type { SetListParamsType } from '@/hooks';
 import { SORT_OPTIONS } from '../../constants';
 import { formatDateRange, getCrewLabel } from '../../helpers';
 
-export const getSortKey = (params: JobsListQueryType): string =>
+/** Null when the list is sorted by a column that only the table offers. */
+export const getSortKey = (params: JobsListQueryType): string | null =>
   SORT_OPTIONS.find(
-    (option) => option.sortBy === params.sortBy && option.sortOrder === params.sortOrder,
-  )?.key ?? 'date-desc';
+    (option) =>
+      option.sortBy === params.sortBy &&
+      // "Open first" has no direction, whatever the URL says.
+      (option.sortBy === 'openFirst' || option.sortOrder === params.sortOrder),
+  )?.key ?? null;
 
 /** Chips for the sheet filters; status has its own chip row above the list. */
 export const getActiveChips = (

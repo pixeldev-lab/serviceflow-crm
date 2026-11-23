@@ -31,14 +31,14 @@ export const withSortOrder = (
       : column,
   );
 
-/** Table sorter → URL sort; clearing the sort returns to the default (latest date first). */
+/** Table sorter → URL sort; clearing the sort returns to the default (open jobs first). */
 export const toSortParams = (
   sorter: SorterResult<JobListItemInterface> | SorterResult<JobListItemInterface>[],
 ): Pick<JobsListQueryType, 'sortBy' | 'sortOrder'> => {
   const activeSorter = Array.isArray(sorter) ? sorter[0] : sorter;
 
   if (!activeSorter?.order || !isSortField(activeSorter.columnKey)) {
-    return { sortBy: 'scheduledDate', sortOrder: 'desc' };
+    return { sortBy: 'openFirst', sortOrder: 'desc' };
   }
 
   return {

@@ -32,8 +32,9 @@ export const UNASSIGNED_LABEL = 'Unassigned';
 
 /** Sorting on mobile, where there are no column headers. */
 export const SORT_OPTIONS: JobsSortOptionInterface[] = [
-  { key: 'date-desc', label: 'Latest date', sortBy: 'scheduledDate', sortOrder: 'desc' },
+  { key: 'open-first', label: 'Open first', sortBy: 'openFirst', sortOrder: 'desc' },
   { key: 'date-asc', label: 'Earliest date', sortBy: 'scheduledDate', sortOrder: 'asc' },
+  { key: 'date-desc', label: 'Latest date', sortBy: 'scheduledDate', sortOrder: 'desc' },
   { key: 'total-desc', label: 'Highest value', sortBy: 'totalCents', sortOrder: 'desc' },
   { key: 'priority-desc', label: 'Priority', sortBy: 'priority', sortOrder: 'desc' },
   { key: 'client-asc', label: 'Client A–Z', sortBy: 'clientName', sortOrder: 'asc' },

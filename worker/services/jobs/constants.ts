@@ -26,8 +26,15 @@ const STATUS_ORDER_SQL = `CASE j.status WHEN 'new' THEN 1 WHEN 'scheduled' THEN 
 
 const PRIORITY_ORDER_SQL = `CASE j.priority WHEN 'high' THEN 3 WHEN 'medium' THEN 2 ELSE 1 END`;
 
+/** Work still to be done; completed and cancelled jobs are finished. */
+export const OPEN_JOB_SQL = "j.status IN ('new', 'scheduled', 'in_progress')";
+
 /** `{dir}` is replaced with ASC or DESC; `j.id` breaks ties so pages never overlap. */
 export const JOB_SORT_SQL: Record<JobsListQueryType['sortBy'], string> = {
+  // Like the board's columns: open jobs from the earliest date, finished ones from the latest.
+  openFirst: `${OPEN_JOB_SQL} DESC,
+    CASE WHEN ${OPEN_JOB_SQL} THEN j.scheduled_date || j.start_time || j.id END,
+    j.scheduled_date DESC, j.start_time DESC`,
   scheduledDate: 'j.scheduled_date {dir}, j.start_time {dir}',
   number: 'j.number {dir}',
   clientName: 'c.name COLLATE NOCASE {dir}',

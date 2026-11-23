@@ -236,4 +236,25 @@ describe('JobsListPage list', () => {
       expect(document.getElementById('job-status-job_new')).toHaveFocus();
     });
   });
+
+  it('starts with open jobs and sorts by date from the header', async () => {
+    const { user, api, router } = renderJobs('/jobs');
+    const header = await screen.findByRole('columnheader', { name: /^Scheduled/ });
+    const getLastQuery = () => api.find('GET', '/api/jobs').at(-1)?.query;
+
+    expect(header).not.toHaveAttribute('aria-sort');
+    expect(getLastQuery()?.get('sortBy')).toBe('openFirst');
+
+    await user.click(header);
+    expect(router.state.location.search).toBe('?sortBy=scheduledDate&sortOrder=asc');
+    await waitFor(() => {
+      expect(getLastQuery()?.get('sortOrder')).toBe('asc');
+    });
+
+    await user.click(header);
+    expect(router.state.location.search).toBe('?sortBy=scheduledDate');
+
+    await user.click(header);
+    expect(router.state.location.search).toBe('');
+  });
 });

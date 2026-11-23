@@ -14,7 +14,7 @@ describe('jobsListQuerySchema', () => {
       crewId: [],
       dateFrom: undefined,
       dateTo: undefined,
-      sortBy: 'scheduledDate',
+      sortBy: 'openFirst',
       sortOrder: 'desc',
     });
   });
@@ -58,7 +58,7 @@ describe('jobsListQuerySchema', () => {
       pageSize: 20,
       status: ['new', 'scheduled'],
       dateTo: undefined,
-      sortBy: 'scheduledDate',
+      sortBy: 'openFirst',
       sortOrder: 'desc',
     });
   });

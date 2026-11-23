@@ -1,5 +1,5 @@
 import { invoiceStatusSql } from '../../helpers';
-import { JOB_LIST_FROM_SQL, JOB_LIST_SELECT_SQL } from '../jobs';
+import { JOB_LIST_FROM_SQL, JOB_LIST_SELECT_SQL, OPEN_JOB_SQL } from '../jobs';
 
 const INVOICE_STATUS_SQL = invoiceStatusSql('i');
 
@@ -10,8 +10,6 @@ export const REVENUE_PERIOD_MONTHS = 6;
 export const AVERAGE_JOB_VALUE_DAYS = 30;
 
 export const RECENT_ACTIVITY_LIMIT = 8;
-
-const OPEN_JOB_SQL = "j.status IN ('new', 'scheduled', 'in_progress')";
 
 const PAID_BETWEEN = (from: string, to: string) =>
   `i.status = 'paid' AND date(i.paid_at) BETWEEN ${from} AND ${to}`;

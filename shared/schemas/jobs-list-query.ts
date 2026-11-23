@@ -11,6 +11,7 @@ import {
 } from './common.ts';
 
 export const JOBS_SORT_FIELDS = [
+  'openFirst',
   'scheduledDate',
   'number',
   'clientName',
@@ -29,7 +30,8 @@ export const jobsListQuerySchema = paginationQuerySchema.extend({
   crewId: csvIdsSchema,
   dateFrom: dateSchema,
   dateTo: dateSchema,
-  sortBy: z.enum(JOBS_SORT_FIELDS).catch('scheduledDate'),
+  /** `openFirst` (open jobs by date, then the latest finished ones) has no direction. */
+  sortBy: z.enum(JOBS_SORT_FIELDS).catch('openFirst'),
   sortOrder: sortOrderSchema('desc'),
 });
 
