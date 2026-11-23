@@ -16,7 +16,7 @@ export const getServiceColumns = (
   {
     title: 'Service',
     dataIndex: 'name',
-    width: 400,
+    width: 370,
     render: (_, service) => (
       <div className={styles.nameCell}>
         <ServiceCover image={service.image} size="thumbnail" />

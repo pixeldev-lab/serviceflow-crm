@@ -77,7 +77,7 @@ export const getJobColumns = (
     key: SORTABLE_COLUMNS.clientName,
     title: 'Client',
     sorter: true,
-    width: 180,
+    width: 156,
     className: styles.truncatedCell,
     render: (_, job) => (
       <div className={styles.stack}>
@@ -94,7 +94,7 @@ export const getJobColumns = (
     key: SORTABLE_COLUMNS.scheduledDate,
     title: 'Scheduled',
     sorter: true,
-    width: 215,
+    width: 200,
     className: styles.truncatedCell,
     render: (_, job) => (
       <div className={styles.stack}>
@@ -115,7 +115,7 @@ export const getJobColumns = (
     key: SORTABLE_COLUMNS.status,
     title: 'Status',
     sorter: true,
-    width: 140,
+    width: 124,
     render: (_, job) => (
       <JobStatusControl jobId={job.id} status={job.status} hasCrew={Boolean(job.crewId)} />
     ),
@@ -132,7 +132,7 @@ export const getJobColumns = (
     title: 'Total',
     sorter: true,
     align: 'right',
-    width: 100,
+    width: 110,
     render: (_, job) => <strong>{formatMoney(job.totalCents)}</strong>,
   },
 ];

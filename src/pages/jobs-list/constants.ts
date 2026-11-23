@@ -48,4 +48,4 @@ export const DATE_PRESETS: DatePresetInterface[] = [
 ];
 
 /** Fixed columns take ~785px (with the checkbox); the job title gets at least ~200px. */
-export const TABLE_MIN_WIDTH = 990;
+export const TABLE_MIN_WIDTH = 910;
