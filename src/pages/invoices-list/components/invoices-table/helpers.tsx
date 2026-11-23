@@ -118,13 +118,21 @@ export const getInvoiceColumns = (
     key: SORTABLE_COLUMNS.dueDate,
     title: 'Due',
     sorter: true,
-    width: 130,
-    render: (_, invoice) =>
-      invoice.status === 'overdue' ? (
-        <Typography.Text type="danger">{formatDate(invoice.dueDate)}</Typography.Text>
-      ) : (
-        formatDate(invoice.dueDate)
-      ),
+    width: 150,
+    render: (_, invoice) => (
+      <div className={styles.stack}>
+        {invoice.status === 'overdue' ? (
+          <Typography.Text type="danger">{formatDate(invoice.dueDate)}</Typography.Text>
+        ) : (
+          <span>{formatDate(invoice.dueDate)}</span>
+        )}
+        {invoice.paidAt && (
+          <Typography.Text type="secondary" className={styles.secondary}>
+            Paid {formatDate(invoice.paidAt)}
+          </Typography.Text>
+        )}
+      </div>
+    ),
   },
   {
     key: 'status',

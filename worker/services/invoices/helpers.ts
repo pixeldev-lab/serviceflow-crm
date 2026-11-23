@@ -88,11 +88,18 @@ export const toInvoiceDetails = (
 export const buildInvoicesWhere = (query: InvoicesListQueryType): InvoicesWhereInterface => {
   const conditions = ['i.workspace_id = ?1'];
   const params: (string | number)[] = [];
+  const addParam = (value: string | number) => {
+    params.push(value);
+
+    return `?${params.length + 1}`;
+  };
 
   if (query.search) {
-    params.push(query.search.replace(/^#/, ''));
     conditions.push(
-      containsSql(['i.number', 'c.name', 'CAST(j.number AS TEXT)'], `?${params.length + 1}`),
+      containsSql(
+        ['i.number', 'c.name', 'CAST(j.number AS TEXT)'],
+        addParam(query.search.replace(/^#/, '')),
+      ),
     );
   }
 
@@ -100,6 +107,15 @@ export const buildInvoicesWhere = (query: InvoicesListQueryType): InvoicesWhereI
     const start = params.length + 2;
     params.push(...query.status);
     conditions.push(`${INVOICE_STATUS_SQL} IN (${toPlaceholders(query.status.length, start)})`);
+  }
+
+  // `paid_at` is a datetime, empty until the invoice is paid.
+  if (query.paidFrom) {
+    conditions.push(`date(i.paid_at) >= ${addParam(query.paidFrom)}`);
+  }
+
+  if (query.paidTo) {
+    conditions.push(`date(i.paid_at) <= ${addParam(query.paidTo)}`);
   }
 
   return { sql: `WHERE ${conditions.join(' AND ')}`, params };

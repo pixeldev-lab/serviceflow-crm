@@ -13,3 +13,21 @@ export interface SortOptionInterface {
   sortBy: InvoicesListQueryType['sortBy'];
   sortOrder: InvoicesListQueryType['sortOrder'];
 }
+
+export interface PaidDatesInterface {
+  paidFrom?: string | undefined;
+  paidTo?: string | undefined;
+}
+
+/** `today` is a UTC date, like every date of the demo. */
+export type GetPaidDatesType = (today: string) => PaidDatesInterface;
+
+export interface PaidPresetInterface {
+  key: string;
+  label: string;
+  getDates: GetPaidDatesType;
+}
+
+export type InvoicesFilterPatchType = Partial<
+  Pick<InvoicesListQueryType, 'status' | 'paidFrom' | 'paidTo'>
+>;

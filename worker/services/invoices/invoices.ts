@@ -1,3 +1,4 @@
+import { PAID_RECENTLY_DAYS } from '@shared/constants';
 import { addDays, getTodayUtc, isValidDate } from '@shared/helpers';
 import type {
   InvoicePaymentInputType,
@@ -22,7 +23,6 @@ import {
   INVOICE_LIST_SELECT_SQL,
   INVOICE_SUMMARY_SQL,
   NOW_SQL,
-  PAID_RECENTLY_DAYS,
 } from './constants';
 import {
   buildInvoicesOrderBy,

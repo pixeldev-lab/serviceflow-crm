@@ -1,9 +1,12 @@
 import type { InvoiceStatusType } from '@shared/types';
-import { Button, Select } from 'antd';
+import { Button, DatePicker, Select } from 'antd';
+import type { Dayjs } from 'dayjs';
 
 import { SearchInput } from '@/components';
+import { fromDateValue, toDateValue } from '@/helpers';
 
 import { STATUS_OPTIONS } from '../../constants';
+import { toPaidDatesPatch, toStatusPatch } from '../../helpers';
 import styles from './styles.module.css';
 import type { InvoicesToolbarPropsInterface } from './types';
 
@@ -15,7 +18,13 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
   };
 
   const handleStatusChange = (status: InvoiceStatusType[]) => {
-    setParams({ status });
+    setParams(toStatusPatch(status));
+  };
+
+  const handleDatesChange = (dates: [Dayjs | null, Dayjs | null] | null) => {
+    setParams(
+      toPaidDatesPatch({ paidFrom: fromDateValue(dates?.[0]), paidTo: fromDateValue(dates?.[1]) }),
+    );
   };
 
   return (
@@ -37,11 +46,24 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
         allowClear
         aria-label="Status"
       />
-      {hasActiveFilters && (
-        <Button type="link" onClick={onResetFilters}>
-          Clear filters
-        </Button>
-      )}
+      <DatePicker.RangePicker
+        className={styles.dates}
+        value={[toDateValue(params.paidFrom), toDateValue(params.paidTo)]}
+        onChange={handleDatesChange}
+        allowEmpty={[true, true]}
+        format="MMM D, YYYY"
+        placeholder={['Paid from', 'Paid to']}
+        aria-label="Payment date range"
+      />
+      {/* Its place is kept without filters, so the first one does not move the table down. */}
+      <Button
+        type="link"
+        className={styles.clear}
+        data-hidden={!hasActiveFilters || undefined}
+        onClick={onResetFilters}
+      >
+        Clear filters
+      </Button>
     </div>
   );
 };

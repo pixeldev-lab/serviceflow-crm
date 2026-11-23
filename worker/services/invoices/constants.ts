@@ -5,9 +5,6 @@ import { type CsvColumnInterface, invoiceStatusSql, toCsvAmount, toEnumLabel } f
 
 export const FIRST_INVOICE_NUMBER = 2001;
 
-/** Days counted as "paid recently" in the summary, today included. */
-export const PAID_RECENTLY_DAYS = 30;
-
 export const INVOICE_STATUS_SQL = invoiceStatusSql('i');
 
 export const INVOICE_COLUMNS_SQL = `i.id, i.number, i.job_id, i.client_id, i.issue_date, i.due_date,

@@ -6,10 +6,34 @@
   margin-bottom: 16px;
 }
 
+/* The search and the status give way first, so every control fits one line from 992 px. */
 .search {
-  width: 320px;
+  flex: 1 1 140px;
+  max-width: 320px;
 }
 
 .select {
-  width: 220px;
+  flex: 1 1 136px;
+  max-width: 220px;
+}
+
+.dates {
+  width: 256px;
+}
+
+.clear {
+  padding-inline: 4px;
+}
+
+.clear[data-hidden] {
+  visibility: hidden;
+}
+
+/* Tablet: two lines, with or without filters. */
+@media (max-width: 991px) {
+  .search,
+  .select {
+    flex-basis: 40%;
+    max-width: none;
+  }
 }

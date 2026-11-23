@@ -16,7 +16,7 @@ import {
   InvoicesTable,
   InvoicesToolbar,
 } from './components';
-import { toInvoicesFilters } from './helpers';
+import { toInvoicesFilters, toStatusPatch } from './helpers';
 import styles from './styles.module.css';
 
 export const InvoicesListPage = () => {
@@ -31,7 +31,7 @@ export const InvoicesListPage = () => {
   const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
 
   const handleStatusChange = (status: InvoiceStatusType[]) => {
-    setParams({ status }, { replace: isMobile });
+    setParams(toStatusPatch(status), { replace: isMobile });
   };
 
   const handleOpenJobs = () => {
@@ -66,7 +66,7 @@ export const InvoicesListPage = () => {
         <EmptyState
           illustration="search"
           title="No invoices match your filters"
-          description="Try a different search or status."
+          description="Try a different search, status or payment dates."
           action={<Button onClick={resetFilters}>Clear filters</Button>}
         />
       ) : (

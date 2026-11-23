@@ -4,7 +4,7 @@ import { invoicesListQuerySchema } from '@shared/schemas';
 import type { StoredInvoiceStatusType } from '@shared/types';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { buildInvoicesOrderBy } from './helpers';
+import { buildInvoicesOrderBy, buildInvoicesWhere } from './helpers';
 
 interface InvoiceNumberInterface {
   number: string;
@@ -21,10 +21,11 @@ type InvoiceRowType = [
 let sqlite = new DatabaseSync(':memory:');
 
 const listNumbers = (query: Record<string, string> = {}) => {
-  const orderBy = buildInvoicesOrderBy(invoicesListQuerySchema.parse(query));
+  const parsedQuery = invoicesListQuerySchema.parse(query);
+  const where = buildInvoicesWhere(parsedQuery);
   const rows = sqlite
-    .prepare(`SELECT i.number FROM invoices AS i ${orderBy}`)
-    .all() as InvoiceNumberInterface[];
+    .prepare(`SELECT i.number FROM invoices AS i ${where.sql} ${buildInvoicesOrderBy(parsedQuery)}`)
+    .all('ws_1', ...where.params) as InvoiceNumberInterface[];
 
   return rows.map((row) => row.number);
 };
@@ -32,9 +33,10 @@ const listNumbers = (query: Record<string, string> = {}) => {
 beforeEach(() => {
   sqlite = new DatabaseSync(':memory:');
   sqlite.exec(
-    'CREATE TABLE invoices (number TEXT, status TEXT, issue_date TEXT, due_date TEXT, paid_at TEXT)',
+    `CREATE TABLE invoices (workspace_id TEXT, number TEXT, status TEXT, issue_date TEXT,
+      due_date TEXT, paid_at TEXT)`,
   );
-  const insert = sqlite.prepare('INSERT INTO invoices VALUES (?, ?, ?, ?, ?)');
+  const insert = sqlite.prepare("INSERT INTO invoices VALUES ('ws_1', ?, ?, ?, ?, ?)");
   const rows: InvoiceRowType[] = [
     ['INV-999', 'paid', '2026-09-01', '2026-09-15', '2026-11-20T12:00:00Z'],
     ['INV-2001', 'paid', '2026-10-01', '2026-10-15', '2026-10-31T23:30:00Z'],
@@ -47,6 +49,28 @@ beforeEach(() => {
     ['INV-2008', 'paid', '2026-11-02', '2026-11-16', '2026-11-20T12:00:00Z'],
   ];
   rows.forEach((row) => insert.run(...row));
+});
+
+describe('buildInvoicesWhere', () => {
+  it('finds payments of the chosen days, both ends included', () => {
+    expect(listNumbers({ paidFrom: '2026-11-01', paidTo: '2026-11-20' })).toEqual([
+      'INV-2008',
+      'INV-999',
+      'INV-2006',
+    ]);
+    // Paid at 23:30 UTC on the last day.
+    expect(listNumbers({ paidFrom: '2026-10-31', paidTo: '2026-10-31' })).toEqual(['INV-2001']);
+  });
+
+  it('takes one end of the range', () => {
+    expect(listNumbers({ paidFrom: '2026-11-02' })).toEqual(['INV-2008', 'INV-999']);
+    expect(listNumbers({ paidTo: '2026-11-01' })).toEqual(['INV-2006', 'INV-2001']);
+  });
+
+  it('combines the payment dates with the status', () => {
+    expect(listNumbers({ paidFrom: '2026-11-02', status: 'paid' })).toHaveLength(2);
+    expect(listNumbers({ paidFrom: '2026-11-02', status: 'sent,overdue' })).toEqual([]);
+  });
 });
 
 describe('buildInvoicesOrderBy', () => {
