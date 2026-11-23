@@ -26,6 +26,11 @@ export { useMenuAutoFocus } from './use-menu-auto-focus';
 export { usePageHeadingFocus } from './use-page-heading-focus';
 export { type RequestJobMoveType, useRequestJobMove } from './use-request-job-move';
 export { useResetDemoData } from './use-reset-demo-data';
+export {
+  type ScheduleJobHandlerType,
+  type ScheduleJobInterface,
+  useScheduleJob,
+} from './use-schedule-job';
 export { useThemeMode } from './use-theme-mode';
 export { useToast } from './use-toast';
 export { useUnsavedChangesGuard } from './use-unsaved-changes-guard';

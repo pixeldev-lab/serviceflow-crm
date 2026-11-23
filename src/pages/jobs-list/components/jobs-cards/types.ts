@@ -1,5 +1,7 @@
 import type { JobListItemInterface } from '@shared/types';
 
+import type { ScheduleJobHandlerType } from '@/hooks';
+
 export interface JobsCardsPropsInterface {
   jobs: JobListItemInterface[];
   total: number;
@@ -10,4 +12,5 @@ export interface JobsCardsPropsInterface {
   selectedIds: string[];
   onToggleSelecting: () => void;
   onToggleJob: (jobId: string) => void;
+  onScheduleRequest: ScheduleJobHandlerType;
 }

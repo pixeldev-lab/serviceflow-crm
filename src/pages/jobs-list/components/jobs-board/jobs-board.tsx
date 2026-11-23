@@ -5,11 +5,10 @@ import type { JobListItemInterface, JobStatusType } from '@shared/types';
 import { App } from 'antd';
 import { useRef, useState } from 'react';
 
-import { useChangeJobStatusMutation, useJobsBoardQuery, useTeamQuery } from '@/api';
-import { ErrorState, JobStatusTag, MoveJobModal } from '@/components';
+import { useChangeJobStatusMutation, useJobsBoardQuery } from '@/api';
+import { ErrorState, JobStatusTag, ScheduleJobModal } from '@/components';
 import { JOB_STATUS_LABELS } from '@/constants';
-import { focusElementById, focusElementIfLost } from '@/helpers';
-import { useDragSensors, useFitHeight, useRequestJobMove, useToast } from '@/hooks';
+import { useDragSensors, useFitHeight, useScheduleJob, useToast } from '@/hooks';
 
 import { MIN_BOARD_HEIGHT } from '../../constants';
 import { JobsBoardSkeleton } from '../jobs-board-skeleton';
@@ -35,12 +34,9 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
   const toast = useToast();
   const { modal } = App.useApp();
   const columns = useJobsBoardQuery(filters);
-  const teamQuery = useTeamQuery();
   const { mutateAsync: changeStatus } = useChangeJobStatusMutation();
-  const requestMove = useRequestJobMove();
+  const scheduleJob = useScheduleJob();
   const [draggedJob, setDraggedJob] = useState<JobListItemInterface | null>(null);
-  // The new job whose crew and day are being chosen.
-  const [schedulingJob, setSchedulingJob] = useState<JobListItemInterface | null>(null);
   // A card moved with its status button takes the focus along to its new column.
   const focusJobIdRef = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -64,18 +60,6 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
     }, FOCUS_REQUEST_MS);
   };
 
-  /** Scheduling needs the crews; without them the reason is shown instead of an empty dialog. */
-  const handleScheduleRequest = (job: JobListItemInterface) => {
-    if (teamQuery.data) {
-      setSchedulingJob(job);
-
-      return;
-    }
-
-    toast.error(teamQuery.error ?? 'Crews are still loading. Try again in a moment.');
-    void teamQuery.refetch();
-  };
-
   const handleDragStart = ({ active }: DragStartEvent) => {
     setDraggedJob(getDraggedJob(active.data.current));
   };
@@ -94,7 +78,7 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
         toast.info(getBlockedMessage(job.status));
         break;
       case 'choose_crew':
-        handleScheduleRequest(job);
+        scheduleJob.requestSchedule(job);
         break;
       case 'confirm':
         void modal.confirm({
@@ -143,7 +127,7 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
             query={columns[status]}
             draggedJob={draggedJob}
             focusJobIdRef={focusJobIdRef}
-            onScheduleRequest={handleScheduleRequest}
+            onScheduleRequest={scheduleJob.requestSchedule}
             onStatusChange={(job) => requestFocus(job.id)}
           />
         ))}
@@ -176,29 +160,11 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
           </div>
         )}
       </DragOverlay>
-      {schedulingJob && (
-        <MoveJobModal
-          job={schedulingJob}
-          crews={teamQuery.data?.crews ?? []}
-          isScheduling
-          onMove={async (variables) => {
-            const isStarted = await requestMove(variables, true, () =>
-              // A confirm that opened after the server's answer returned the focus to nothing.
-              focusElementIfLost(getCardLinkId(variables.job.id)),
-            );
-
-            if (isStarted) {
-              requestFocus(variables.job.id);
-            }
-
-            return isStarted;
-          }}
-          onClose={() => {
-            setSchedulingJob(null);
-            focusElementById(getCardLinkId(schedulingJob.id));
-          }}
-        />
-      )}
+      <ScheduleJobModal
+        scheduleJob={scheduleJob}
+        getFocusTargetId={getCardLinkId}
+        onScheduled={(job) => requestFocus(job.id)}
+      />
     </DndContext>
   );
 };

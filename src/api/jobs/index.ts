@@ -3,6 +3,7 @@ export type { JobsBoardFiltersType, JobsFiltersType, MoveJobVariablesInterface }
 export { useBulkJobsMutation } from './use-bulk-jobs-mutation';
 export { useChangeJobStatusMutation } from './use-change-job-status-mutation';
 export { useInfiniteJobsQuery } from './use-infinite-jobs-query';
+export { useIsJobMoving } from './use-is-job-moving';
 export { useIsJobStatusChanging } from './use-is-job-status-changing';
 export { useAddJobPhotoMutation, useDeleteJobPhotoMutation } from './use-job-photo-mutations';
 export { useJobQuery } from './use-job-query';

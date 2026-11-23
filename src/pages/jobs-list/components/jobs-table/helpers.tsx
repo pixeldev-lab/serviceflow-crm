@@ -7,7 +7,7 @@ import { Link } from 'react-router';
 
 import { CrewTag, JobPriority, JobStatusControl } from '@/components';
 import { formatDate, formatMoney, getTimeRange } from '@/helpers';
-import type { BackLinkStateInterface } from '@/hooks';
+import type { BackLinkStateInterface, ScheduleJobHandlerType } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
 import { SORTABLE_COLUMNS } from './constants';
@@ -50,6 +50,7 @@ export const toSortParams = (
 /** Table columns; links carry `linkState`, so the opened page returns to this list. */
 export const getJobColumns = (
   linkState: BackLinkStateInterface,
+  onScheduleRequest: ScheduleJobHandlerType,
 ): ColumnsType<JobListItemInterface> => [
   {
     key: SORTABLE_COLUMNS.number,
@@ -117,7 +118,12 @@ export const getJobColumns = (
     sorter: true,
     width: 124,
     render: (_, job) => (
-      <JobStatusControl jobId={job.id} status={job.status} hasCrew={Boolean(job.crewId)} />
+      <JobStatusControl
+        jobId={job.id}
+        status={job.status}
+        hasCrew={Boolean(job.crewId)}
+        onScheduleRequest={() => onScheduleRequest(job)}
+      />
     ),
   },
   {

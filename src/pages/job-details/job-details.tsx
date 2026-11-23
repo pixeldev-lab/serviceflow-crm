@@ -1,8 +1,7 @@
-import { EditOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { EditOutlined } from '@ant-design/icons';
 import { JOB_LOCKED_STATUSES } from '@shared/constants';
 import { Button, Typography } from 'antd';
-import { useId } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import { useJobQuery } from '@/api';
 import {
@@ -11,9 +10,10 @@ import {
   JobStatusControl,
   PageHeader,
   RecordErrorState,
+  ScheduleJobModal,
 } from '@/components';
 import { formatDate, getTimeRange } from '@/helpers';
-import { useBackLink, useOriginState } from '@/hooks';
+import { useBackLink, useOriginState, useScheduleJob } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
@@ -21,13 +21,14 @@ import {
   JobDetailsSkeleton,
   JobInfoCard,
   JobInvoiceCard,
-  isNextStepWaitingForCrew,
+  JOB_NEXT_STEP_ID,
   JobNextStep,
   NEXT_STEPS,
   JobPhotosCard,
   JobServicesCard,
   JobTimelineCard,
 } from './components';
+import { toJobListItem } from './helpers';
 import styles from './styles.module.css';
 
 export const JobDetailsPage = () => {
@@ -35,7 +36,7 @@ export const JobDetailsPage = () => {
   const navigate = useNavigate();
   const jobQuery = useJobQuery(id);
   const backLink = useBackLink(ROUTE_PATHS.jobs, 'Jobs');
-  const crewHintId = useId();
+  const scheduleJob = useScheduleJob();
   const originState = useOriginState(jobQuery.data ? `Job #${jobQuery.data.job.number}` : 'Job');
 
   const handleEdit = () => {
@@ -70,7 +71,10 @@ export const JobDetailsPage = () => {
   const { job, client } = details;
   const isLocked = JOB_LOCKED_STATUSES.includes(job.status);
   const nextStep = NEXT_STEPS[job.status];
-  const isWaitingForCrew = isNextStepWaitingForCrew(job);
+
+  const handleScheduleRequest = () => {
+    scheduleJob.requestSchedule(toJobListItem(details));
+  };
 
   return (
     <div className={styles.page}>
@@ -89,6 +93,7 @@ export const JobDetailsPage = () => {
               status={job.status}
               hasCrew={Boolean(job.crewId)}
               excludedStatuses={nextStep ? [nextStep.status] : undefined}
+              onScheduleRequest={handleScheduleRequest}
             />
           </span>
         }
@@ -102,30 +107,16 @@ export const JobDetailsPage = () => {
         }
         extra={
           <div className={styles.headerActions}>
-            <div className={styles.headerButtons}>
-              <HoverTooltip
-                title={isLocked ? 'Completed and cancelled jobs cannot be edited' : undefined}
-              >
-                <Button icon={<EditOutlined />} onClick={handleEdit} disabled={isLocked}>
-                  Edit
-                </Button>
-              </HoverTooltip>
-              <JobNextStep job={job} hintId={crewHintId} />
-              {job.status === 'completed' && !details.invoice && (
-                <CreateInvoiceButton jobId={job.id} linkState={originState} />
-              )}
-            </div>
-            {/* Visible on every device: a disabled button cannot explain itself on touch. */}
-            {isWaitingForCrew && (
-              <p id={crewHintId} className={styles.actionsHint}>
-                <InfoCircleOutlined aria-hidden="true" />
-                <span>
-                  Assign a crew to schedule this job.{' '}
-                  <Link to={buildPath.jobEdit(id)} state={originState}>
-                    Edit job
-                  </Link>
-                </span>
-              </p>
+            <HoverTooltip
+              title={isLocked ? 'Completed and cancelled jobs cannot be edited' : undefined}
+            >
+              <Button icon={<EditOutlined />} onClick={handleEdit} disabled={isLocked}>
+                Edit
+              </Button>
+            </HoverTooltip>
+            <JobNextStep job={job} onScheduleRequest={handleScheduleRequest} />
+            {job.status === 'completed' && !details.invoice && (
+              <CreateInvoiceButton jobId={job.id} linkState={originState} />
             )}
           </div>
         }
@@ -165,6 +156,7 @@ export const JobDetailsPage = () => {
           </div>
         </div>
       </div>
+      <ScheduleJobModal scheduleJob={scheduleJob} getFocusTargetId={() => JOB_NEXT_STEP_ID} />
     </div>
   );
 };

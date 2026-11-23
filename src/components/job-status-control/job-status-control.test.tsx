@@ -1,10 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { type ReactElement, useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { renderPage, stubApi } from '@/testing';
 
 import { JobStatusControl } from './job-status-control';
+
+const onScheduleRequest = vi.fn<VoidFunction>();
 
 const renderControl = (control: ReactElement) => {
   stubApi({});
@@ -14,16 +16,41 @@ const renderControl = (control: ReactElement) => {
 
 describe('JobStatusControl', () => {
   it('lists the allowed statuses as coloured tags read as "Mark as …"', async () => {
-    const { user } = renderControl(<JobStatusControl jobId="job_1" status="new" hasCrew={false} />);
+    const { user } = renderControl(
+      <JobStatusControl
+        jobId="job_1"
+        status="new"
+        hasCrew={false}
+        onScheduleRequest={onScheduleRequest}
+      />,
+    );
 
     await user.click(screen.getByRole('button', { name: /^Status: New/ }));
     const menu = await screen.findByRole('menu');
 
     const scheduled = within(menu).getByRole('menuitem', { name: /Mark as Scheduled/ });
-    expect(scheduled).toHaveAttribute('aria-disabled', 'true');
-    expect(scheduled).toHaveTextContent('assign a crew first');
+    expect(scheduled).toHaveTextContent('choose a crew');
     expect(within(scheduled).getByText('Scheduled')).toHaveClass('ant-tag');
     expect(within(menu).getByRole('menuitem', { name: 'Mark as Cancelled' })).toBeInTheDocument();
+  });
+
+  it('asks for a crew instead of scheduling a job without one', async () => {
+    const api = stubApi({});
+    const { user } = renderPage(
+      <JobStatusControl
+        jobId="job_1"
+        status="new"
+        hasCrew={false}
+        onScheduleRequest={onScheduleRequest}
+      />,
+      { path: '/', url: '/' },
+    );
+
+    await user.click(screen.getByRole('button', { name: /^Status: New/ }));
+    await user.click(await screen.findByRole('menuitem', { name: /Mark as Scheduled/ }));
+
+    expect(onScheduleRequest).toHaveBeenCalledTimes(1);
+    expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(0);
   });
 
   it('leaves out the excluded statuses', async () => {
@@ -33,6 +60,7 @@ describe('JobStatusControl', () => {
         status="scheduled"
         hasCrew
         excludedStatuses={['in_progress']}
+        onScheduleRequest={onScheduleRequest}
       />,
     );
 
@@ -48,7 +76,13 @@ describe('JobStatusControl', () => {
 
   it('is a plain tag when every transition is excluded', () => {
     renderControl(
-      <JobStatusControl jobId="job_1" status="cancelled" hasCrew excludedStatuses={['new']} />,
+      <JobStatusControl
+        jobId="job_1"
+        status="cancelled"
+        hasCrew
+        excludedStatuses={['new']}
+        onScheduleRequest={onScheduleRequest}
+      />,
     );
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
@@ -63,7 +97,14 @@ describe('JobStatusControl', () => {
 
       return (
         <>
-          {isShown && <JobStatusControl jobId="job_1" status="scheduled" hasCrew />}
+          {isShown && (
+            <JobStatusControl
+              jobId="job_1"
+              status="scheduled"
+              hasCrew
+              onScheduleRequest={onScheduleRequest}
+            />
+          )}
           <button type="button" onClick={() => setIsShown(false)}>
             Leave the view
           </button>
@@ -89,7 +130,14 @@ describe('JobStatusControl', () => {
   });
 
   it('leaves focus on the tag when opened with the mouse, so no item looks hovered', async () => {
-    const { user } = renderControl(<JobStatusControl jobId="job_1" status="scheduled" hasCrew />);
+    const { user } = renderControl(
+      <JobStatusControl
+        jobId="job_1"
+        status="scheduled"
+        hasCrew
+        onScheduleRequest={onScheduleRequest}
+      />,
+    );
     const trigger = screen.getByRole('button', { name: /^Status: Scheduled/ });
 
     await user.click(trigger);
@@ -99,7 +147,14 @@ describe('JobStatusControl', () => {
   });
 
   it('moves focus into the menu on the first opening with the keyboard', async () => {
-    const { user } = renderControl(<JobStatusControl jobId="job_1" status="scheduled" hasCrew />);
+    const { user } = renderControl(
+      <JobStatusControl
+        jobId="job_1"
+        status="scheduled"
+        hasCrew
+        onScheduleRequest={onScheduleRequest}
+      />,
+    );
 
     screen.getByRole('button', { name: /^Status: Scheduled/ }).focus();
     await user.keyboard('{Enter}');

@@ -14,7 +14,7 @@ import type { ScheduleAgendaPropsInterface } from './types';
 
 /** Mobile and tablet: jobs of one day in time order (one column on mobile, two on tablet). */
 export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
-  const { date, jobs, onMoveRequest } = props;
+  const { date, jobs, onMoveRequest, onScheduleRequest } = props;
   const navigate = useNavigate();
   const newJobPath = buildNewJobPath({ date });
   const originState = useOriginState('Schedule');
@@ -71,6 +71,7 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
                     jobId={job.id}
                     status={job.status}
                     hasCrew={Boolean(job.crewId)}
+                    onScheduleRequest={() => onScheduleRequest(job)}
                   />
                 </span>
                 <span className={styles.actions}>

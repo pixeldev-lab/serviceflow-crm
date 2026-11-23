@@ -26,48 +26,16 @@
   letter-spacing: 0;
 }
 
-/* Header actions: the buttons, then (when the next step is blocked) a line saying why. */
 .header-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.header-buttons {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
 }
 
-.actions-hint {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  max-width: 360px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--sf-color-text-secondary);
-}
-
-.actions-hint > :global(.anticon) {
-  flex: none;
-  transform: translateY(1px);
-}
-
 @media (max-width: 767px) {
   .header-actions {
-    align-items: stretch;
-  }
-
-  .header-buttons {
     justify-content: flex-start;
-  }
-
-  .actions-hint {
-    max-width: none;
   }
 }
 

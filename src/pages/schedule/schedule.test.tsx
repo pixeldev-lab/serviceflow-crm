@@ -11,12 +11,15 @@ import {
   renderPage,
   scheduleOverlapResponse,
   stubApi,
+  TEAM,
 } from '@/testing';
 
 import { SchedulePage } from './schedule';
 
 const DESKTOP_SCREENS = { xs: true, sm: true, md: true, lg: true };
 const TABLET_SCREENS = { xs: true, sm: true, md: true, lg: false };
+
+const MENU_MOTION_MS = 500;
 
 const createSchedule = (): ScheduleInterface => {
   const weekStart = getWeekStart(getTodayUtc());
@@ -67,6 +70,41 @@ describe('SchedulePage layout', () => {
   });
 });
 
+describe('SchedulePage agenda', () => {
+  it('schedules a new job without a crew from its status menu', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(TABLET_SCREENS);
+    const job = createJobListItem({
+      id: 'job_new',
+      number: 1001,
+      scheduledDate: getTodayUtc(),
+      status: 'new',
+      crewId: null,
+      crewName: null,
+      crewColor: null,
+    });
+    const api = stubApi({
+      'GET /api/schedule': () => ({ ...createSchedule(), unassignedJobs: [job] }),
+      'GET /api/team': () => TEAM,
+      'PATCH /api/jobs/:id/schedule': () => ({ job: { ...job, status: 'scheduled' } }),
+    });
+    const { user } = renderPage(<SchedulePage />, { path: '/schedule', url: '/schedule' });
+
+    await user.click(await screen.findByRole('button', { name: /^Status: New/ }));
+    await user.click(await screen.findByRole('menuitem', { name: /Mark as Scheduled/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Schedule job #1001' });
+    await new Promise((resolve) => setTimeout(resolve, MENU_MOTION_MS));
+    await chooseSelectOption(user, 'Crew', 'Cedar Crew');
+    await user.click(within(dialog).getByRole('button', { name: 'Schedule' }));
+
+    await waitFor(() => {
+      expect(api.find('PATCH', '/api/jobs/job_new/schedule')[0]?.body).toEqual({
+        scheduledDate: getTodayUtc(),
+        crewId: 'crew_cedar',
+      });
+    });
+  });
+});
+
 const OAK = { id: 'crew_oak', name: 'Oak Crew', color: '#2f7d4f' };
 const CEDAR = { id: 'crew_cedar', name: 'Cedar Crew', color: '#8a5a2b' };
 
@@ -93,8 +131,6 @@ const createMoveSchedule = (oakJobs: ScheduleInterface['crews'][number]['jobs'])
 };
 
 type PatchRequestType = { body: unknown };
-
-const MENU_MOTION_MS = 500;
 
 /** The confirm opens on top of the Move dialog: the last dialog, named by its visible title. */
 const findOverlapConfirm = () =>

@@ -26,6 +26,7 @@ export const JobsCards = (props: JobsCardsPropsInterface) => {
     selectedIds,
     onToggleSelecting,
     onToggleJob,
+    onScheduleRequest,
   } = props;
   const linkState = useOriginState('Jobs');
   const countLabel = pluralize(total, 'job');
@@ -106,6 +107,7 @@ export const JobsCards = (props: JobsCardsPropsInterface) => {
                         jobId={job.id}
                         status={job.status}
                         hasCrew={Boolean(job.crewId)}
+                        onScheduleRequest={() => onScheduleRequest(job)}
                       />
                     </span>
                   </div>

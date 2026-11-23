@@ -9,7 +9,7 @@ import { JOB_STATUS_LABELS } from '@/constants';
 import { useMenuAutoFocus, useToast } from '@/hooks';
 
 import { JobStatusTag } from '../job-status-tag';
-import { getStatusMenuItems } from './helpers';
+import { getJobStatusControlId, getStatusMenuItems } from './helpers';
 import styles from './styles.module.css';
 import type { JobStatusControlPropsInterface } from './types';
 
@@ -19,7 +19,7 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
   const toast = useToast();
   const { mutateAsync } = useChangeJobStatusMutation();
   const { autoFocus, onTriggerClick } = useMenuAutoFocus();
-  const items = getStatusMenuItems(status, hasCrew, excludedStatuses, Boolean(onScheduleRequest));
+  const items = getStatusMenuItems(status, hasCrew, excludedStatuses);
 
   const handleMenuClick: MenuProps['onClick'] = ({ key, domEvent }) => {
     domEvent.stopPropagation();
@@ -28,7 +28,7 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
     if (getJobStatusChangeError(status, next, hasCrew) === 'needs_crew') {
       // The same key press would also activate the button the opened dialog focuses.
       domEvent.preventDefault();
-      onScheduleRequest?.();
+      onScheduleRequest();
 
       return;
     }
@@ -56,6 +56,7 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
     <Dropdown menu={{ items, onClick: handleMenuClick }} trigger={['click']} autoFocus={autoFocus}>
       <button
         type="button"
+        id={getJobStatusControlId(jobId)}
         className={styles.trigger}
         onClickCapture={onTriggerClick}
         onClick={handleTriggerClick}

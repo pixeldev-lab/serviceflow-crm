@@ -2,7 +2,15 @@ import type { JobDetailsInterface, JobInvoiceSummaryInterface, JobStatusType } f
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { createClientProperty, createJobListItem, renderPage, stubApi, TEAM } from '@/testing';
+import {
+  apiErrorResponse,
+  chooseSelectOption,
+  createClientProperty,
+  createJobListItem,
+  renderPage,
+  stubApi,
+  TEAM,
+} from '@/testing';
 
 import { JobDetailsPage } from './job-details';
 
@@ -31,6 +39,12 @@ const createDetails = (
   crew: TEAM.crews[0],
   invoice,
 });
+
+const createUnassignedDetails = (): JobDetailsInterface => {
+  const details = createDetails('new');
+
+  return { ...details, crew: null, job: { ...details.job, crewId: null } };
+};
 
 type ResolveType<T> = (value: T) => void;
 
@@ -135,19 +149,75 @@ describe('JobDetailsPage: status actions', () => {
     expect(screen.queryByRole('button', { name: /^Status:/ })).not.toBeInTheDocument();
   });
 
-  it('says in text why the next step waits for a crew', async () => {
-    const details = createDetails('new');
-    details.job = { ...details.job, crewId: null };
-    stubApi({ 'GET /api/jobs/:id': () => details });
-    renderJobDetails();
+  it('schedules a new job without a crew from the next step', async () => {
+    const moveSaved = createDeferred<JobDetailsInterface>();
+    let details = createUnassignedDetails();
+    const api = stubApi({
+      'GET /api/jobs/:id': () => details,
+      'GET /api/team': () => TEAM,
+      'PATCH /api/jobs/:id/schedule': () => moveSaved.promise,
+    });
+    const { user, queryClient } = renderJobDetails();
 
     const schedule = await screen.findByRole('button', { name: /Schedule/ });
-    expect(schedule).toBeDisabled();
-    expect(schedule).toHaveAccessibleDescription('Assign a crew to schedule this job. Edit job');
-    expect(screen.getByRole('link', { name: 'Edit job' })).toHaveAttribute(
-      'href',
-      '/jobs/job_1/edit',
-    );
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    await user.click(schedule);
+    const dialog = await screen.findByRole('dialog', {
+      name: `Schedule job #${details.job.number}`,
+    });
+    expect(dialog).toHaveTextContent('Aaron Brennan');
+    await chooseSelectOption(user, 'Crew', 'Oak Crew');
+    await user.click(within(dialog).getByRole('button', { name: 'Schedule' }));
+
+    // Shown at once; the next step waits until the server has the crew.
+    expect(await screen.findByRole('button', { name: /Start job/ })).toBeDisabled();
+    expect(api.find('PATCH', '/api/jobs/job_1/schedule')[0]?.body).toEqual({
+      scheduledDate: details.job.scheduledDate,
+      crewId: 'crew_oak',
+    });
+
+    details = createDetails('scheduled');
+    moveSaved.resolve(details);
+
+    const start = await screen.findByRole('button', { name: /Start job/ });
+    await waitFor(() => expect(start).toBeEnabled());
+    expect(await screen.findByText(/^Job #\d+ scheduled for .* · Oak Crew\.$/)).toBeInTheDocument();
+    await waitFor(() => expect(start).toHaveFocus());
+  });
+
+  it('puts the job back and says why when the server refuses the crew', async () => {
+    const details = createUnassignedDetails();
+    stubApi({
+      'GET /api/jobs/:id': () => details,
+      'GET /api/team': () => TEAM,
+      'PATCH /api/jobs/:id/schedule': () => apiErrorResponse(409, 'CONFLICT', 'Not possible now.'),
+    });
+    const { user, queryClient } = renderJobDetails();
+
+    const schedule = await screen.findByRole('button', { name: /Schedule/ });
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    await user.click(schedule);
+    const dialog = await screen.findByRole('dialog', { name: /^Schedule job/ });
+    await chooseSelectOption(user, 'Crew', 'Oak Crew');
+    await user.click(within(dialog).getByRole('button', { name: 'Schedule' }));
+
+    expect(await screen.findByText('Not possible now.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Status: New/ })).toBeInTheDocument();
+  });
+
+  it('gives the focus back to the next step when the dialog is cancelled', async () => {
+    const details = createUnassignedDetails();
+    const api = stubApi({ 'GET /api/jobs/:id': () => details, 'GET /api/team': () => TEAM });
+    const { user, queryClient } = renderJobDetails();
+
+    const schedule = await screen.findByRole('button', { name: /Schedule/ });
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    await user.click(schedule);
+    const dialog = await screen.findByRole('dialog', { name: /^Schedule job/ });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(schedule).toHaveFocus());
+    expect(api.find('PATCH', '/api/jobs/job_1/schedule')).toHaveLength(0);
   });
 });
 

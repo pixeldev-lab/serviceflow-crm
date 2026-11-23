@@ -6,4 +6,5 @@ export interface ScheduleAgendaPropsInterface {
   date: string;
   jobs: JobListItemInterface[];
   onMoveRequest: JobHandlerType;
+  onScheduleRequest: JobHandlerType;
 }

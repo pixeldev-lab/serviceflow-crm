@@ -1,9 +1,9 @@
 import { Button } from 'antd';
 import { Link, useNavigate } from 'react-router';
 
-import { CrewTag, EmptyState, JobStatusControl, SectionCard } from '@/components';
+import { CrewTag, EmptyState, JobStatusControl, ScheduleJobModal, SectionCard } from '@/components';
 import { getTimeRange, pluralize } from '@/helpers';
-import { useOriginState } from '@/hooks';
+import { useOriginState, useScheduleJob } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import { TODAY_FORMAT } from './constants';
@@ -15,6 +15,7 @@ export const TodayJobsCard = (props: TodayJobsCardPropsInterface) => {
   const { jobs, today } = props;
   const navigate = useNavigate();
   const originState = useOriginState('Dashboard');
+  const scheduleJob = useScheduleJob();
   const dayLabel = TODAY_FORMAT.format(new Date(`${today}T00:00:00Z`));
 
   return (
@@ -66,12 +67,14 @@ export const TodayJobsCard = (props: TodayJobsCardPropsInterface) => {
                   jobId={job.id}
                   status={job.status}
                   hasCrew={Boolean(job.crewId)}
+                  onScheduleRequest={() => scheduleJob.requestSchedule(job)}
                 />
               </span>
             </li>
           ))}
         </ul>
       )}
+      <ScheduleJobModal scheduleJob={scheduleJob} />
     </SectionCard>
   );
 };

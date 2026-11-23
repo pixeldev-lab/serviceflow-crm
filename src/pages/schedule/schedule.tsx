@@ -6,9 +6,9 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { useScheduleQuery } from '@/api';
-import { ErrorState, MoveJobModal, PageHeader } from '@/components';
+import { ErrorState, MoveJobModal, PageHeader, ScheduleJobModal } from '@/components';
 import { pluralize } from '@/helpers';
-import { useFormFactor, useOriginState, useRequestJobMove } from '@/hooks';
+import { useFormFactor, useOriginState, useRequestJobMove, useScheduleJob } from '@/hooks';
 
 import {
   ScheduleAgenda,
@@ -42,6 +42,8 @@ export const SchedulePage = () => {
   // Drops show the result in place; a move from the dialog may land outside the visible day or
   // week, so it confirms where the job went.
   const requestMove = useRequestJobMove();
+  // The agenda's status menu schedules a new job without a crew.
+  const scheduleJob = useScheduleJob();
   // The job whose "Move to…" dialog is open.
   const [movingJob, setMovingJob] = useState<JobListItemInterface | null>(null);
 
@@ -73,6 +75,7 @@ export const SchedulePage = () => {
           date={selectedDate}
           jobs={jobs.filter((job) => job.scheduledDate === selectedDate)}
           onMoveRequest={setMovingJob}
+          onScheduleRequest={scheduleJob.requestSchedule}
         />
       );
     }
@@ -147,6 +150,7 @@ export const SchedulePage = () => {
           onClose={() => setMovingJob(null)}
         />
       )}
+      <ScheduleJobModal scheduleJob={scheduleJob} />
     </>
   );
 };

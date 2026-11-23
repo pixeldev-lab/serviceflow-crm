@@ -37,6 +37,7 @@ export {
   useChangeJobStatusMutation,
   useDeleteJobPhotoMutation,
   useInfiniteJobsQuery,
+  useIsJobMoving,
   useIsJobStatusChanging,
   useJobQuery,
   useJobsBoardQuery,

@@ -1,7 +1,7 @@
 import type { JobsListQueryType } from '@shared/schemas';
 import type { JobListItemInterface } from '@shared/types';
 
-import type { SetListParamsType } from '@/hooks';
+import type { ScheduleJobHandlerType, SetListParamsType } from '@/hooks';
 
 export interface JobsTablePropsInterface {
   jobs: JobListItemInterface[];
@@ -12,4 +12,5 @@ export interface JobsTablePropsInterface {
   isFetching: boolean;
   selectedIds: string[];
   onSelectionChange: (ids: string[]) => void;
+  onScheduleRequest: ScheduleJobHandlerType;
 }

@@ -8,9 +8,16 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import { useInfiniteJobsQuery, useJobsQuery, useTeamQuery } from '@/api';
-import { EmptyState, ErrorState, ExportCsvButton, ListSkeleton, PageHeader } from '@/components';
+import {
+  EmptyState,
+  ErrorState,
+  ExportCsvButton,
+  ListSkeleton,
+  PageHeader,
+  ScheduleJobModal,
+} from '@/components';
 import { runWhenIdle } from '@/helpers';
-import { useFormFactor, useListQueryParams, useOriginState } from '@/hooks';
+import { useFormFactor, useListQueryParams, useOriginState, useScheduleJob } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
@@ -41,6 +48,8 @@ export const JobsListPage = () => {
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
     useListQueryParams(jobsListQuerySchema);
   const teamQuery = useTeamQuery();
+  // The board has its own: its cards take the focus along.
+  const scheduleJob = useScheduleJob();
   // Only the query for the current layout runs.
   const pagedQuery = useJobsQuery(params, !isMobile && !isBoard);
   const infiniteQuery = useInfiniteJobsQuery(toJobsFilters(params), isMobile);
@@ -183,6 +192,7 @@ export const JobsListPage = () => {
           selectedIds={selectedIds}
           onToggleSelecting={handleToggleSelecting}
           onToggleJob={handleToggleJob}
+          onScheduleRequest={scheduleJob.requestSchedule}
         />
       );
     }
@@ -197,6 +207,7 @@ export const JobsListPage = () => {
         isFetching={pagedQuery.isPlaceholderData}
         selectedIds={selectedIds}
         onSelectionChange={setSelectedIds}
+        onScheduleRequest={scheduleJob.requestSchedule}
       />
     );
   };
@@ -264,6 +275,7 @@ export const JobsListPage = () => {
       {isMobile && isSelecting && (
         <JobsSelectionBar selectedIds={selectedIds} team={teamQuery.data} onDone={handleBulkDone} />
       )}
+      <ScheduleJobModal scheduleJob={scheduleJob} />
     </div>
   );
 };

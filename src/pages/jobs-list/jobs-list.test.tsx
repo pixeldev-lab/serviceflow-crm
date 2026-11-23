@@ -204,3 +204,36 @@ describe('JobsListPage board', () => {
     expect(screen.queryByRole('radiogroup', { name: 'View' })).not.toBeInTheDocument();
   });
 });
+
+describe('JobsListPage list', () => {
+  it.each([
+    ['table', DESKTOP_SCREENS],
+    ['phone cards', MOBILE_SCREENS],
+  ])('asks for a crew before a job without one is scheduled (%s)', async (_view, screens) => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(screens);
+    const { user, api, router } = renderJobs('/jobs');
+
+    await user.click(await screen.findByRole('button', { name: /^Status: New/ }));
+    await user.click(await screen.findByRole('menuitem', { name: /Mark as Scheduled/ }));
+    await screen.findByText('Schedule job #1001');
+    const dialog = screen.getByRole('dialog');
+    await new Promise((resolve) => setTimeout(resolve, MENU_MOTION_MS));
+    await user.click(within(dialog).getByRole('combobox', { name: 'Crew' }));
+    await user.click(
+      await screen.findByText('Oak Crew', { selector: '.ant-select-item-option-content' }),
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Schedule' }));
+
+    expect(await screen.findByText(/^Job #1001 scheduled for/)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Status: Scheduled/ })).toHaveLength(2);
+    expect(api.find('PATCH', '/api/jobs/job_new/schedule')[0]?.body).toEqual({
+      scheduledDate: NEW_JOB.scheduledDate,
+      crewId: 'crew_oak',
+    });
+    // Neither the menu nor the dialog opened the job of the row.
+    expect(router.state.location.pathname).toBe('/jobs');
+    await waitFor(() => {
+      expect(document.getElementById('job-status-job_new')).toHaveFocus();
+    });
+  });
+});

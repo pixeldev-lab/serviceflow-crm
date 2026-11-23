@@ -1,28 +1,33 @@
 import { ArrowRightOutlined } from '@ant-design/icons';
+import { getJobStatusChangeError } from '@shared/helpers';
 import { Button } from 'antd';
 
-import { useChangeJobStatusMutation } from '@/api';
+import { useChangeJobStatusMutation, useIsJobMoving } from '@/api';
 import { JOB_STATUS_LABELS } from '@/constants';
 import { useToast } from '@/hooks';
 
-import { NEXT_STEPS } from './constants';
-import { isNextStepWaitingForCrew } from './helpers';
+import { JOB_NEXT_STEP_ID, NEXT_STEPS } from './constants';
 import type { JobNextStepPropsInterface } from './types';
 
-/** One-click forward step (Schedule → Start → Complete); applies optimistically. */
+/** One-click forward step (Schedule → Start → Complete); applies optimistically. Scheduling asks for a crew first. */
 export const JobNextStep = (props: JobNextStepPropsInterface) => {
-  const { job, hintId } = props;
+  const { job, onScheduleRequest } = props;
   const toast = useToast();
   const { mutate, isPending } = useChangeJobStatusMutation();
+  const isMoving = useIsJobMoving(job.id);
   const step = NEXT_STEPS[job.status];
 
   if (!step) {
     return null;
   }
 
-  const needsCrew = isNextStepWaitingForCrew(job);
-
   const handleClick = () => {
+    if (getJobStatusChangeError(job.status, step.status, Boolean(job.crewId)) === 'needs_crew') {
+      onScheduleRequest();
+
+      return;
+    }
+
     mutate(
       { jobId: job.id, status: step.status },
       {
@@ -38,12 +43,13 @@ export const JobNextStep = (props: JobNextStepPropsInterface) => {
 
   return (
     <Button
+      id={JOB_NEXT_STEP_ID}
       type="primary"
       icon={<ArrowRightOutlined />}
       iconPlacement="end"
       onClick={handleClick}
-      disabled={needsCrew || isPending}
-      aria-describedby={needsCrew ? hintId : undefined}
+      // A scheduled job shows at once, but the server may not have saved it yet.
+      disabled={isPending || isMoving}
     >
       {step.label}
     </Button>

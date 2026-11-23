@@ -23,6 +23,7 @@ export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter
 export { MoveJobModal } from './move-job-modal';
 export { PageHeader } from './page-header';
 export { RecordErrorState } from './record-error-state';
+export { ScheduleJobModal } from './schedule-job-modal';
 export { SearchInput } from './search-input';
 export { SectionCard } from './section-card';
 export { SegmentedField } from './segmented-field';

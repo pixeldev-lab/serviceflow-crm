@@ -2,8 +2,8 @@ import type { JobInterface, JobStatusType } from '@shared/types';
 
 export interface JobNextStepPropsInterface {
   job: JobInterface;
-  /** Id of the visible text that says why the step is disabled. */
-  hintId?: string;
+  /** Called instead of changing the status when the step needs a crew the job does not have. */
+  onScheduleRequest: VoidFunction;
 }
 
 export interface NextStepInterface {

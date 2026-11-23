@@ -5,15 +5,16 @@ import type { JobStatusType } from '@shared/types';
 import { JobStatusOption } from '../job-status-option';
 import type { StatusMenuItemsType } from './types';
 
+export const getJobStatusControlId = (jobId: string): string => `job-status-${jobId}`;
+
 /**
- * Allowed next statuses as coloured tags, except the excluded ones; one that needs a crew asks
- * for it when the caller can, otherwise it is shown but disabled with the reason.
+ * Allowed next statuses as coloured tags, except the excluded ones; one that needs a crew says
+ * that it asks for it.
  */
 export const getStatusMenuItems = (
   status: JobStatusType,
   hasCrew: boolean,
   excludedStatuses: readonly JobStatusType[] = [],
-  canChooseCrew = false,
 ): StatusMenuItemsType =>
   JOB_STATUS_TRANSITIONS[status]
     .filter((next) => !excludedStatuses.includes(next))
@@ -22,12 +23,6 @@ export const getStatusMenuItems = (
 
       return {
         key: next,
-        disabled: needsCrew && !canChooseCrew,
-        label: (
-          <JobStatusOption
-            status={next}
-            hint={needsCrew ? (canChooseCrew ? 'choose a crew' : 'assign a crew first') : undefined}
-          />
-        ),
+        label: <JobStatusOption status={next} hint={needsCrew ? 'choose a crew' : undefined} />,
       };
     });

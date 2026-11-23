@@ -25,10 +25,14 @@ export const JobsTable = (props: JobsTablePropsInterface) => {
     isFetching,
     selectedIds,
     onSelectionChange,
+    onScheduleRequest,
   } = props;
   const navigate = useNavigate();
   const linkState = useOriginState('Jobs');
-  const columns = useMemo(() => getJobColumns(linkState), [linkState]);
+  const columns = useMemo(
+    () => getJobColumns(linkState, onScheduleRequest),
+    [linkState, onScheduleRequest],
+  );
 
   const handleChange: TableProps<JobListItemInterface>['onChange'] = (
     _pagination,
