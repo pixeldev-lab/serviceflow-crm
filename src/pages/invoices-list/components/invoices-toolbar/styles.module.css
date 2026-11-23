@@ -8,12 +8,12 @@
 
 /* The search and the status give way first, so every control fits one line from 992 px. */
 .search {
-  flex: 1 1 140px;
+  flex: 1 1 136px;
   max-width: 320px;
 }
 
 .select {
-  flex: 1 1 136px;
+  flex: 1 1 128px;
   max-width: 220px;
 }
 
