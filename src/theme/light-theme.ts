@@ -51,6 +51,11 @@ export const LIGHT_THEME: ThemeConfig = {
       headerBg: PALETTE.sand50,
       bodyBg: PALETTE.sand100,
     },
+    // The default fill of neutral tags is nearly the page background.
+    Tag: {
+      ...BASE_THEME.components?.Tag,
+      defaultBg: '#e9e4d9',
+    },
     Menu: {
       ...BASE_THEME.components?.Menu,
       darkItemBg: PALETTE.green900,
