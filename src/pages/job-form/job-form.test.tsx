@@ -79,6 +79,11 @@ describe('JobFormPage', () => {
     await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
     expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Lawn Mowing');
 
+    // Still a suggestion: it follows another choice.
+    await chooseSelectOption(user, 'Service 1', 'Hedge Trimming');
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Hedge Trimming');
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+
     await typeQuantity(user, 1, '2');
     await user.click(screen.getByRole('button', { name: /Add service/ }));
     await chooseSelectOption(user, 'Service 2', 'Hedge Trimming');

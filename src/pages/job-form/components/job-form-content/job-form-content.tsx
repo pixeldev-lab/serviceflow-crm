@@ -82,7 +82,8 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       )?.name;
 
       if (serviceName) {
-        form.setFieldValue('title', serviceName);
+        // `setFieldValue` would mark the title as touched, so it would be suggested only once.
+        form.setFields([{ name: 'title', value: serviceName, errors: [], touched: false }]);
       }
     }
   };
