@@ -1,6 +1,11 @@
-/** Escapes LIKE wildcards; use with `ESCAPE '\'`. */
-export const toLikePattern = (value: string): string =>
-  `%${value.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
+/**
+ * Condition: any of the expressions contains the text, upper and lower case alike (ASCII letters).
+ * Not LIKE, because D1 refuses LIKE patterns over 50 bytes.
+ */
+export const containsSql = (expressions: readonly string[], placeholder: string): string =>
+  `(${expressions
+    .map((expression) => `instr(lower(${expression}), lower(${placeholder})) > 0`)
+    .join(' OR ')})`;
 
 /** Invoice status with the derived `overdue` (sent and past due, UTC date). */
 export const invoiceStatusSql = (alias: string): string =>

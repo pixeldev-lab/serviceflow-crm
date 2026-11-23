@@ -8,7 +8,7 @@ import type {
   ClientStatsInterface,
 } from '@shared/types';
 
-import { parseJsonArray, toLikePattern } from '../../helpers';
+import { containsSql, parseJsonArray } from '../../helpers';
 import { CLIENT_SORT_SQL } from './constants';
 import type {
   ClientInvoiceRowInterface,
@@ -85,11 +85,11 @@ export const buildClientsWhere = (query: ClientsListQueryType): SqlQueryInterfac
   };
 
   if (query.search) {
-    const pattern = addParam(toLikePattern(query.search));
     conditions.push(
-      `(c.name LIKE ${pattern} ESCAPE '\\' OR c.contact_name LIKE ${pattern} ESCAPE '\\'
-        OR c.email LIKE ${pattern} ESCAPE '\\' OR c.phone LIKE ${pattern} ESCAPE '\\'
-        OR fp.city LIKE ${pattern} ESCAPE '\\')`,
+      containsSql(
+        ['c.name', 'c.contact_name', 'c.email', 'c.phone', 'fp.city'],
+        addParam(query.search),
+      ),
     );
   }
 

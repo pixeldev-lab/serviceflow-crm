@@ -5,7 +5,7 @@ import type {
   LineItemInterface,
 } from '@shared/types';
 
-import { parseJsonArray, toLikePattern, toPlaceholders } from '../../helpers';
+import { containsSql, parseJsonArray, toPlaceholders } from '../../helpers';
 import type { CompanyRowInterface } from '../company';
 import { INVOICE_SORT_SQL, INVOICE_STATUS_SQL, INVOICE_TIEBREAK_SQL } from './constants';
 import type {
@@ -90,11 +90,9 @@ export const buildInvoicesWhere = (query: InvoicesListQueryType): InvoicesWhereI
   const params: (string | number)[] = [];
 
   if (query.search) {
-    params.push(toLikePattern(query.search.replace(/^#/, '')));
-    const pattern = `?${params.length + 1}`;
+    params.push(query.search.replace(/^#/, ''));
     conditions.push(
-      `(i.number LIKE ${pattern} ESCAPE '\\' OR c.name LIKE ${pattern} ESCAPE '\\'
-        OR CAST(j.number AS TEXT) LIKE ${pattern} ESCAPE '\\')`,
+      containsSql(['i.number', 'c.name', 'CAST(j.number AS TEXT)'], `?${params.length + 1}`),
     );
   }
 

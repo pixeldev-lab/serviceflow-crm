@@ -68,11 +68,24 @@ describe('searchWorkspace', () => {
       expect(page?.params).toContain(SEARCH_GROUP_LIMIT);
       expect(page?.params.at(-1)).toBe(0);
     }
-    const patterns = batches.map(([count]) => count?.params[1]);
+    const texts = batches.map(([count]) => count?.params[1]);
     // Clients match the text as typed; jobs and invoices drop the leading `#` like their lists.
-    expect(patterns).toEqual(['%#118%', '%118%', '%118%']);
+    expect(texts).toEqual(['#118', '118', '118']);
     expect(results.clients.total).toBe(2);
     expect(results.jobs.total).toBe(23);
     expect(results.invoices.total).toBe(7);
+  });
+
+  it('searches the lists without LIKE, so D1 takes a text longer than 50 bytes', async () => {
+    const { db, batches } = createFakeDb({ clients: 0, jobs: 0, invoices: 0 });
+
+    await searchWorkspace(db, 'ws_1', { search: 'a'.repeat(100) });
+
+    const statements = batches.flat();
+    expect(statements).toHaveLength(6);
+    for (const statement of statements) {
+      expect(statement.params[1]).toBe('a'.repeat(100));
+      expect(statement.sql).not.toMatch(/\bLIKE\b/i);
+    }
   });
 });

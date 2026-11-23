@@ -16,5 +16,5 @@ export { getTodayUtc } from './dates';
 export { parseQueryParams } from './query-params';
 export { parseJsonBody } from './request-body';
 export { emptyResponse, errorResponse, jsonResponse } from './responses';
-export { invoiceStatusSql, parseJsonArray, toLikePattern } from './sql';
+export { containsSql, invoiceStatusSql, parseJsonArray } from './sql';
 export { toPlaceholders } from './sql-list';

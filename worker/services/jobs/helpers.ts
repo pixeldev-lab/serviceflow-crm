@@ -10,7 +10,7 @@ import type {
   ScheduleConflictInterface,
 } from '@shared/types';
 
-import { parseJsonArray, toLikePattern, toPlaceholders } from '../../helpers';
+import { containsSql, parseJsonArray, toPlaceholders } from '../../helpers';
 import { JOB_SORT_SQL } from './constants';
 import type {
   CrewDayJobRowInterface,
@@ -74,10 +74,11 @@ export const buildJobsWhere = (query: JobsListQueryType): JobsWhereInterface => 
   };
 
   if (query.search) {
-    const pattern = addParam(toLikePattern(query.search.replace(/^#/, '')));
     conditions.push(
-      `(j.title LIKE ${pattern} ESCAPE '\\' OR c.name LIKE ${pattern} ESCAPE '\\'
-        OR CAST(j.number AS TEXT) LIKE ${pattern} ESCAPE '\\' OR p.city LIKE ${pattern} ESCAPE '\\')`,
+      containsSql(
+        ['j.title', 'c.name', 'CAST(j.number AS TEXT)', 'p.city'],
+        addParam(query.search.replace(/^#/, '')),
+      ),
     );
   }
 
