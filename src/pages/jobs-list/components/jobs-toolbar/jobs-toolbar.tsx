@@ -38,7 +38,7 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
         className={styles.search}
         value={params.search}
         onSearch={handleSearch}
-        placeholder="Search #, title, client or city"
+        placeholder="Search jobs"
       />
       {!isStatusHidden && (
         <Select
@@ -83,11 +83,15 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
         format="MMM D, YYYY"
         aria-label="Scheduled date range"
       />
-      {hasActiveFilters && (
-        <Button type="link" onClick={onResetFilters}>
-          Clear filters
-        </Button>
-      )}
+      {/* Its place is kept without filters, so the first one does not move the table down. */}
+      <Button
+        type="link"
+        className={styles.clear}
+        data-hidden={!hasActiveFilters || undefined}
+        onClick={onResetFilters}
+      >
+        Clear filters
+      </Button>
     </div>
   );
 };

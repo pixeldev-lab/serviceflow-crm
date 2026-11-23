@@ -6,14 +6,24 @@
   margin-bottom: 16px;
 }
 
+/* Gives way first, so every control fits one line next to the open sidebar at 1280 px. */
 .search {
-  width: 220px;
+  flex: 1 1 140px;
+  max-width: 220px;
 }
 
 .select {
-  width: 140px;
+  width: 136px;
 }
 
 .dates {
-  width: 230px;
+  width: 246px;
+}
+
+.clear {
+  padding-inline: 4px;
+}
+
+.clear[data-hidden] {
+  visibility: hidden;
 }
