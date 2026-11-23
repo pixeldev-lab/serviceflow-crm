@@ -1,13 +1,5 @@
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
-import {
-  DndContext,
-  DragOverlay,
-  MouseSensor,
-  pointerWithin,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
+import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core';
 import { JOB_MOVE_ERROR_MESSAGES } from '@shared/constants';
 import { getJobMoveError, getWeekDates } from '@shared/helpers';
 import type { JobListItemInterface } from '@shared/types';
@@ -16,16 +8,11 @@ import { useState } from 'react';
 
 import { CrewTag } from '@/components';
 import { pluralize } from '@/helpers';
-import { useToast } from '@/hooks';
+import { useDragSensors, useToast } from '@/hooks';
 
 import { formatDayLabel, formatDayNumber, formatWeekday } from '../../helpers';
 import { ScheduleCell, ScheduleJobCardContent } from './components';
-import {
-  DRAG_INSTRUCTIONS,
-  MOUSE_DRAG_DISTANCE,
-  TOUCH_DRAG_DELAY_MS,
-  TOUCH_DRAG_TOLERANCE,
-} from './constants';
+import { DRAG_INSTRUCTIONS } from './constants';
 import { DRAG_ANNOUNCEMENTS, getCellData, getDraggedJob, getScheduleRows } from './helpers';
 import styles from './styles.module.css';
 import type { ScheduleGridPropsInterface } from './types';
@@ -38,12 +25,7 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
   const { schedule, today, isFetching, onMove, onMoveRequest } = props;
   const toast = useToast();
   const [draggedJob, setDraggedJob] = useState<JobListItemInterface | null>(null);
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: MOUSE_DRAG_DISTANCE } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: TOUCH_DRAG_DELAY_MS, tolerance: TOUCH_DRAG_TOLERANCE },
-    }),
-  );
+  const sensors = useDragSensors();
   const dates = getWeekDates(schedule.weekStart);
   const rows = getScheduleRows(schedule);
 

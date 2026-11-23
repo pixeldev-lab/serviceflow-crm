@@ -12,6 +12,7 @@ export {
 } from './use-confirm-schedule-overlap';
 export { useDebouncedValue } from './use-debounced-value';
 export { useDocumentTitle } from './use-document-title';
+export { useDragSensors } from './use-drag-sensors';
 export { useFitHeight } from './use-fit-height';
 export { useFormFactor } from './use-form-factor';
 export {
