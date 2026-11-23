@@ -1,0 +1,21 @@
+.icon {
+  display: flex;
+  justify-content: center;
+}
+
+/* Result styles the title box; the heading only keeps its semantics. */
+.title {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+/* Focused by the app after a navigation (not a control), so no focus ring. */
+.title:focus {
+  outline: none;
+}
+
+.page :global(.ant-result-subtitle) {
+  max-width: 440px;
+  margin-inline: auto;
+}

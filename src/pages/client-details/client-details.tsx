@@ -3,8 +3,8 @@ import { Button } from 'antd';
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
-import { isApiRequestError, useClientQuery } from '@/api';
-import { BackLink, ClientAvatar, ClientTypeTag, ErrorState, PageHeader } from '@/components';
+import { useClientQuery } from '@/api';
+import { BackLink, ClientAvatar, ClientTypeTag, PageHeader, RecordErrorState } from '@/components';
 import { toTelHref } from '@/helpers';
 import { useBackLink, useGettingStarted, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
@@ -57,13 +57,11 @@ export const ClientDetailsPage = () => {
   }
 
   if (clientQuery.isError) {
-    const isNotFound =
-      isApiRequestError(clientQuery.error) && clientQuery.error.code === 'NOT_FOUND';
-
     return (
-      <ErrorState
+      <RecordErrorState
+        recordName="Client"
         error={clientQuery.error}
-        onRetry={isNotFound ? undefined : handleRetry}
+        onRetry={handleRetry}
         isRetrying={clientQuery.isRefetching}
         action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
       />

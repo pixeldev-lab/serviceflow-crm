@@ -22,6 +22,7 @@ export { ListSkeleton } from './list-skeleton';
 export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter-bar';
 export { MoveJobModal } from './move-job-modal';
 export { PageHeader } from './page-header';
+export { RecordErrorState } from './record-error-state';
 export { SearchInput } from './search-input';
 export { SectionCard } from './section-card';
 export { SegmentedField } from './segmented-field';

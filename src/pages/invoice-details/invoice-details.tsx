@@ -1,8 +1,8 @@
 import { Button } from 'antd';
 import { useNavigate, useParams } from 'react-router';
 
-import { isApiRequestError, useInvoiceQuery } from '@/api';
-import { BackLink, ErrorState, InvoiceStatusTag, PageHeader } from '@/components';
+import { useInvoiceQuery } from '@/api';
+import { BackLink, InvoiceStatusTag, PageHeader, RecordErrorState } from '@/components';
 import { formatDate, formatMoney } from '@/helpers';
 import { useBackLink, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
@@ -37,13 +37,11 @@ export const InvoiceDetailsPage = () => {
   }
 
   if (invoiceQuery.isError) {
-    const isNotFound =
-      isApiRequestError(invoiceQuery.error) && invoiceQuery.error.code === 'NOT_FOUND';
-
     return (
-      <ErrorState
+      <RecordErrorState
+        recordName="Invoice"
         error={invoiceQuery.error}
-        onRetry={isNotFound ? undefined : handleRetry}
+        onRetry={handleRetry}
         isRetrying={invoiceQuery.isRefetching}
         action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
       />

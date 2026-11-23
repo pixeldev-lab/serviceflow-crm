@@ -4,8 +4,14 @@ import { Button, Typography } from 'antd';
 import { useId } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
-import { isApiRequestError, useJobQuery } from '@/api';
-import { BackLink, ErrorState, HoverTooltip, JobStatusControl, PageHeader } from '@/components';
+import { useJobQuery } from '@/api';
+import {
+  BackLink,
+  HoverTooltip,
+  JobStatusControl,
+  PageHeader,
+  RecordErrorState,
+} from '@/components';
 import { formatDate, getTimeRange } from '@/helpers';
 import { useBackLink, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
@@ -49,12 +55,11 @@ export const JobDetailsPage = () => {
   }
 
   if (jobQuery.isError) {
-    const isNotFound = isApiRequestError(jobQuery.error) && jobQuery.error.code === 'NOT_FOUND';
-
     return (
-      <ErrorState
+      <RecordErrorState
+        recordName="Job"
         error={jobQuery.error}
-        onRetry={isNotFound ? undefined : handleRetry}
+        onRetry={handleRetry}
         isRetrying={jobQuery.isRefetching}
         action={<Button onClick={handleBack}>Back to {backLink.label}</Button>}
       />
