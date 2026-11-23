@@ -38,7 +38,7 @@ import {
 import type { JobFormValuesInterface } from '../../types';
 import { ClientPropertyFields } from '../client-property-fields';
 import { DurationField } from '../duration-field';
-import { LineItemsFields } from '../line-items-fields';
+import { WorkFields } from '../work-fields';
 import styles from './styles.module.css';
 import type { JobFormContentPropsInterface } from './types';
 
@@ -91,7 +91,8 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
     const lineItems: JobFormValuesInterface['lineItems'] = form.getFieldValue('lineItems');
     const serviceName = services.find((service) => service.id === lineItems[0]?.serviceId)?.name;
 
-    if (serviceName && !form.isFieldTouched('title')) {
+    // An emptied title is suggested again.
+    if (serviceName && (!form.isFieldTouched('title') || !form.getFieldValue('title'))) {
       form.setFields([{ name: 'title', value: serviceName, errors: [], touched: false }]);
     }
 
@@ -186,7 +187,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       <Card title="Client">
         <ClientPropertyFields initialClientName={details?.client.name} />
       </Card>
-      <LineItemsFields savedItems={details?.job.lineItems ?? []} />
+      <WorkFields savedItems={details?.job.lineItems} />
       <Card title="Schedule">
         <div className={styles.grid}>
           <Form.Item name="scheduledDate" label="Date" rules={JOB_RULES.scheduledDate} required>
@@ -222,9 +223,6 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
         </div>
       </Card>
       <Card title="Details">
-        <Form.Item name="title" label="Title" rules={JOB_RULES.title} required>
-          <Input placeholder="Spring clean-up, Weekly mowing…" maxLength={80} showCount />
-        </Form.Item>
         <SegmentedField name="priority" label="Priority" options={PRIORITY_SEGMENTS} />
         <Form.Item name="notes" label="Notes for the crew" rules={JOB_RULES.notes}>
           <Input.TextArea

@@ -135,6 +135,19 @@ describe('JobFormPage', () => {
     expect(screen.getByText('Job total').querySelector('strong')).toHaveTextContent('$198.25');
   });
 
+  it('keeps a typed title and suggests one again after it is cleared', async () => {
+    const { user } = renderJobForm(PREFILLED_URL);
+    const title = screen.getByRole('textbox', { name: 'Title' });
+
+    await user.type(title, 'Front yard');
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    expect(title).toHaveValue('Front yard');
+
+    await user.clear(title);
+    await chooseSelectOption(user, 'Service 1', 'Hedge Trimming');
+    expect(title).toHaveValue('Hedge Trimming');
+  });
+
   it('keeps the title of a saved job when its services change', async () => {
     stubSavedJob({ title: 'Front yard only' });
     const { user } = renderEditForm();
