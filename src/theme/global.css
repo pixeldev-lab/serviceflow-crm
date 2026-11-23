@@ -169,3 +169,9 @@ svg {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Segmented options: antd draws the keyboard ring in a colour that is too faint (< 3:1). */
+.ant-segmented .ant-segmented-item-focused {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 1px;
+}
