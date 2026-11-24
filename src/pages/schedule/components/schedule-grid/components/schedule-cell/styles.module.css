@@ -1,18 +1,27 @@
 .cell {
+  --cell-color: transparent;
+  --cell-hover-color: var(--sf-color-fill-quaternary);
+
   height: 72px;
   padding: 4px;
   vertical-align: top;
   cursor: pointer;
+  background: var(--cell-color);
   transition: background-color 0.2s;
 }
 
 .cell:hover {
-  background: var(--sf-color-fill-quaternary);
+  background: var(--cell-hover-color);
 }
 
-.today-cell,
-.today-cell:hover {
-  background: color-mix(in srgb, var(--sf-color-primary-bg) 55%, transparent);
+.weekend-cell {
+  --cell-color: var(--sf-color-bg-layout);
+  --cell-hover-color: var(--sf-color-bg-container);
+}
+
+.today-cell {
+  --cell-color: color-mix(in srgb, var(--sf-color-primary-bg) 55%, transparent);
+  --cell-hover-color: var(--cell-color);
 }
 
 .jobs {
@@ -69,11 +78,7 @@
 
 /* While a card is dragged, the hover hints of empty space step aside. */
 .drag-active:hover {
-  background: transparent;
-}
-
-.drag-active.today-cell:hover {
-  background: color-mix(in srgb, var(--sf-color-primary-bg) 55%, transparent);
+  background: var(--cell-color);
 }
 
 .drag-active .add,
@@ -91,11 +96,9 @@
 .drag-active.blocked,
 .drag-active.blocked:hover {
   cursor: not-allowed;
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent 0 6px,
-    var(--sf-color-fill-tertiary) 6px 12px
-  );
+  background:
+    repeating-linear-gradient(-45deg, transparent 0 6px, var(--sf-color-fill-tertiary) 6px 12px),
+    var(--cell-color);
 }
 
 .drag-active.blocked-over {

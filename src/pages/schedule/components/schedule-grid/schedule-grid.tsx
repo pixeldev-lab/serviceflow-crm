@@ -13,12 +13,11 @@ import { useDragSensors, useFitHeight, useScrollMemory, useToast } from '@/hooks
 import { MIN_GRID_HEIGHT } from '../../constants';
 import { formatDayLabel, formatDayNumber, formatWeekday } from '../../helpers';
 import { ScheduleCell, ScheduleJobCardContent } from './components';
-import { DRAG_INSTRUCTIONS } from './constants';
+import { DRAG_INSTRUCTIONS, WEEKEND_START_INDEX } from './constants';
 import {
   DRAG_ANNOUNCEMENTS,
   getCellData,
   getDraggedJob,
-  getNarrowDates,
   getScheduleRows,
   isOverVisibleCells,
 } from './helpers';
@@ -38,7 +37,6 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
   useScrollMemory(frameRef);
   const sensors = useDragSensors();
   const dates = getWeekDates(schedule.weekStart);
-  const narrowDates = getNarrowDates(schedule, today);
   const rows = getScheduleRows(schedule);
 
   const detectCollisions: CollisionDetection = (args) =>
@@ -90,34 +88,25 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
         style={{ maxHeight }}
         aria-busy={isFetching}
       >
-        <table
-          className={styles.table}
-          data-narrow-days={narrowDates.length}
-          aria-label="Jobs by crew and day"
-        >
+        <table className={styles.table} aria-label="Jobs by crew and day">
           <colgroup>
             <col className={styles.crewColumn} />
-            {dates.map((date) => (
-              <col
-                key={date}
-                className={narrowDates.includes(date) ? styles.narrowColumn : undefined}
-              />
-            ))}
+            <col span={dates.length} />
           </colgroup>
           <thead>
             <tr>
               <th scope="col" className={`${styles.corner} ${styles.rowHeader}`}>
                 Crew
               </th>
-              {dates.map((date) => {
+              {dates.map((date, index) => {
                 const isToday = date === today;
-                const isNarrow = narrowDates.includes(date);
+                const isWeekend = index >= WEEKEND_START_INDEX;
 
                 return (
                   <th
                     key={date}
                     scope="col"
-                    className={`${styles.dayHeader} ${isToday ? styles.today : ''} ${isNarrow ? styles.narrowDay : ''}`}
+                    className={`${styles.dayHeader} ${isWeekend ? styles.weekend : ''} ${isToday ? styles.today : ''}`}
                     aria-label={`${formatDayLabel(date)}${isToday ? ', today' : ''}`}
                   >
                     <span className={styles.weekday}>{formatWeekday(date)}</span>
@@ -138,7 +127,7 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
                     </Typography.Text>
                   </div>
                 </th>
-                {dates.map((date) => (
+                {dates.map((date, index) => (
                   <ScheduleCell
                     key={date}
                     row={row}
@@ -146,6 +135,7 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
                     label={`${row.name ?? 'Unassigned'}, ${formatDayLabel(date)}`}
                     jobs={row.jobs.filter((job) => job.scheduledDate === date)}
                     isToday={date === today}
+                    isWeekend={index >= WEEKEND_START_INDEX}
                     draggedJob={draggedJob}
                     isDragDisabled={isFetching}
                     onMoveRequest={onMoveRequest}

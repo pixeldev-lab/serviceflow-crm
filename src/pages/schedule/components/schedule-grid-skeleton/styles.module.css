@@ -1,8 +1,8 @@
-/* Same columns as a week without weekend jobs. */
+/* Same columns as the grid. */
 .root {
   display: grid;
   grid-template-rows: 43px repeat(4, minmax(0, 1fr));
-  grid-template-columns: 120px repeat(5, minmax(0, 1fr)) repeat(2, 56px);
+  grid-template-columns: 120px repeat(7, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
   background: var(--sf-color-border-secondary);
@@ -15,6 +15,12 @@
   padding: 10px 8px;
   overflow: hidden;
   background: var(--sf-color-bg-container);
+}
+
+/* Saturday and Sunday: the last two of the eight columns. */
+.cell:nth-child(8n),
+.cell:nth-child(8n - 1) {
+  background: var(--sf-color-bg-layout);
 }
 
 .cell :global(.ant-skeleton.ant-skeleton-element .ant-skeleton-button) {

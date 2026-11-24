@@ -15,7 +15,8 @@ import type { ScheduleCellPropsInterface } from './types';
 
 /** One crew on one day: its jobs, a drop target while a card is dragged, and "add a job" otherwise. */
 export const ScheduleCell = (props: ScheduleCellPropsInterface) => {
-  const { row, date, label, jobs, isToday, draggedJob, isDragDisabled, onMoveRequest } = props;
+  const { row, date, label, jobs, isToday, isWeekend, draggedJob, isDragDisabled, onMoveRequest } =
+    props;
   const navigate = useNavigate();
   const originState = useOriginState('Schedule');
   const data: ScheduleCellDataInterface = { crewId: row.crewId, date, label };
@@ -52,7 +53,7 @@ export const ScheduleCell = (props: ScheduleCellPropsInterface) => {
   return (
     <td
       ref={setNodeRef}
-      className={`${styles.cell} ${isToday ? styles.todayCell : ''} ${dropClassName}`}
+      className={`${styles.cell} ${isWeekend ? styles.weekendCell : ''} ${isToday ? styles.todayCell : ''} ${dropClassName}`}
       onClick={handleClick}
     >
       {jobs.length > 0 && (

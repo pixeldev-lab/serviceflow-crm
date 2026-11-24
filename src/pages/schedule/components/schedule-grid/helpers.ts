@@ -1,14 +1,11 @@
 import type { Announcements } from '@dnd-kit/core';
-import { getWeekDates } from '@shared/helpers';
 import type { JobListItemInterface, ScheduleInterface } from '@shared/types';
 
-import { countJobsByDate, getScheduleJobs } from '../../helpers';
 import {
   DEFAULT_SLOT_START,
   LATEST_SLOT_START,
   SLOT_STEP_MINUTES,
   UNASSIGNED_CELL_KEY,
-  WEEKEND_START_INDEX,
 } from './constants';
 import type {
   DraggedJobDataInterface,
@@ -42,15 +39,6 @@ export const getScheduleRows = (schedule: ScheduleInterface): ScheduleRowInterfa
     jobs: schedule.unassignedJobs,
   },
 ];
-
-/** Weekend days without jobs get a narrow column, so the other days have room; today never does. */
-export const getNarrowDates = (schedule: ScheduleInterface, today: string): string[] => {
-  const counts = countJobsByDate(getScheduleJobs(schedule));
-
-  return getWeekDates(schedule.weekStart)
-    .slice(WEEKEND_START_INDEX)
-    .filter((date) => date !== today && !counts[date]);
-};
 
 /** Start of a new job in a cell: right after its last job, rounded up to 15 minutes. */
 export const getSlotStartTime = (jobs: JobListItemInterface[]): string => {

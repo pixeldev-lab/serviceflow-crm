@@ -10,6 +10,7 @@ export interface ScheduleCellPropsInterface {
   label: string;
   jobs: JobListItemInterface[];
   isToday: boolean;
+  isWeekend: boolean;
   /** The job being dragged, null when nothing is. */
   draggedJob: JobListItemInterface | null;
   isDragDisabled: boolean;

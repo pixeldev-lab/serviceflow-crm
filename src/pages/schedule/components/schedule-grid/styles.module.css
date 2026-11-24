@@ -23,20 +23,8 @@
   border-collapse: separate;
 }
 
-.table[data-narrow-days='1'] {
-  min-width: 848px;
-}
-
-.table[data-narrow-days='2'] {
-  min-width: 792px;
-}
-
 .crew-column {
   width: var(--crew-column-width);
-}
-
-.narrow-column {
-  width: 56px;
 }
 
 .table th,
@@ -104,10 +92,6 @@
   background: var(--sf-color-bg-container);
 }
 
-.narrow-day {
-  padding-inline: 4px;
-}
-
 .weekday {
   margin-right: 6px;
   font-size: 12px;
@@ -123,6 +107,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Days off step back; today looks the same on any day. */
+.weekend {
+  background: var(--sf-color-bg-layout);
+}
+
+.weekend .day-number {
+  color: var(--sf-color-text-secondary);
+}
+
 .today {
   background: var(--sf-color-primary-bg);
 }
@@ -130,10 +123,6 @@
 .today .weekday {
   font-weight: 600;
   color: var(--sf-color-primary-text);
-}
-
-.narrow-day .weekday {
-  margin-right: 3px;
 }
 
 /* Today's date sits in a filled circle, like in calendar apps. */
