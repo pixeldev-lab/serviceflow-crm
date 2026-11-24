@@ -21,3 +21,9 @@ export const toFormValues = (details: ClientDetailsInterface): ClientFormValuesI
     areaSqft: property.areaSqft,
   })),
 });
+
+/** Only for comparing: the hidden contact person of a residential client is not saved. */
+export const toClientInput = (values: ClientFormValuesInterface): ClientFormValuesInterface => ({
+  ...values,
+  contactName: values.type === 'commercial' ? values.contactName : '',
+});

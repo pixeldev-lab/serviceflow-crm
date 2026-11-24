@@ -76,6 +76,67 @@ describe('ClientFormPage', () => {
     });
   });
 
+  it('can be saved only while a value differs from the saved client', async () => {
+    const { user } = renderClientForm('/clients/:id/edit', '/clients/cli_011/edit');
+
+    expect(await screen.findByDisplayValue('Cabin')).toBeInTheDocument();
+    const save = screen.getByRole('button', { name: 'Save changes' });
+    const name = screen.getByRole('textbox', { name: 'Full name' });
+
+    expect(save).toBeDisabled();
+    await user.type(name, '{Enter}');
+
+    // Outer spaces are not saved.
+    await user.type(name, '!');
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+    await user.type(name, '{Backspace}  ');
+    await waitFor(() => {
+      expect(save).toBeDisabled();
+    });
+
+    // A contact person typed for a commercial client is not saved for a residential one.
+    await user.click(screen.getByText('Commercial'));
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+    await fillField(user, 'Contact person', 'Karen Whitfield');
+    await user.click(screen.getByText('Residential'));
+    await waitFor(() => {
+      expect(save).toBeDisabled();
+    });
+
+    // An invalid value can be submitted to see its error.
+    await user.clear(name);
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+    expect(api.find('PUT', '/api/clients/cli_011')).toHaveLength(0);
+  });
+
+  it('can be saved while a tag is still being typed', async () => {
+    const { user } = renderClientForm('/clients/:id/edit', '/clients/cli_011/edit');
+    const tags = await screen.findByRole('combobox', { name: /^Tags/ });
+    const save = screen.getByRole('button', { name: 'Save changes' });
+
+    await user.type(tags, 'Zed');
+    expect(save).toBeEnabled();
+    await user.clear(tags);
+    await waitFor(() => {
+      expect(save).toBeDisabled();
+    });
+
+    // Leaving the field makes the tag: no moment in which the button refuses the click.
+    await user.type(tags, 'Zed');
+    await user.click(save);
+
+    expect(await screen.findByRole('heading', { name: 'Client details' })).toBeInTheDocument();
+    expect(api.find('PUT', '/api/clients/cli_011')[0]?.body).toMatchObject({
+      tags: expect.arrayContaining(['Zed']) as unknown,
+    });
+  });
+
   it('asks for a contact person of a commercial client and normalizes the address', async () => {
     const { user } = renderClientForm('/clients/new', '/clients/new');
 
