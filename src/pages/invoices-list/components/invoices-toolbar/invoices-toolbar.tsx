@@ -1,17 +1,31 @@
 import type { InvoiceStatusType } from '@shared/types';
 import { Button, DatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
+import { useRef, useState } from 'react';
 
-import { MultiSelectFilter, SearchInput } from '@/components';
-import { fromDateValue, toDateValue } from '@/helpers';
+import { FiltersButton, FilterSheet, MultiSelectFilter, SearchInput } from '@/components';
+import { fromDateValue, getInlineFilterCount, toDateValue } from '@/helpers';
+import { useElementWidth } from '@/hooks';
 
-import { STATUS_OPTIONS } from '../../constants';
+import { NO_PAID_DATES, STATUS_OPTIONS } from '../../constants';
 import { toPaidDatesPatch, toStatusPatch } from '../../helpers';
+import { PaidDatesField } from '../paid-dates-field';
+import { FILTER_STEPS, LONG_PLACEHOLDER_MIN_WIDTH } from './constants';
 import styles from './styles.module.css';
 import type { InvoicesToolbarPropsInterface } from './types';
 
 export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
-  const { params, setParams, hasActiveFilters, onResetFilters } = props;
+  const { params, setParams, resultCount, hasActiveFilters, onResetFilters } = props;
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const width = useElementWidth(toolbarRef);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const areDatesInline = getInlineFilterCount(width, FILTER_STEPS) > 1;
+  const hasDates = Boolean(params.paidFrom ?? params.paidTo);
+
+  // The toolbar became wide enough for everything (a turned tablet).
+  if (isPanelOpen && areDatesInline) {
+    setIsPanelOpen(false);
+  }
 
   const handleSearch = (search: string) => {
     setParams({ search }, { replace: true });
@@ -27,13 +41,29 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
     );
   };
 
+  const handleOpenPanel = () => {
+    setIsPanelOpen(true);
+  };
+
+  const handleClosePanel = () => {
+    setIsPanelOpen(false);
+  };
+
+  const handleResetPanel = () => {
+    setParams(toPaidDatesPatch(NO_PAID_DATES), { replace: true });
+  };
+
   return (
-    <div className={styles.toolbar}>
+    <div ref={toolbarRef} className={styles.toolbar}>
       <SearchInput
         className={styles.search}
         value={params.search}
         onSearch={handleSearch}
-        placeholder="Search invoice #, client or job #"
+        placeholder={
+          width >= LONG_PLACEHOLDER_MIN_WIDTH
+            ? 'Search invoice #, client or job #'
+            : 'Search invoices'
+        }
       />
       <MultiSelectFilter
         className={styles.select}
@@ -43,16 +73,20 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
         placeholder="All statuses"
         aria-label="Status"
       />
-      <DatePicker.RangePicker
-        className={styles.dates}
-        value={[toDateValue(params.paidFrom), toDateValue(params.paidTo)]}
-        onChange={handleDatesChange}
-        allowEmpty={[true, true]}
-        format="MMM D, YYYY"
-        placeholder={['Paid from', 'Paid to']}
-        aria-label="Payment date range"
-      />
-      {/* Its place is kept without filters, so the first one does not move the table down. */}
+      {areDatesInline ? (
+        <DatePicker.RangePicker
+          className={styles.dates}
+          value={[toDateValue(params.paidFrom), toDateValue(params.paidTo)]}
+          onChange={handleDatesChange}
+          allowEmpty={[true, true]}
+          format="MMM D, YYYY"
+          placeholder={['Paid from', 'Paid to']}
+          aria-label="Payment date range"
+        />
+      ) : (
+        <FiltersButton count={hasDates ? 1 : 0} onClick={handleOpenPanel} />
+      )}
+      {/* Its place is kept without filters, so the first one does not move the fields. */}
       <Button
         type="link"
         className={styles.clear}
@@ -61,6 +95,16 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
       >
         Clear filters
       </Button>
+      <FilterSheet
+        open={isPanelOpen}
+        onClose={handleClosePanel}
+        onReset={handleResetPanel}
+        resultCount={resultCount}
+        hasActiveFilters={hasDates}
+        placement="right"
+      >
+        <PaidDatesField params={params} setParams={setParams} hasDateRange />
+      </FilterSheet>
     </div>
   );
 };

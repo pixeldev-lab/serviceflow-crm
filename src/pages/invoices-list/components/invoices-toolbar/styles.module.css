@@ -1,41 +1,34 @@
+/* Always one line: the dates are behind the Filters button when they do not fit (constants.ts). */
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
 }
 
-/* The search and the status give way first, so every control fits one line from 992 px. */
 .search {
-  flex: 1 1 136px;
+  flex: 1 1 180px;
+  min-width: 0;
   max-width: 320px;
 }
 
 .select {
-  flex: 1 1 160px;
+  flex: 1 1 168px;
   max-width: 240px;
 }
 
 .dates {
-  width: 256px;
+  flex: none;
+  width: 260px;
 }
 
 .clear {
+  flex: none;
   padding-inline: 4px;
 }
 
 .clear[data-hidden] {
   visibility: hidden;
-}
-
-/* Tablet: two lines, with or without filters. */
-@media (max-width: 991px) {
-  .search,
-  .select {
-    flex-basis: 40%;
-    max-width: none;
-  }
 }
 
 /* Phone in landscape: 16px field text (global.css) needs more room for both dates. */

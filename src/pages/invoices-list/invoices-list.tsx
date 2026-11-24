@@ -157,6 +157,7 @@ export const InvoicesListPage = () => {
           <InvoicesToolbar
             params={params}
             setParams={setParams}
+            resultCount={total ?? null}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={resetFilters}
           />

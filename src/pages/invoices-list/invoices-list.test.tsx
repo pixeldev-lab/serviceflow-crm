@@ -217,3 +217,17 @@ describe('InvoicesListPage filters', () => {
     expect(router.state.location.search).toBe('?status=paid');
   });
 });
+
+describe('InvoicesListPage toolbar on a tablet', () => {
+  it('keeps the payment dates behind the button', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(670);
+    const { user, router } = renderInvoices('/invoices?status=paid&paidFrom=2026-10-01');
+
+    await user.click(await screen.findByRole('button', { name: 'Filters (1 active)' }));
+    const panel = await screen.findByRole('dialog');
+
+    expect(within(panel).getByRole('group', { name: 'Payment date' })).toBeInTheDocument();
+    await user.click(within(panel).getByRole('button', { name: 'Reset' }));
+    expect(router.state.location.search).toBe('?status=paid');
+  });
+});
