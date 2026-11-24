@@ -142,7 +142,7 @@
 .overlay {
   color: var(--sf-color-text);
   cursor: grabbing;
-  background: var(--sf-color-bg-container);
+  background: var(--sf-color-bg-elevated);
   border: 1px solid var(--sf-color-primary);
   border-radius: var(--sf-border-radius);
   box-shadow: var(--sf-box-shadow-secondary);

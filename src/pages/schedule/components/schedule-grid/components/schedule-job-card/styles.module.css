@@ -1,8 +1,9 @@
 .card {
   position: relative;
   container-type: inline-size;
-  background: var(--sf-color-bg-container);
-  border: 1px solid var(--sf-color-border-secondary);
+  /* Lighter than the cell, with a stronger border than the grid lines. */
+  background: var(--sf-color-bg-elevated);
+  border: 1px solid var(--sf-color-border);
   border-radius: var(--sf-border-radius);
   transition:
     border-color 0.2s,
@@ -11,7 +12,7 @@
 
 .card:hover,
 .card:focus-within {
-  border-color: var(--sf-color-primary-border);
+  border-color: var(--sf-color-primary);
 }
 
 .link {
