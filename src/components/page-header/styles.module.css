@@ -51,10 +51,21 @@
     flex: 1 1 320px;
   }
 
+  /* A title alone, or a hint that may wrap under it, keeps the actions on the title's line. */
+  .text:not(:has(> .description)),
+  .text[data-inline='true'] {
+    flex-basis: 160px;
+  }
+
   .text[data-inline='true'] {
     flex-flow: row wrap;
     gap: 10px 12px;
     align-items: baseline;
+  }
+
+  /* The actions stay in place when the same page is shown without the hint. */
+  .header:has(> .text[data-inline='true']) {
+    align-items: flex-start;
   }
 
   .extra {
