@@ -1,10 +1,11 @@
 import { JOB_PRIORITIES } from '@shared/constants';
 import { jobInputBaseSchema, lineItemInputSchema } from '@shared/schemas';
+import type { FormRule } from 'antd';
 
 import { JOB_PRIORITY_LABELS } from '@/constants';
 import { createZodRule } from '@/helpers';
 
-import type { LineItemFormValuesInterface } from './types';
+import type { JobFormValuesInterface, LineItemFormValuesInterface } from './types';
 
 const jobFields = jobInputBaseSchema.shape;
 const lineItemFields = lineItemInputSchema.shape;
@@ -18,6 +19,20 @@ export const JOB_RULES = {
   startTime: [{ required: true, message: 'Choose a start time' }],
   durationMinutes: [createZodRule(jobFields.durationMinutes)],
   notes: [createZodRule(jobFields.notes)],
+};
+
+/** A new job asks for a choice, so the crew is not skipped by accident; unassigned is one. */
+export const CREW_CHOICE_RULE: FormRule = {
+  validator: (_rule, crewId: JobFormValuesInterface['crewId']) =>
+    crewId === undefined
+      ? Promise.reject(new Error('Choose a crew or “Unassigned”'))
+      : Promise.resolve(),
+};
+
+/** A scheduled job cannot lose its crew. */
+export const CREW_REQUIRED_RULE: FormRule = {
+  required: true,
+  message: 'A scheduled job needs a crew',
 };
 
 export const LINE_ITEM_RULES = {

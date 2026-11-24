@@ -12,7 +12,7 @@ test('a new job with a crew appears on the schedule', async ({ page }) => {
   // The client has one property, so it is picked automatically.
   await expect(page.getByRole('combobox', { name: 'Property' })).toBeEnabled();
   await chooseSelectOption(page, 'Service 1', 'Lawn Mowing & Edging', { search: 'Mowing' });
-  await chooseSelectOption(page, 'Crew (optional)', 'Oak Crew');
+  await chooseSelectOption(page, 'Crew', 'Oak Crew');
   await page.getByRole('button', { name: 'Create job' }).click();
 
   const heading = page.getByRole('heading', { level: 1 });

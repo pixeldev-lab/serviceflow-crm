@@ -1,5 +1,5 @@
 import { getTodayUtc, toSearchParams } from '@shared/helpers';
-import { scheduleQuerySchema } from '@shared/schemas';
+import { scheduleQuerySchema, UNASSIGNED_CREW_ID } from '@shared/schemas';
 import type { JobListItemInterface, ScheduleInterface } from '@shared/types';
 
 import { ROUTE_PATHS } from '@/navigation/route-paths';
@@ -38,10 +38,14 @@ export const formatWeekRange = (weekStart: string, weekEnd: string): string => {
   return `${start} – ${end}, ${endYear}`;
 };
 
-/** Job form prefilled with the slot: `/jobs/new?date=…&time=…&crewId=…`. */
+/** Job form prefilled with the slot: `/jobs/new?date=…&time=…&crewId=…` (a null crew is Unassigned). */
 export const buildNewJobPath = (options: NewJobPathOptionsInterface): string => {
   const { date, crewId, time } = options;
-  const query = toSearchParams({ date, time, crewId: crewId ?? undefined }).toString();
+  const query = toSearchParams({
+    date,
+    time,
+    crewId: crewId === null ? UNASSIGNED_CREW_ID : crewId,
+  }).toString();
 
   return `${ROUTE_PATHS.jobNew}?${query}`;
 };

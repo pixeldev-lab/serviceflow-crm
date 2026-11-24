@@ -387,6 +387,33 @@ describe('JobFormPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('asks for a crew instead of leaving a new job unassigned by accident', async () => {
+    const { user } = renderJobForm('/jobs/new?clientId=cli_011&date=2026-11-20');
+
+    await screen.findByText('Home — 12 Elm Street, Austin');
+    expect(getSelectText('Crew')).toContain('Choose a crew');
+    await chooseSelectOption(user, 'Service 1', 'Lawn Mowing');
+    await user.click(screen.getByRole('button', { name: 'Create job' }));
+
+    expect(
+      await screen.findByText('Choose a crew or “Unassigned”', { selector: FIELD_ERROR }),
+    ).toBeInTheDocument();
+    expect(api.find('POST', '/api/jobs')).toHaveLength(0);
+
+    await chooseSelectOption(user, 'Crew', 'Unassigned — schedule later');
+    await user.click(screen.getByRole('button', { name: 'Create job' }));
+
+    expect(await screen.findByRole('heading', { name: 'Job details' })).toBeInTheDocument();
+    expect(api.find('POST', '/api/jobs')[0]?.body).toMatchObject({ crewId: null });
+  });
+
+  it('keeps Unassigned chosen when it comes from the Unassigned row of the schedule', async () => {
+    renderJobForm('/jobs/new?clientId=cli_011&date=2026-11-20&crewId=unassigned');
+
+    await screen.findByText('Home — 12 Elm Street, Austin');
+    expect(getSelectText('Crew')).toContain('Unassigned — schedule later');
+  });
+
   it('applies a typed date on Enter without saving the job with the old date', async () => {
     const { user } = renderJobForm(PREFILLED_URL);
 

@@ -2,7 +2,6 @@ import { PlusOutlined } from '@ant-design/icons';
 import { JOB_STATUSES_WITH_CREW } from '@shared/constants';
 import { jobInputSchema, type JobInputType } from '@shared/schemas';
 import type { ClientDetailsInterface } from '@shared/types';
-import type { FormRule } from 'antd';
 import { Button, Card, DatePicker, Form, Input, Select, TimePicker } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -34,6 +33,8 @@ import { buildPath } from '@/navigation/route-paths';
 
 import {
   CLIENT_FIELD_ID,
+  CREW_CHOICE_RULE,
+  CREW_REQUIRED_RULE,
   DEFAULT_DURATION_MINUTES,
   JOB_RULES,
   NEW_CLIENT_BUTTON_ID,
@@ -87,9 +88,6 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
     ...(needsCrew ? [] : [{ value: NO_CREW_VALUE, label: 'Unassigned — schedule later' }]),
     ...(teamQuery.data?.crews ?? []).map((crew) => ({ value: crew.id, label: crew.name })),
   ];
-  const crewRules: FormRule[] = needsCrew
-    ? [{ required: true, message: 'A scheduled job needs a crew' }]
-    : [];
 
   useUnsavedChangesGuard(isDirty || isNewClientDirty);
 
@@ -279,13 +277,19 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
             <Form.Item
               name="crewId"
               label="Crew"
-              rules={crewRules}
-              required={needsCrew}
-              getValueProps={(value: string | null) => ({ value: value ?? NO_CREW_VALUE })}
+              rules={[needsCrew ? CREW_REQUIRED_RULE : CREW_CHOICE_RULE]}
+              required
+              getValueProps={(value?: string | null) => ({
+                value: value === null ? NO_CREW_VALUE : value,
+              })}
               normalize={(value: string) => (value === NO_CREW_VALUE ? null : value)}
               extra={needsCrew ? undefined : 'Jobs with a crew are scheduled right away.'}
             >
-              <Select options={crewOptions} loading={teamQuery.isPending} />
+              <Select
+                options={crewOptions}
+                loading={teamQuery.isPending}
+                placeholder="Choose a crew"
+              />
             </Form.Item>
           </div>
         </Card>

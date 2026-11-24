@@ -1,5 +1,5 @@
 import { estimateJobDuration } from '@shared/helpers';
-import type { JobInputType } from '@shared/schemas';
+import { type JobInputType, UNASSIGNED_CREW_ID } from '@shared/schemas';
 import type { JobDetailsInterface, LineItemInterface, ServiceInterface } from '@shared/types';
 import dayjs from 'dayjs';
 
@@ -28,7 +28,7 @@ export const getPrefill = (searchParams: URLSearchParams): JobFormPrefillInterfa
 export const getNewJobValues = (prefill: JobFormPrefillInterface): JobFormValuesInterface => ({
   clientId: prefill.clientId,
   propertyId: undefined,
-  crewId: prefill.crewId ?? null,
+  crewId: prefill.crewId === UNASSIGNED_CREW_ID ? null : prefill.crewId,
   title: '',
   scheduledDate: prefill.date && dayjs(prefill.date).isValid() ? dayjs(prefill.date) : dayjs(),
   startTime: toTime(

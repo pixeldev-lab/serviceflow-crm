@@ -10,7 +10,8 @@ export interface LineItemFormValuesInterface {
 export interface JobFormValuesInterface {
   clientId?: string;
   propertyId?: string;
-  crewId: string | null;
+  /** Null: unassigned on purpose; undefined until a new job's crew is chosen. */
+  crewId?: string | null;
   title: string;
   scheduledDate: Dayjs | null;
   startTime: Dayjs | null;
@@ -25,5 +26,6 @@ export interface JobFormPrefillInterface {
   clientId?: string;
   date?: string;
   time?: string;
+  /** A crew id or `UNASSIGNED_CREW_ID`. */
   crewId?: string;
 }
