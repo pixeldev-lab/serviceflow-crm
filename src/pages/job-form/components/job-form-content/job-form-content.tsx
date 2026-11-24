@@ -15,6 +15,7 @@ import {
   useTeamQuery,
 } from '@/api';
 import { SegmentedField } from '@/components';
+import { PICKER_FIELD_PROPS } from '@/constants';
 import {
   focusElementIfLost,
   preventEnterSubmit,
@@ -24,6 +25,7 @@ import {
 } from '@/helpers';
 import {
   useConfirmScheduleOverlap,
+  useFormChanges,
   useGettingStarted,
   useToast,
   useUnsavedChangesGuard,
@@ -63,7 +65,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   const servicesQuery = useServicesQuery({ includeInactive: true });
   const saveMutation = useSaveJobMutation();
   const confirmOverlap = useConfirmScheduleOverlap();
-  const [isDirty, setIsDirty] = useState(false);
+  const [isTouched, setIsTouched] = useState(false);
   /** Name for the new client dialog; `null` while it is closed. */
   const [newClientName, setNewClientName] = useState<string | null>(null);
   const [isNewClientDirty, setIsNewClientDirty] = useState(false);
@@ -74,6 +76,13 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
     () => (details ? toFormValues(details) : getNewJobValues(prefill)),
     [details, prefill],
   );
+  const hasChanges = useFormChanges({
+    form,
+    savedValues: details ? initialValues : undefined,
+    schema: jobInputSchema,
+    toInput: toJobInputValues,
+  });
+  const isDirty = !savedJobId && (details ? hasChanges : isTouched);
   const crewOptions = [
     ...(needsCrew ? [] : [{ value: NO_CREW_VALUE, label: 'Unassigned — schedule later' }]),
     ...(teamQuery.data?.crews ?? []).map((crew) => ({ value: crew.id, label: crew.name })),
@@ -84,7 +93,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
 
   useUnsavedChangesGuard(isDirty || isNewClientDirty);
 
-  // Navigate after the guard has seen `isDirty = false`, so saving never asks to discard.
+  // Navigate after the guard has seen the form is not dirty, so saving never asks to discard.
   useEffect(() => {
     if (savedJobId) {
       // Edit returns to the job with the job's own origin; a new job takes the form's origin
@@ -122,7 +131,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   };
 
   const handleValuesChange = (changed: Partial<JobFormValuesInterface>) => {
-    setIsDirty(true);
+    setIsTouched(true);
 
     if (!jobId && changed.lineItems) {
       suggestFromServices();
@@ -142,7 +151,7 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   const handleClientCreated = (created: ClientDetailsInterface) => {
     form.setFieldValue('clientId', created.client.id);
     form.setFieldValue('propertyId', created.properties[0]?.id);
-    setIsDirty(true);
+    setIsTouched(true);
     handleNewClientClose();
   };
 
@@ -173,7 +182,6 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       if (!jobId && saved.job.crewId) {
         completeStep('schedule-job');
       }
-      setIsDirty(false);
       setSavedJobId(saved.job.id);
     } catch (error) {
       // The crew has other jobs at this time: save anyway only if the user says so.
@@ -237,7 +245,13 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
         <WorkFields savedItems={details?.job.lineItems} />
         <Card title="Schedule">
           <div className={styles.grid}>
-            <Form.Item name="scheduledDate" label="Date" rules={JOB_RULES.scheduledDate} required>
+            <Form.Item
+              {...PICKER_FIELD_PROPS}
+              name="scheduledDate"
+              label="Date"
+              rules={JOB_RULES.scheduledDate}
+              required
+            >
               <DatePicker
                 className={styles.full}
                 format="MMM D, YYYY"
@@ -245,7 +259,13 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
                 onKeyDown={preventEnterSubmit}
               />
             </Form.Item>
-            <Form.Item name="startTime" label="Start time" rules={JOB_RULES.startTime} required>
+            <Form.Item
+              {...PICKER_FIELD_PROPS}
+              name="startTime"
+              label="Start time"
+              rules={JOB_RULES.startTime}
+              required
+            >
               <TimePicker
                 className={styles.full}
                 format={TIME_FORMAT}
@@ -280,7 +300,12 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
         </Card>
         <div className={styles.actions}>
           <Button onClick={handleCancel}>Cancel</Button>
-          <Button type="primary" htmlType="submit" loading={saveMutation.isPending}>
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={saveMutation.isPending}
+            disabled={Boolean(details) && !hasChanges}
+          >
             {jobId ? 'Save changes' : 'Create job'}
           </Button>
         </div>

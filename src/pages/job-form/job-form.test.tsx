@@ -66,6 +66,7 @@ const stubSavedJob = (overrides: Partial<JobListItemInterface>) => {
     'GET /api/team': () => TEAM,
     'GET /api/clients': () => CLIENTS_PAGE,
     'GET /api/clients/:id': () => clientDetails,
+    'PUT /api/jobs/:id': () => toSavedDetails('job_1', 1181),
     'GET /api/jobs/:id': () => ({
       job: createJobListItem({
         id: 'job_1',
@@ -89,7 +90,11 @@ const stubSavedJob = (overrides: Partial<JobListItemInterface>) => {
 };
 
 const renderEditForm = () =>
-  renderPage(<JobFormPage />, { path: '/jobs/:id/edit', url: '/jobs/job_1/edit' });
+  renderPage(<JobFormPage />, {
+    path: '/jobs/:id/edit',
+    url: '/jobs/job_1/edit',
+    routes: { '/jobs/:id': <h1>Job details</h1> },
+  });
 
 /** The chosen value of an antd select. */
 const getSelectText = (label: string) =>
@@ -207,6 +212,67 @@ describe('JobFormPage', () => {
 
     expect(await screen.findByText(/Services take about 2 h/)).toBeInTheDocument();
     expect(getSelectText('Duration')).toContain('3 h');
+  });
+
+  it('can be saved only while a value differs from the saved job', async () => {
+    stubSavedJob({ title: 'Front yard' });
+    const { user } = renderEditForm();
+    const title = await screen.findByRole('textbox', { name: 'Title' });
+    const save = screen.getByRole('button', { name: 'Save changes' });
+
+    await screen.findByText('Home — 12 Elm Street, Austin');
+    expect(save).toBeDisabled();
+    await user.type(title, '{Enter}');
+
+    await user.type(title, '!');
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+    await user.type(title, '{Backspace}');
+    await waitFor(() => {
+      expect(save).toBeDisabled();
+    });
+
+    await user.click(screen.getByRole('button', { name: /Add service/ }));
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+    await user.click(screen.getByRole('button', { name: 'Remove service 2' }));
+    await waitFor(() => {
+      expect(save).toBeDisabled();
+    });
+
+    // Nothing to lose: leaving does not ask.
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('heading', { name: 'Job details' })).toBeInTheDocument();
+    expect(api.find('PUT', '/api/jobs/job_1')).toHaveLength(0);
+  });
+
+  it('can be saved as soon as another time is typed, with the picker still open', async () => {
+    stubSavedJob({ title: 'Front yard' });
+    const { user } = renderEditForm();
+    const time = await screen.findByRole('textbox', { name: 'Start time' });
+
+    await user.clear(time);
+    await user.type(time, '16:45');
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled();
+    });
+  });
+
+  it('opens the job after saving its changes without asking to discard them', async () => {
+    stubSavedJob({ title: 'Front yard' });
+    const { user } = renderEditForm();
+
+    await user.type(await screen.findByRole('textbox', { name: 'Title' }), ' and back yard');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('heading', { name: 'Job details' })).toBeInTheDocument();
+    expect(api.find('PUT', '/api/jobs/job_1')[0]?.body).toMatchObject({
+      title: 'Front yard and back yard',
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('creates a client from the search without losing the job', async () => {
