@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 
 import { JobStatusControl } from '@/components';
@@ -32,11 +32,10 @@ export const BoardCard = (props: BoardCardPropsInterface) => {
     }
   }, [focusJobIdRef, job.id]);
 
-  return (
-    <div
-      ref={setNodeRef}
-      className={`${styles.card} ${isDraggable ? styles.draggable : ''} ${isDragging ? styles.dragging : ''}`}
-    >
+  // Cards render on every change of any drag; a whole board of links and status menus would make
+  // it stutter, so only the frame does.
+  const content = useMemo(
+    () => (
       <BoardCardContent
         job={job}
         title={
@@ -66,6 +65,16 @@ export const BoardCard = (props: BoardCardPropsInterface) => {
           />
         }
       />
+    ),
+    [job, listeners, originState, onScheduleRequest, onStatusChange],
+  );
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`${styles.card} ${isDraggable ? styles.draggable : ''} ${isDragging ? styles.dragging : ''}`}
+    >
+      {content}
     </div>
   );
 };

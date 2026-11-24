@@ -1,16 +1,14 @@
-import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
-import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core';
+import type { DragEndEvent } from '@dnd-kit/core';
 import { JOB_STATUSES } from '@shared/constants';
 import type { JobListItemInterface, JobStatusType } from '@shared/types';
-import { useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 
 import { useChangeJobStatusMutation, useJobsBoardQuery } from '@/api';
-import { ErrorState, JobStatusTag, ScheduleJobModal } from '@/components';
+import { ErrorState, ScheduleJobModal } from '@/components';
 import { JOB_STATUS_LABELS } from '@/constants';
 import {
   useConfirmCompletion,
   useConfirmEarlyStart,
-  useDragSensors,
   useFitHeight,
   useScheduleJob,
   useToast,
@@ -18,10 +16,9 @@ import {
 
 import { MIN_BOARD_HEIGHT } from '../../constants';
 import { JobsBoardSkeleton } from '../jobs-board-skeleton';
-import { BoardCardContent, BoardColumn } from './components';
-import { DRAG_INSTRUCTIONS, FOCUS_REQUEST_MS } from './constants';
+import { BoardColumn, BoardDndContext, BoardDragOverlay } from './components';
+import { FOCUS_REQUEST_MS } from './constants';
 import {
-  DRAG_ANNOUNCEMENTS,
   getCardLinkId,
   getBlockedMessage,
   getColumnStatus,
@@ -43,12 +40,10 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
   const columns = useJobsBoardQuery(filters);
   const { mutateAsync: changeStatus } = useChangeJobStatusMutation();
   const scheduleJob = useScheduleJob();
-  const [draggedJob, setDraggedJob] = useState<JobListItemInterface | null>(null);
   // A card moved with its status button takes the focus along to its new column.
   const focusJobIdRef = useRef<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const height = useFitHeight(rootRef, MIN_BOARD_HEIGHT);
-  const sensors = useDragSensors();
   const queries = Object.values(columns);
 
   const saveStatus = (job: JobListItemInterface, status: JobStatusType) => {
@@ -57,22 +52,18 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
     }, toast.error);
   };
 
-  const requestFocus = (jobId: string) => {
-    focusJobIdRef.current = jobId;
+  // Stable, so cards that did not change keep their content.
+  const requestFocus = useCallback((job: JobListItemInterface) => {
+    focusJobIdRef.current = job.id;
     // A card that does not appear (its column failed to load) must not take the focus later.
     setTimeout(() => {
-      if (focusJobIdRef.current === jobId) {
+      if (focusJobIdRef.current === job.id) {
         focusJobIdRef.current = null;
       }
     }, FOCUS_REQUEST_MS);
-  };
-
-  const handleDragStart = ({ active }: DragStartEvent) => {
-    setDraggedJob(getDraggedJob(active.data.current));
-  };
+  }, []);
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    setDraggedJob(null);
     const job = getDraggedJob(active.data.current);
     const status = getColumnStatus(over?.data.current);
 
@@ -139,10 +130,9 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
             key={status}
             status={status}
             query={columns[status]}
-            draggedJob={draggedJob}
             focusJobIdRef={focusJobIdRef}
             onScheduleRequest={scheduleJob.requestSchedule}
-            onStatusChange={(job) => requestFocus(job.id)}
+            onStatusChange={requestFocus}
           />
         ))}
       </div>
@@ -150,35 +140,14 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
   })();
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={pointerWithin}
-      accessibility={{
-        announcements: DRAG_ANNOUNCEMENTS,
-        screenReaderInstructions: { draggable: DRAG_INSTRUCTIONS },
-      }}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-      onDragCancel={() => setDraggedJob(null)}
-    >
+    <BoardDndContext onDragEnd={handleDragEnd}>
       <div ref={rootRef}>{content}</div>
-      {/* No drop animation: the card is already in its new column when the pointer is released. */}
-      <DragOverlay dropAnimation={null}>
-        {draggedJob && (
-          <div className={styles.overlay}>
-            <BoardCardContent
-              job={draggedJob}
-              title={draggedJob.title}
-              status={<JobStatusTag status={draggedJob.status} hasMenu />}
-            />
-          </div>
-        )}
-      </DragOverlay>
+      <BoardDragOverlay />
       <ScheduleJobModal
         scheduleJob={scheduleJob}
         getFocusTargetId={getCardLinkId}
-        onScheduled={(job) => requestFocus(job.id)}
+        onScheduled={requestFocus}
       />
-    </DndContext>
+    </BoardDndContext>
   );
 };

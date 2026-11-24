@@ -1,4 +1,3 @@
-import { useDroppable } from '@dnd-kit/core';
 import { Skeleton, Typography } from 'antd';
 import { useId } from 'react';
 
@@ -6,36 +5,19 @@ import { ErrorState, InfiniteScrollFooter, JobStatusTag } from '@/components';
 import { pluralize } from '@/helpers';
 
 import { EMPTY_COLUMN_LABELS } from '../../constants';
-import { getDropAction } from '../../helpers';
-import type { BoardColumnDataInterface } from '../../types';
 import { BoardCard } from '../board-card';
+import { BoardDropArea } from '../board-drop-area';
 import { COLUMN_SKELETON_CARDS } from './constants';
 import styles from './styles.module.css';
 import type { BoardColumnPropsInterface } from './types';
 
-/** Jobs of one status: a list that loads more while it scrolls, and a drop target. */
+/** Jobs of one status: a list that loads more while it scrolls, inside a drop target. */
 export const BoardColumn = (props: BoardColumnPropsInterface) => {
-  const { status, query, draggedJob, focusJobIdRef, onScheduleRequest, onStatusChange } = props;
+  const { status, query, focusJobIdRef, onScheduleRequest, onStatusChange } = props;
   const headingId = useId();
-  const data: BoardColumnDataInterface = { status };
-  const { setNodeRef, isOver } = useDroppable({ id: status, data });
   const jobs = query.data?.pages.flatMap((page) => page.items) ?? [];
   const total = query.data?.pages[0]?.total;
   const isDimmed = query.isPlaceholderData;
-
-  const dropClassName = (() => {
-    const action = draggedJob ? getDropAction(draggedJob, status) : 'none';
-
-    if (action === 'none') {
-      return '';
-    }
-
-    if (action === 'blocked') {
-      return `${styles.blocked} ${isOver ? styles.blockedOver : ''}`;
-    }
-
-    return `${styles.allowed} ${isOver ? styles.dropTarget : ''}`;
-  })();
 
   const renderBody = () => {
     if (query.isPending) {
@@ -102,12 +84,7 @@ export const BoardColumn = (props: BoardColumnPropsInterface) => {
   };
 
   return (
-    <section
-      ref={setNodeRef}
-      className={`${styles.column} ${dropClassName}`}
-      aria-labelledby={headingId}
-      aria-busy={isDimmed || query.isPending}
-    >
+    <BoardDropArea status={status} headingId={headingId} isBusy={isDimmed || query.isPending}>
       <header className={styles.header}>
         <h2 id={headingId} className={styles.heading}>
           <JobStatusTag status={status} />{' '}
@@ -119,6 +96,6 @@ export const BoardColumn = (props: BoardColumnPropsInterface) => {
         </h2>
       </header>
       <div className={`${styles.body} ${isDimmed ? styles.dimmed : ''}`}>{renderBody()}</div>
-    </section>
+    </BoardDropArea>
   );
 };

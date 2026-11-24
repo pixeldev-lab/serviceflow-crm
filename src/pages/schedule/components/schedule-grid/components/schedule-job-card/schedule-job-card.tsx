@@ -1,5 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { JOB_LOCKED_STATUSES } from '@shared/constants';
+import { useMemo } from 'react';
 import { Link } from 'react-router';
 
 import { useOriginState } from '@/hooks';
@@ -27,25 +28,36 @@ export const ScheduleJobCard = (props: ScheduleJobCardPropsInterface) => {
     disabled: isLocked || isDragDisabled,
   });
 
+  // Cards render on every change of any drag; a whole week of links and menus would make it
+  // stutter, so only the frame does.
+  const content = useMemo(
+    () => (
+      <>
+        {/* Only mouse and touch start a drag (keyboard users have "Move to…"), so the link keeps
+            its role and Enter still opens the job. */}
+        <Link
+          {...listeners}
+          id={getScheduleCardId(job.id)}
+          to={buildPath.jobDetails(job.id)}
+          state={originState}
+          draggable={false}
+          className={styles.link}
+          title={`#${job.number} ${job.title} · ${job.clientName}`}
+        >
+          <ScheduleJobCardContent job={job} />
+        </Link>
+        <JobActionsMenu job={job} onMoveRequest={onMoveRequest} isCompact className={styles.menu} />
+      </>
+    ),
+    [job, listeners, originState, onMoveRequest],
+  );
+
   return (
     <div
       ref={setNodeRef}
       className={`${styles.card} ${isLocked ? '' : styles.draggable} ${isDragging ? styles.dragging : ''}`}
     >
-      {/* Only mouse and touch start a drag (keyboard users have "Move to…"), so the link keeps
-          its role and Enter still opens the job. */}
-      <Link
-        {...listeners}
-        id={getScheduleCardId(job.id)}
-        to={buildPath.jobDetails(job.id)}
-        state={originState}
-        draggable={false}
-        className={styles.link}
-        title={`#${job.number} ${job.title} · ${job.clientName}`}
-      >
-        <ScheduleJobCardContent job={job} />
-      </Link>
-      <JobActionsMenu job={job} onMoveRequest={onMoveRequest} isCompact className={styles.menu} />
+      {content}
     </div>
   );
 };
