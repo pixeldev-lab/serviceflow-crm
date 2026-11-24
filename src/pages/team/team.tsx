@@ -1,16 +1,11 @@
-import { Button } from 'antd';
-import { useNavigate } from 'react-router';
-
 import { useTeamQuery, useTeamWorkloadQuery } from '@/api';
 import { EmptyState, ErrorState, PageHeader } from '@/components';
-import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import { CrewCard, TeamSkeleton, UnassignedJobsNotice } from './components';
 import { groupMembersByCrew } from './helpers';
 import styles from './styles.module.css';
 
 export const TeamPage = () => {
-  const navigate = useNavigate();
   const teamQuery = useTeamQuery();
   const workloadQuery = useTeamWorkloadQuery();
 
@@ -22,10 +17,6 @@ export const TeamPage = () => {
     if (workloadQuery.isError) {
       void workloadQuery.refetch();
     }
-  };
-
-  const handleOpenSchedule = () => {
-    void navigate(ROUTE_PATHS.schedule);
   };
 
   const renderContent = () => {
@@ -81,11 +72,7 @@ export const TeamPage = () => {
 
   return (
     <>
-      <PageHeader
-        title="Team"
-        description="Crews, members and this week's workload."
-        extra={<Button onClick={handleOpenSchedule}>Open schedule</Button>}
-      />
+      <PageHeader title="Team" description="Crews, members and this week's workload." />
       {renderContent()}
     </>
   );
