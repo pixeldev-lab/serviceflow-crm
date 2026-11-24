@@ -1,8 +1,8 @@
-/* Room for three digits, so the words around keep their place. */
+/* Room for three digits, so the words before keep their place. */
 .count {
   display: inline-block;
   min-width: 3ch;
-  text-align: center;
+  text-align: start;
   font-variant-numeric: tabular-nums;
   transition: opacity 0.2s;
 }

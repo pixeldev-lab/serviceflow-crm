@@ -274,10 +274,10 @@ describe('JobsListPage filters on a phone', () => {
     await screen.findByText('2 jobs');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const sheet = await screen.findByRole('dialog');
-    expect(within(sheet).getByRole('button', { name: 'Show 2 results' })).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Show results 2' })).toBeInTheDocument();
 
     await user.click(within(sheet).getByText('Oak Crew'));
-    expect(within(sheet).getByRole('button', { name: 'Show 2 results' })).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Show results 2' })).toBeInTheDocument();
 
     answer(apiErrorResponse(400, 'VALIDATION_ERROR', 'Not now'));
     expect(await within(sheet).findByRole('button', { name: 'Show results' })).toBeInTheDocument();

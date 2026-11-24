@@ -28,17 +28,17 @@ const getShowButton = () => screen.getByRole('button', { name: /^Show/ });
 describe('FilterSheet results button', () => {
   it('keeps the last number until the next one comes', () => {
     const update = renderSheet(180);
-    expect(getShowButton()).toHaveAccessibleName('Show 180 results');
+    expect(getShowButton()).toHaveAccessibleName('Show results 180');
 
     update(null, true);
-    expect(getShowButton()).toHaveAccessibleName('Show 180 results');
+    expect(getShowButton()).toHaveAccessibleName('Show results 180');
 
     update(1);
-    expect(getShowButton()).toHaveAccessibleName('Show 1 result');
+    expect(getShowButton()).toHaveAccessibleName('Show results 1');
 
     update(null, true);
     update(0);
-    expect(getShowButton()).toHaveAccessibleName('Show 0 results');
+    expect(getShowButton()).toHaveAccessibleName('Show results 0');
   });
 
   it('shows no number before the first answer and after an error', () => {
@@ -46,7 +46,7 @@ describe('FilterSheet results button', () => {
     expect(getShowButton()).toHaveAccessibleName('Show results');
 
     update(54);
-    expect(getShowButton()).toHaveAccessibleName('Show 54 results');
+    expect(getShowButton()).toHaveAccessibleName('Show results 54');
 
     update(null);
     expect(getShowButton()).toHaveAccessibleName('Show results');
