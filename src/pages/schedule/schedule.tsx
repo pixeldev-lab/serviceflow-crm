@@ -98,8 +98,9 @@ export const SchedulePage = () => {
         description={
           isAgenda
             ? 'Jobs of the day by crew.'
-            : 'Jobs of the week by crew. Click an empty slot to plan a job, drag a card to move it.'
+            : 'Click an empty slot to plan a job, drag a card to move it.'
         }
+        isDescriptionInline={!isAgenda}
         extra={
           // The agenda has its own "Add job" for the selected day.
           isAgenda ? undefined : (
