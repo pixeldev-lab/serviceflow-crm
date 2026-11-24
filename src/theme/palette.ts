@@ -49,6 +49,8 @@ export const PALETTE = {
   lakeSeedNight: '#6fb0c2',
   claySeedNight: '#e48a74',
   greenSeedNight: '#4b8a5a',
+  /* What the dark algorithm makes of green300: the colour of links at rest. */
+  greenLinkNight: '#7aa886',
 
   /* Dark theme: muted text and tinted status backgrounds. */
   fog500: '#94948c',

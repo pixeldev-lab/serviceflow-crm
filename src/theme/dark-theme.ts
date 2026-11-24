@@ -34,6 +34,9 @@ export const DARK_THEME: ThemeConfig = {
     // Halo around focused inputs and selects; the default is too faint to see.
     controlOutline: 'rgba(140, 194, 154, 0.35)',
     colorLink: PALETTE.green300,
+    // The default hover fades the link into the background (2.4:1).
+    colorLinkHover: PALETTE.green300,
+    colorLinkActive: PALETTE.greenLinkNight,
     colorTextBase: '#ece8e0',
     colorTextTertiary: PALETTE.fog500,
     colorTextDescription: PALETTE.fog500,

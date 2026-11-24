@@ -33,6 +33,8 @@ export const LIGHT_THEME: ThemeConfig = {
     // Halo around focused inputs and selects; the default is too faint to see.
     controlOutline: 'rgba(47, 107, 63, 0.3)',
     colorLink: PALETTE.green600,
+    // The default hover fades the link into the background (3.5:1).
+    colorLinkHover: PALETTE.green700,
     colorTextBase: PALETTE.stone900,
     // Solid muted text colours: the default alpha shades are too faint on sand (2.7:1).
     colorTextSecondary: PALETTE.stone600,
