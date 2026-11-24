@@ -6,9 +6,6 @@
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
   min-width: 0;
   padding: 14px 18px;
   font: inherit;
@@ -38,6 +35,12 @@
   box-shadow: inset 0 0 0 1px var(--sf-color-primary);
 }
 
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .label {
   font-size: 13px;
   color: var(--sf-color-text-secondary);
@@ -61,10 +64,59 @@
 
 .count {
   font-size: 12px;
+  color: var(--sf-color-text-secondary);
+}
+
+/* A loading card is as high as a loaded one, so the list below does not move. */
+.amount :global(.ant-skeleton),
+.count :global(.ant-skeleton) {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.content :global(.ant-skeleton .ant-skeleton-section .ant-skeleton-paragraph) {
+  margin: 0;
 }
 
 .error {
   margin-bottom: 16px;
+}
+
+/* Tablet and desktop: the count goes next to the label where it fits, for a lower card. */
+@media (min-width: 768px) {
+  .card {
+    container-type: inline-size;
+    padding: 10px 16px;
+  }
+
+  .amount {
+    font-size: 20px;
+  }
+
+  @container (min-width: 186px) {
+    .content {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2px 8px;
+    }
+
+    .label {
+      grid-area: 1 / 1;
+    }
+
+    .amount {
+      grid-area: 2 / 1 / auto / -1;
+    }
+
+    .count {
+      grid-area: 1 / 2;
+      align-self: center;
+      white-space: nowrap;
+    }
+  }
 }
 
 @media (max-width: 991px) {

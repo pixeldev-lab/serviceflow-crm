@@ -1,5 +1,5 @@
 import { getTodayUtc } from '@shared/helpers';
-import { Skeleton, Typography } from 'antd';
+import { Skeleton } from 'antd';
 
 import { useInvoicesSummaryQuery } from '@/api';
 import { ErrorState } from '@/components';
@@ -49,17 +49,23 @@ export const InvoicesSummary = (props: InvoicesSummaryPropsInterface) => {
             aria-pressed={isActive}
             onClick={() => onFilter(isActive ? toStatusPatch([]) : getCardFilter(card, today))}
           >
-            <span className={styles.label}>{card.label}</span>
-            {bucket ? (
-              <>
-                <span className={styles.amount}>{formatMoney(bucket.amountCents)}</span>
-                <Typography.Text type="secondary" className={styles.count}>
-                  {pluralize(bucket.count, 'invoice')}
-                </Typography.Text>
-              </>
-            ) : (
-              <Skeleton active title={false} paragraph={{ rows: 2, width: ['70%', '40%'] }} />
-            )}
+            <span className={styles.content}>
+              <span className={styles.label}>{card.label}</span>
+              <span className={styles.amount}>
+                {bucket ? (
+                  formatMoney(bucket.amountCents)
+                ) : (
+                  <Skeleton active title={false} paragraph={{ rows: 1, width: '70%' }} />
+                )}
+              </span>
+              <span className={styles.count}>
+                {bucket ? (
+                  pluralize(bucket.count, 'invoice')
+                ) : (
+                  <Skeleton active title={false} paragraph={{ rows: 1, width: 64 }} />
+                )}
+              </span>
+            </span>
           </button>
         );
       })}
