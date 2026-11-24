@@ -110,11 +110,14 @@ export const ServiceCatalog = () => {
 
   return (
     <Card
-      title="Service catalog"
+      // From 768 px the tab names the page part, and the toolbar has the button.
+      title={isMobile ? 'Service catalog' : undefined}
       extra={
-        <Button icon={<PlusOutlined />} onClick={handleAdd}>
-          {isMobile ? 'Add' : 'Add service'}
-        </Button>
+        isMobile && (
+          <Button icon={<PlusOutlined />} onClick={handleAdd}>
+            Add
+          </Button>
+        )
       }
       className={styles.card}
     >
@@ -130,6 +133,7 @@ export const ServiceCatalog = () => {
           setParams={setParams}
           hasActiveFilters={hasActiveFilters}
           onResetFilters={resetFilters}
+          onAdd={handleAdd}
         />
       )}
       {renderContent()}

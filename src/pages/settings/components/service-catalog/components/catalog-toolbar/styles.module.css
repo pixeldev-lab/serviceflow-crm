@@ -6,10 +6,17 @@
   margin-bottom: 16px;
 }
 
+/* The search and the category give way first, so every control fits one line from 768 px. */
 .search {
-  width: 280px;
+  flex: 1 1 136px;
+  max-width: 280px;
 }
 
 .category {
-  width: 200px;
+  flex: 1 1 128px;
+  max-width: 200px;
+}
+
+.add {
+  margin-left: auto;
 }

@@ -1,3 +1,4 @@
+import { PlusOutlined } from '@ant-design/icons';
 import type { ServiceCategoryType } from '@shared/types';
 import { Button, Select } from 'antd';
 
@@ -8,7 +9,7 @@ import styles from './styles.module.css';
 import type { CatalogToolbarPropsInterface } from './types';
 
 export const CatalogToolbar = (props: CatalogToolbarPropsInterface) => {
-  const { params, setParams, hasActiveFilters, onResetFilters } = props;
+  const { params, setParams, hasActiveFilters, onResetFilters, onAdd } = props;
 
   const handleSearch = (search: string) => {
     setParams({ search }, { replace: true });
@@ -40,6 +41,9 @@ export const CatalogToolbar = (props: CatalogToolbarPropsInterface) => {
           Clear filters
         </Button>
       )}
+      <Button icon={<PlusOutlined />} className={styles.add} onClick={onAdd}>
+        Add service
+      </Button>
     </div>
   );
 };
