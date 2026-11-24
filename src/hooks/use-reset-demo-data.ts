@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 
 import { useResetWorkspaceMutation } from '@/api';
 
-import { useGettingStarted } from './use-getting-started';
 import { useToast } from './use-toast';
 
 /** Asks for confirmation, then replaces the visitor's data with a fresh copy of the demo. */
@@ -11,7 +10,6 @@ export const useResetDemoData = () => {
   const { modal } = App.useApp();
   const toast = useToast();
   const { mutateAsync } = useResetWorkspaceMutation();
-  const { resetProgress } = useGettingStarted();
 
   return useCallback(() => {
     void modal.confirm({
@@ -23,13 +21,11 @@ export const useResetDemoData = () => {
       onOk: async () => {
         try {
           await mutateAsync();
-          // The demo data starts over, so does the checklist.
-          resetProgress();
           toast.success('Demo data has been reset.');
         } catch (error) {
           toast.error(error);
         }
       },
     });
-  }, [modal, mutateAsync, resetProgress, toast]);
+  }, [modal, mutateAsync, toast]);
 };

@@ -381,10 +381,6 @@ describe('JobFormPage', () => {
       notes: '',
     });
     expect(await screen.findByText('Job #1200 created.')).toBeInTheDocument();
-    // A new job with a crew is the first getting-started step.
-    expect(
-      await screen.findByText('Getting started: 1 of 3 done. Next: Get paid for a job.'),
-    ).toBeInTheDocument();
   });
 
   it('asks for a crew instead of leaving a new job unassigned by accident', async () => {

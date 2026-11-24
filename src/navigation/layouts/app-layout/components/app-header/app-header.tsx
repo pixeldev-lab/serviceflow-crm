@@ -4,7 +4,6 @@ import { Button, Layout } from 'antd';
 import { AppLogo } from '../app-logo';
 import { CommandPalette } from '../command-palette';
 import { DemoBanner } from '../demo-banner';
-import { GettingStartedButton } from '../getting-started-button';
 import { ThemeToggle } from '../theme-toggle';
 import { UserBadge } from '../user-badge';
 import styles from './styles.module.css';
@@ -35,7 +34,6 @@ export const AppHeader = (props: AppHeaderPropsInterface) => {
       </div>
       <div className={styles.end}>
         <CommandPalette isCompact={isMobile} />
-        <GettingStartedButton />
         <ThemeToggle />
         <UserBadge isCompact={isMobile} />
       </div>

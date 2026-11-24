@@ -1,12 +1,11 @@
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
-import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { useClientQuery } from '@/api';
 import { BackLink, ClientAvatar, ClientTypeTag, PageHeader, RecordErrorState } from '@/components';
 import { toTelHref } from '@/helpers';
-import { useBackLink, useGettingStarted, useOriginState } from '@/hooks';
+import { useBackLink, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
@@ -25,14 +24,6 @@ export const ClientDetailsPage = () => {
   const clientQuery = useClientQuery(id);
   const backLink = useBackLink(ROUTE_PATHS.clients, 'Clients');
   const originState = useOriginState(clientQuery.data?.client.name ?? 'Client');
-  const { completeStep } = useGettingStarted();
-  const isLoaded = clientQuery.isSuccess;
-
-  useEffect(() => {
-    if (isLoaded) {
-      completeStep('review-client');
-    }
-  }, [completeStep, isLoaded]);
 
   const handleEdit = () => {
     void navigate(buildPath.clientEdit(id), { state: originState });

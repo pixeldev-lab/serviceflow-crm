@@ -128,31 +128,16 @@ describe('AppLayout demo notice', () => {
     vi.unstubAllGlobals();
   });
 
-  it('sits in the header on desktop, without a second Getting started', async () => {
+  it('sits in the header on desktop and resets the data', async () => {
     vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
     const { user } = renderLayout();
     const header = screen.getByRole('banner');
 
     expect(within(header).getByText('Demo mode')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Getting started' })).not.toBeInTheDocument();
 
     await user.click(within(header).getByRole('button', { name: 'Reset data' }));
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
-  });
-
-  it('brings a hidden checklist back on desktop', async () => {
-    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
-    const { user } = renderLayout();
-
-    await user.click(screen.getByRole('button', { name: 'Getting started, 0 of 3 done' }));
-    await user.click(await screen.findByRole('button', { name: 'Hide checklist' }));
-    await user.click(await screen.findByRole('button', { name: 'Getting started' }));
-
-    expect(
-      await screen.findByRole('button', { name: 'Getting started, 0 of 3 done' }),
-    ).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.queryByRole('button', { name: 'Getting started' })).not.toBeInTheDocument();
   });
 
   it('is a strip above the header on a tablet', () => {
@@ -161,6 +146,5 @@ describe('AppLayout demo notice', () => {
 
     expect(within(screen.getByRole('banner')).queryByText('Demo mode')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reset data' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Getting started' })).toBeVisible();
   });
 });

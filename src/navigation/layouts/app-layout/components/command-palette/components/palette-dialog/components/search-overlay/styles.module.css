@@ -1,4 +1,4 @@
-/* Above the sticky header and the getting-started card, level with antd dialogs. */
+/* Above the sticky header, level with antd dialogs. */
 .overlay {
   position: fixed;
   inset: 0;

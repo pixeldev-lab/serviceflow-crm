@@ -25,7 +25,6 @@ import {
 import {
   useConfirmScheduleOverlap,
   useFormChanges,
-  useGettingStarted,
   useToast,
   useUnsavedChangesGuard,
 } from '@/hooks';
@@ -61,7 +60,6 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
   const [form] = Form.useForm<JobFormValuesInterface>();
   const navigate = useNavigate();
   const toast = useToast();
-  const { completeStep } = useGettingStarted();
   const teamQuery = useTeamQuery();
   const servicesQuery = useServicesQuery({ includeInactive: true });
   const saveMutation = useSaveJobMutation();
@@ -176,10 +174,6 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
       const saved = await saveMutation.mutateAsync({ jobId, input });
 
       toast.success(jobId ? 'Job updated.' : `Job #${saved.job.number} created.`);
-
-      if (!jobId && saved.job.crewId) {
-        completeStep('schedule-job');
-      }
       setSavedJobId(saved.job.id);
     } catch (error) {
       // The crew has other jobs at this time: save anyway only if the user says so.

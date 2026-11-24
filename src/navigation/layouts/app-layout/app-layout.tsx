@@ -4,7 +4,7 @@ import { Outlet, ScrollRestoration, useNavigation } from 'react-router';
 
 import { useFormFactor, useResetDemoData } from '@/hooks';
 
-import { AppHeader, AppNavigation, DemoBanner, GettingStartedCard, SkipLink } from './components';
+import { AppHeader, AppNavigation, DemoBanner, SkipLink } from './components';
 import { DRAWER_WIDTH, MAIN_CONTENT_ID, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from './constants';
 import {
   getScrollRestorationKey,
@@ -108,7 +108,6 @@ export const AppLayout = () => {
           </div>
         </Layout.Content>
       </Layout>
-      <GettingStartedCard />
       {/* New pages open at the top; back/forward restores the previous position. */}
       <ScrollRestoration getKey={getScrollRestorationKey} />
     </Layout>
