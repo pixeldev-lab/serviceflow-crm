@@ -4,10 +4,11 @@ import { useState } from 'react';
 
 import { useSendInvoiceMutation } from '@/api';
 import { MarkPaidModal } from '@/components';
-import { focusPageHeading } from '@/helpers';
+import { focusElementIfLost, focusPageHeading } from '@/helpers';
 import { useToast } from '@/hooks';
 
 import { EditInvoiceModal } from '../edit-invoice-modal';
+import { EDIT_INVOICE_BUTTON_ID } from './constants';
 import type { InvoiceActionsPropsInterface } from './types';
 
 /**
@@ -45,6 +46,8 @@ export const InvoiceActions = (props: InvoiceActionsPropsInterface) => {
 
   const handleCloseEditModal = () => {
     setIsEditModalOpen(false);
+    // The dialog unmounts at once, so it does not return the focus itself.
+    focusElementIfLost(EDIT_INVOICE_BUTTON_ID);
   };
 
   const handleOpenPayModal = () => {
@@ -61,7 +64,7 @@ export const InvoiceActions = (props: InvoiceActionsPropsInterface) => {
         Print
       </Button>
       {invoice.status === 'draft' && (
-        <Button icon={<EditOutlined />} onClick={handleOpenEditModal}>
+        <Button id={EDIT_INVOICE_BUTTON_ID} icon={<EditOutlined />} onClick={handleOpenEditModal}>
           Edit
         </Button>
       )}

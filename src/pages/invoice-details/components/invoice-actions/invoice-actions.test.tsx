@@ -29,4 +29,28 @@ describe('InvoiceActions', () => {
       expect(screen.getByRole('heading', { name: 'INV-2142' })).toHaveFocus();
     });
   });
+
+  it('returns the focus to the edit button after the dialog closes and after saving', async () => {
+    stubApi({ 'PUT /api/invoices/:id': () => createInvoiceDetails() });
+    const { user } = renderPage(<InvoiceActions details={createInvoiceDetails()} />, {
+      path: '/invoices/:id',
+      url: '/invoices/inv_2142',
+    });
+    const editButton = screen.getByRole('button', { name: /Edit/ });
+
+    await user.click(editButton);
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await waitFor(() => {
+      expect(editButton).toHaveFocus();
+    });
+
+    await user.click(editButton);
+    await user.type(await screen.findByRole('textbox', { name: /^Note/ }), 'Thank you!');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('INV-2142 updated.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(editButton).toHaveFocus();
+    });
+  });
 });
