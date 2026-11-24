@@ -47,6 +47,8 @@ export const LIGHT_THEME: ThemeConfig = {
     colorBgLayout: PALETTE.sand100,
     colorBgContainer: PALETTE.sand50,
     colorBgElevated: '#ffffff',
+    // Solid tooltips: antd's are 85% opaque, so large text below shows through.
+    colorBgSpotlight: PALETTE.stone800,
     colorBorder: PALETTE.sand300,
     // Same as enabled controls; antd's own is a neutral grey.
     colorBorderDisabled: PALETTE.sand300,

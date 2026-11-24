@@ -11,6 +11,7 @@ export const PALETTE = {
   sand200: '#ebe4d8',
   sand300: '#ddd3c3',
   stone900: '#1f2620',
+  stone800: '#404640',
   stone700: '#4a524a',
   night950: '#0f120e',
   night900: '#151913',
