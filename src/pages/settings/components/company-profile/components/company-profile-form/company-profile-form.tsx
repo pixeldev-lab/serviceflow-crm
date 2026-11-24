@@ -139,7 +139,7 @@ export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
         <Typography.Text type="secondary" className={styles.note}>
           Shown on every invoice. Existing invoices keep their tax and due dates.
         </Typography.Text>
-        {isDirty && (
+        {(isDirty || saveMutation.isPending) && (
           <div className={styles.actions}>
             <Button onClick={handleDiscard} disabled={saveMutation.isPending}>
               Discard
