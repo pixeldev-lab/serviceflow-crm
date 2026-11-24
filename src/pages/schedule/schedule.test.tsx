@@ -21,6 +21,9 @@ const TABLET_SCREENS = { xs: true, sm: true, md: true, lg: false };
 
 const MENU_MOTION_MS = 500;
 
+/** The focus returns after the closed dialog is gone (half a second) and the move is saved. */
+const FOCUS_RETURN_MS = 2000;
+
 const createSchedule = (): ScheduleInterface => {
   const weekStart = getWeekStart(getTodayUtc());
 
@@ -192,6 +195,7 @@ describe('SchedulePage unassigned counter', () => {
 
 const OAK = { id: 'crew_oak', name: 'Oak Crew', color: '#2f7d4f' };
 const CEDAR = { id: 'crew_cedar', name: 'Cedar Crew', color: '#8a5a2b' };
+const CEDAR_EMPTY = { ...CEDAR, jobs: [] };
 
 /** Job #1001 of Cedar Crew at 08:00 today; Oak Crew has `oakJobs` today. */
 const createMoveSchedule = (oakJobs: ScheduleInterface['crews'][number]['jobs']) => {
@@ -241,6 +245,53 @@ const openMoveToOak = async () => {
 
   return user;
 };
+
+describe('SchedulePage focus after "Move to…"', () => {
+  it('returns to the actions button when the dialog is cancelled', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    stubApi({ 'GET /api/schedule': () => createMoveSchedule([]) });
+    const { user } = renderPage(<SchedulePage />, { path: '/schedule', url: '/schedule' });
+
+    await user.click(await screen.findByRole('button', { name: 'Actions for job #1001' }));
+    await user.click(await screen.findByRole('menuitem', { name: /Move to/ }));
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Actions for job #1001' })).toHaveFocus();
+    });
+  });
+
+  it('follows the job to its new cell', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    let isMoved = false;
+    stubApi({
+      'GET /api/schedule': () => {
+        const schedule = createMoveSchedule([]);
+        const [oak, cedar] = schedule.crews;
+        const [job] = cedar?.jobs ?? [];
+
+        return isMoved && job
+          ? { ...schedule, crews: [{ ...oak, jobs: [{ ...job, crewId: OAK.id }] }, CEDAR_EMPTY] }
+          : schedule;
+      },
+      'PATCH /api/jobs/:id/schedule': () => {
+        isMoved = true;
+
+        return { job: createJobListItem({ id: 'job_moved', number: 1001, crewId: OAK.id }) };
+      },
+    });
+    await openMoveToOak();
+
+    await waitFor(
+      () => {
+        const row = screen.getByRole('row', { name: /Oak Crew/ });
+
+        expect(within(row).getByRole('button', { name: 'Actions for job #1001' })).toHaveFocus();
+      },
+      { timeout: FOCUS_RETURN_MS },
+    );
+  });
+});
 
 describe('SchedulePage crew overlaps', () => {
   it('asks before a move that overlaps a job in the cached week', async () => {

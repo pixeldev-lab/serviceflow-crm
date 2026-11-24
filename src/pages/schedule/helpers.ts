@@ -65,6 +65,9 @@ export const getScheduleJobs = (schedule: ScheduleInterface): JobListItemInterfa
 /** Id of a grid card's link, so the toolbar can lead to it. */
 export const getScheduleCardId = (jobId: string): string => `schedule-card-${jobId}`;
 
+/** Id of a job's "⋯" button (grid and agenda), where the focus returns after "Move to…". */
+export const getJobActionsId = (jobId: string): string => `schedule-job-actions-${jobId}`;
+
 /** Brings the whole grid row of the job into view and focuses its card. */
 export const focusScheduleCard = (jobId: string): void => {
   const card = document.getElementById(getScheduleCardId(jobId));

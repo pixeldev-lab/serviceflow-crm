@@ -5,9 +5,9 @@ import { Button, Card } from 'antd';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
-import { useScheduleQuery } from '@/api';
+import { type MoveJobVariablesInterface, useScheduleQuery } from '@/api';
 import { ErrorState, MoveJobModal, PageHeader, ScheduleJobModal } from '@/components';
-import { pluralize } from '@/helpers';
+import { focusElementById, focusElementIfLost, pluralize } from '@/helpers';
 import { useFormFactor, useOriginState, useRequestJobMove, useScheduleJob } from '@/hooks';
 
 import {
@@ -22,6 +22,7 @@ import {
   buildNewJobPath,
   countJobsByDate,
   focusScheduleCard,
+  getJobActionsId,
   getScheduleJobs,
   getSelectedDate,
 } from './helpers';
@@ -64,6 +65,20 @@ export const SchedulePage = () => {
 
     if (firstJob) {
       focusScheduleCard(firstJob.id);
+    }
+  };
+
+  const handleMove = (variables: MoveJobVariablesInterface) =>
+    requestMove(variables, true, () =>
+      // The card has left its cell with the focus, or the job is not on screen any more.
+      focusElementIfLost(getJobActionsId(variables.job.id)),
+    );
+
+  const handleMoveClose = () => {
+    setMovingJob(null);
+
+    if (movingJob) {
+      focusElementById(getJobActionsId(movingJob.id));
     }
   };
 
@@ -164,8 +179,8 @@ export const SchedulePage = () => {
         <MoveJobModal
           job={movingJob}
           crews={schedule.crews}
-          onMove={(variables) => requestMove(variables, true)}
-          onClose={() => setMovingJob(null)}
+          onMove={handleMove}
+          onClose={handleMoveClose}
         />
       )}
       <ScheduleJobModal scheduleJob={scheduleJob} />

@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router';
 import { useMenuAutoFocus, useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
+import { getJobActionsId } from '../../helpers';
 import { JOB_ACTION_ITEMS } from './constants';
 import styles from './styles.module.css';
 import type { JobActionKeyType, JobActionsMenuPropsInterface } from './types';
@@ -46,6 +47,7 @@ export const JobActionsMenu = (props: JobActionsMenuPropsInterface) => {
       autoFocus={autoFocus}
     >
       <Button
+        id={getJobActionsId(job.id)}
         type="text"
         size={isCompact ? 'small' : 'middle'}
         icon={<MoreOutlined />}
