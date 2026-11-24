@@ -73,6 +73,7 @@ export const MoveJobModal = (props: MoveJobModalPropsInterface) => {
         requiredMark="optional"
         initialValues={initialValues}
         onFinish={handleSubmit}
+        className={styles.form}
       >
         <Form.Item
           {...PICKER_FIELD_PROPS}

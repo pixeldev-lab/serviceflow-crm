@@ -1,9 +1,12 @@
+/* The content starts below the modal's close button, so the button never covers it, scrolled too. */
+.body {
+  margin-top: 36px;
+}
+
 .content {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  /* The hero starts below the modal's close button, so the button never covers the drawing. */
-  padding-top: 36px;
 }
 
 .title {

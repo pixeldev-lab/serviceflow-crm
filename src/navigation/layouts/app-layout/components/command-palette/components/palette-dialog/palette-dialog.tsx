@@ -243,7 +243,7 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
       closable={false}
       width={PALETTE_WIDTH}
       className={styles.palette}
-      classNames={{ container: styles.container, body: styles.body }}
+      classNames={{ wrapper: styles.wrapper, body: styles.body }}
       focusable={{ focusTriggerAfterClose: false }}
       footer={null}
     >

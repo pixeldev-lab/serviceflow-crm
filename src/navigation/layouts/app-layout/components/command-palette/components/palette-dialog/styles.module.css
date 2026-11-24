@@ -1,18 +1,13 @@
-.palette {
-  top: 12vh;
-  max-width: calc(100vw - 32px);
+/* The shared dialog layout (global.css), but the field keeps its place while the results change:
+   the space above is fixed and the results take the rest of the window, scrolling inside. */
+.wrapper:global(.ant-modal-wrap)::before {
+  flex: none;
+  height: calc(12vh - var(--modal-edge-gap));
 }
 
-/*
- * The dialog ends 16 px above the window's bottom edge (it starts at 12vh); the field keeps
- * its height and the results take the rest, scrolling inside. antd's own padding (20 / 24 px)
- * stays: its rule is stronger than a module class.
- */
-.container {
-  display: flex;
-  flex-direction: column;
-  max-height: calc(88vh - 16px);
-  overflow: hidden;
+.palette:global(.ant-modal):global(.ant-modal) {
+  flex-shrink: 1;
+  min-height: 0;
 }
 
 .body {

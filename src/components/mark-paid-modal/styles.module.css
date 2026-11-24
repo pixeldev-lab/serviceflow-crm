@@ -2,6 +2,11 @@
   margin-bottom: 16px !important;
 }
 
+/* The last field keeps its 24px to the buttons: 12px of it are the footer's own margin. */
+.form {
+  margin-bottom: -12px;
+}
+
 .picker {
   width: 100%;
 }

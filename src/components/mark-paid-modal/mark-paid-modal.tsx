@@ -87,6 +87,7 @@ export const MarkPaidModal = (props: MarkPaidModalPropsInterface) => {
         initialValues={getInitialValues()}
         onFinish={handleSubmit}
         preserve={false}
+        className={styles.form}
       >
         <Form.Item name="paidDate" label="Payment date" rules={[PAID_DATE_RULE]} required>
           <DatePicker

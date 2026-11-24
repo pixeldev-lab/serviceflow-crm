@@ -61,6 +61,7 @@ export const WelcomeModal = () => {
         </div>
       }
       width={520}
+      classNames={{ body: styles.body }}
       centered
     >
       <div className={styles.content}>

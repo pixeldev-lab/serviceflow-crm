@@ -100,6 +100,102 @@ svg {
   }
 }
 
+/* Dialogs fit the window: a short one starts 100px from the top, a taller one first takes that
+   space, then scrolls inside, so its title and buttons are always visible. Windows up to 320px
+   high (a page at 400% zoom) have no room for that: there the whole dialog scrolls, as antd does. */
+@media (min-height: 321px) {
+  body .ant-modal-wrap {
+    --modal-edge-gap: 16px;
+
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--modal-edge-gap);
+  }
+
+  body .ant-modal-wrap::before {
+    content: '';
+    flex: 0 1 calc(100px - var(--modal-edge-gap));
+  }
+
+  body .ant-modal-root .ant-modal-centered {
+    justify-content: center;
+  }
+
+  body .ant-modal-root .ant-modal-centered::before {
+    content: none;
+  }
+
+  body .ant-modal-root .ant-modal,
+  body .ant-modal-root .ant-modal-centered .ant-modal {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    top: 0;
+    max-height: 100%;
+    margin-block: 0;
+  }
+
+  body .ant-modal .ant-modal-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  body .ant-modal .ant-modal-header,
+  body .ant-modal .ant-modal-footer {
+    flex: none;
+  }
+
+  /* Reaches the dialog's side edges (24px of antd's padding), so the scrollbar does not cover
+     fields. A line marks the edge behind which there is more; at the end of the content a cover
+     that scrolls with it hides the line. */
+  body .ant-modal .ant-modal-body,
+  body .ant-modal-confirm .ant-modal-confirm-body {
+    min-height: 0;
+    margin-inline: -24px;
+    padding-inline: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      linear-gradient(var(--sf-color-bg-elevated) 0 0) top / 100% 2px no-repeat local,
+      linear-gradient(var(--sf-color-bg-elevated) 0 0) bottom / 100% 2px no-repeat local,
+      linear-gradient(var(--sf-color-border) 0 0) top / 100% 1px no-repeat scroll,
+      linear-gradient(var(--sf-color-border) 0 0) bottom / 100% 1px no-repeat scroll;
+  }
+
+  /* Confirms keep their buttons inside the body: there the text scrolls. */
+  body .ant-modal-confirm .ant-modal-body,
+  body .ant-modal-confirm .ant-modal-confirm-body-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  body .ant-modal-confirm.ant-modal .ant-modal-body {
+    margin-inline: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  body .ant-modal-confirm .ant-modal-confirm-btns {
+    flex: none;
+  }
+}
+
+/* Forced colours keep gradients, so the covers would be stripes of another colour. */
+@media (forced-colors: active) {
+  body .ant-modal .ant-modal-body,
+  body .ant-modal-confirm .ant-modal-confirm-body {
+    background: none;
+  }
+}
+
+@media (min-height: 321px) and (max-width: 575px), (min-height: 321px) and (max-height: 500px) {
+  body .ant-modal-wrap {
+    --modal-edge-gap: 8px;
+  }
+}
+
 /* The input clear button is a 12px icon; widen its hit area to 24px (WCAG 2.5.8) without
    changing the input layout. */
 .ant-input-clear-icon {
