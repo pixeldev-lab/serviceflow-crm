@@ -72,7 +72,7 @@ export const ClientsMobileFilters = (props: ClientsMobileFiltersPropsInterface) 
       <MobileFilterBar
         search={params.search}
         onSearch={handleSearch}
-        searchPlaceholder="Search clients"
+        searchLabel="Search clients"
         chips={chips}
         onOpenFilters={handleOpenSheet}
       />

@@ -73,7 +73,8 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
         className={styles.search}
         value={params.search}
         onSearch={handleSearch}
-        placeholder="Search jobs"
+        label="Search jobs"
+        description="Search by job number, title, client or city"
       />
       {inlineFilters.includes('status') && (
         <MultiSelectFilter

@@ -3,13 +3,15 @@ import { Input } from 'antd';
 import type { ChangeEvent } from 'react';
 import { useEffect, useState } from 'react';
 
-import { useDebouncedValue } from '@/hooks';
+import { useCanHover, useDebouncedValue } from '@/hooks';
 
+import { SearchHelp } from './components';
 import type { SearchInputPropsInterface } from './types';
 
 /** Search box that keeps typing local and reports the value after a short pause. */
 export const SearchInput = (props: SearchInputPropsInterface) => {
-  const { value, onSearch, placeholder = 'Search', className } = props;
+  const { value, onSearch, label, description, className } = props;
+  const canHover = useCanHover();
   const [draft, setDraft] = useState(value);
   const [syncedValue, setSyncedValue] = useState(value);
   const debouncedDraft = useDebouncedValue(draft);
@@ -32,15 +34,19 @@ export const SearchInput = (props: SearchInputPropsInterface) => {
     setDraft(event.target.value);
   };
 
+  // The clear button takes the icon's place: both do not fit a narrow field.
+  const isHelpShown = canHover && !draft;
+
   return (
     <Input
       className={className}
       value={draft}
       onChange={handleChange}
-      placeholder={placeholder}
+      placeholder="Search"
       prefix={<SearchOutlined aria-hidden="true" />}
-      allowClear
-      aria-label={placeholder}
+      suffix={isHelpShown && description && <SearchHelp description={description} />}
+      allowClear={Boolean(draft)}
+      aria-label={label}
     />
   );
 };

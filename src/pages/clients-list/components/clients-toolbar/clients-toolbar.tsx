@@ -29,7 +29,8 @@ export const ClientsToolbar = (props: ClientsToolbarPropsInterface) => {
         className={styles.search}
         value={params.search}
         onSearch={handleSearch}
-        placeholder="Search name, email, phone or city"
+        label="Search clients"
+        description="Search by name, contact person, email, phone or city"
       />
       <Select
         className={styles.select}

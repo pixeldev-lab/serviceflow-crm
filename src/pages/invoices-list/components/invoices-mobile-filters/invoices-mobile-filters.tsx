@@ -53,7 +53,7 @@ export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface
       <MobileFilterBar
         search={params.search}
         onSearch={handleSearch}
-        searchPlaceholder="Search invoices"
+        searchLabel="Search invoices"
         chips={chips}
         onOpenFilters={handleOpenSheet}
       />

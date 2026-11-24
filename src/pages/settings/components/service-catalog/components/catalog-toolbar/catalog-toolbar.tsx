@@ -25,7 +25,8 @@ export const CatalogToolbar = (props: CatalogToolbarPropsInterface) => {
         className={styles.search}
         value={params.search}
         onSearch={handleSearch}
-        placeholder="Search services"
+        label="Search services"
+        description="Search by service name or description"
       />
       <Select
         className={styles.category}

@@ -50,7 +50,7 @@ export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
       <MobileFilterBar
         search={params.search}
         onSearch={handleSearch}
-        searchPlaceholder="Search jobs"
+        searchLabel="Search jobs"
         chips={chips}
         onOpenFilters={handleOpenSheet}
       />

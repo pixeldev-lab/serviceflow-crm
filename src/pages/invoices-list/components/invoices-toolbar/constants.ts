@@ -8,6 +8,3 @@ export const FILTER_STEPS: InlineFilterStepInterface[] = [
   { minWidth: 720, count: 2 },
   { minWidth: 0, count: 1 },
 ];
-
-/** From here the search field has room for the long placeholder. */
-export const LONG_PLACEHOLDER_MIN_WIDTH = 880;

@@ -7,7 +7,7 @@ import type { MobileFilterBarPropsInterface } from './types';
 
 /** Mobile list toolbar: search, a filters button with a counter and removable filter chips. */
 export const MobileFilterBar = (props: MobileFilterBarPropsInterface) => {
-  const { search, onSearch, searchPlaceholder, chips, onOpenFilters } = props;
+  const { search, onSearch, searchLabel, chips, onOpenFilters } = props;
 
   return (
     <div className={styles.root}>
@@ -16,7 +16,7 @@ export const MobileFilterBar = (props: MobileFilterBarPropsInterface) => {
           className={styles.search}
           value={search}
           onSearch={onSearch}
-          placeholder={searchPlaceholder}
+          label={searchLabel}
         />
         <FiltersButton isIconOnly count={chips.length} onClick={onOpenFilters} />
       </div>

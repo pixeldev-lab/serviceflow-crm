@@ -35,7 +35,7 @@ test('phone fields have text that iPhone does not zoom into', async ({ page }) =
   await page.setViewportSize({ width: 814, height: 350 });
   await page.goto('/jobs');
 
-  const search = page.getByPlaceholder('Search jobs');
+  const search = page.getByRole('textbox', { name: 'Search jobs' });
 
   await expect(search).toBeVisible();
   await expect(search).toHaveCSS('font-size', FIELD_FONT_SIZE);

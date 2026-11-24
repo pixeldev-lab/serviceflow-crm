@@ -10,7 +10,7 @@ import { useElementWidth } from '@/hooks';
 import { NO_PAID_DATES, STATUS_OPTIONS } from '../../constants';
 import { toPaidDatesPatch, toStatusPatch } from '../../helpers';
 import { PaidDatesField } from '../paid-dates-field';
-import { FILTER_STEPS, LONG_PLACEHOLDER_MIN_WIDTH } from './constants';
+import { FILTER_STEPS } from './constants';
 import styles from './styles.module.css';
 import type { InvoicesToolbarPropsInterface } from './types';
 
@@ -59,11 +59,8 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
         className={styles.search}
         value={params.search}
         onSearch={handleSearch}
-        placeholder={
-          width >= LONG_PLACEHOLDER_MIN_WIDTH
-            ? 'Search invoice #, client or job #'
-            : 'Search invoices'
-        }
+        label="Search invoices"
+        description="Search by invoice number, client or job number"
       />
       <MultiSelectFilter
         className={styles.select}

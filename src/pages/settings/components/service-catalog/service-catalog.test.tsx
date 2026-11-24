@@ -25,7 +25,7 @@ describe('ServiceCatalog add button', () => {
 
     expect(screen.queryByText('Service catalog')).not.toBeInTheDocument();
 
-    const toolbar = screen.getByPlaceholderText('Search services').closest('div');
+    const toolbar = screen.getByRole('textbox', { name: 'Search services' }).closest('div');
     await user.click(within(toolbar as HTMLElement).getByRole('button', { name: /Add service/ }));
 
     expect(await screen.findByRole('dialog')).toHaveTextContent('Add service');

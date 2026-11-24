@@ -48,7 +48,7 @@ export const CatalogMobileFilters = (props: CatalogMobileFiltersPropsInterface) 
       <MobileFilterBar
         search={params.search}
         onSearch={handleSearch}
-        searchPlaceholder="Search services"
+        searchLabel="Search services"
         chips={chips}
         onOpenFilters={handleOpenSheet}
       />

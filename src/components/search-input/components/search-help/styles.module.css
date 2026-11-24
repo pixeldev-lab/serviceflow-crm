@@ -1,0 +1,29 @@
+.help {
+  position: relative;
+  padding: 0;
+  font-size: 14px;
+  line-height: 0;
+  color: var(--sf-color-icon);
+  cursor: help;
+  background: none;
+  border: none;
+  border-radius: var(--sf-border-radius-sm);
+  transition: color 0.2s;
+}
+
+.help:hover,
+.help:focus-visible {
+  color: var(--sf-color-icon-hover);
+}
+
+.help:focus-visible {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 1px;
+}
+
+/* 24px hit area around the 14px icon, as the clear button has. */
+.help::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
