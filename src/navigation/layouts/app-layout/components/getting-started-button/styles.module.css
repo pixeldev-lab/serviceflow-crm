@@ -1,9 +1,0 @@
-.progress {
-  padding: 0 6px;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 18px;
-  color: var(--sf-color-primary-text);
-  background: var(--sf-color-primary-bg);
-  border-radius: 9px;
-}

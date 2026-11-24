@@ -10,12 +10,9 @@ import {
   GETTING_STARTED_CARD_ID,
   GETTING_STARTED_HEADING_ID,
 } from '../../constants';
-import styles from './styles.module.css';
-import type { GettingStartedButtonPropsInterface } from './types';
 
-/** Header toggle of the "Getting started" card with the progress; gone once dismissed. */
-export const GettingStartedButton = (props: GettingStartedButtonPropsInterface) => {
-  const { isCompact } = props;
+/** Header icon toggle of the "Getting started" card, the progress as a badge; gone once dismissed. */
+export const GettingStartedButton = () => {
   const { panel, setPanel, completedCount, totalCount, isComplete } = useGettingStarted();
 
   if (panel === 'dismissed') {
@@ -35,37 +32,19 @@ export const GettingStartedButton = (props: GettingStartedButtonPropsInterface) 
     }
   };
 
-  if (isCompact) {
-    return (
-      <HoverTooltip title={label}>
-        <Badge count={progress} size="small" color="var(--sf-color-primary)" offset={[-4, 4]}>
-          <Button
-            id={GETTING_STARTED_BUTTON_ID}
-            type="text"
-            icon={icon}
-            aria-label={label}
-            aria-expanded={isOpen}
-            aria-controls={isOpen ? GETTING_STARTED_CARD_ID : undefined}
-            onClick={handleClick}
-          />
-        </Badge>
-      </HoverTooltip>
-    );
-  }
-
   return (
-    <Button
-      id={GETTING_STARTED_BUTTON_ID}
-      icon={icon}
-      aria-label={label}
-      aria-expanded={isOpen}
-      aria-controls={isOpen ? GETTING_STARTED_CARD_ID : undefined}
-      onClick={handleClick}
-    >
-      Getting started
-      <span className={styles.progress} aria-hidden="true">
-        {progress}
-      </span>
-    </Button>
+    <HoverTooltip title={label}>
+      <Badge count={progress} size="small" color="var(--sf-color-primary)" offset={[-4, 4]}>
+        <Button
+          id={GETTING_STARTED_BUTTON_ID}
+          type="text"
+          icon={icon}
+          aria-label={label}
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? GETTING_STARTED_CARD_ID : undefined}
+          onClick={handleClick}
+        />
+      </Badge>
+    </HoverTooltip>
   );
 };

@@ -35,7 +35,7 @@ export const AppHeader = (props: AppHeaderPropsInterface) => {
       </div>
       <div className={styles.end}>
         <CommandPalette isCompact={isMobile} />
-        <GettingStartedButton isCompact={isMobile} />
+        <GettingStartedButton />
         <ThemeToggle />
         <UserBadge isCompact={isMobile} />
       </div>

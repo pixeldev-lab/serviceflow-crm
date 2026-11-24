@@ -24,7 +24,7 @@ const renderChecklist = (stored?: object) => {
 
   return renderPage(
     <>
-      <GettingStartedButton isCompact={false} />
+      <GettingStartedButton />
       <GettingStartedCard />
     </>,
     { path: '/', url: '/', queryClient },
@@ -38,7 +38,7 @@ describe('Getting started checklist', () => {
     const { user } = renderChecklist({ completed: ['review-client'], panel: 'collapsed' });
 
     expect(getToggle()).toHaveAttribute('aria-expanded', 'false');
-    expect(getToggle()).toHaveTextContent('1/3');
+    expect(screen.getByText('1/3')).toBeInTheDocument();
 
     await user.click(getToggle());
 
