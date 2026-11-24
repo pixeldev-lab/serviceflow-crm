@@ -1,0 +1,19 @@
+Copyright (c) 2026 pixeldev-lab. All rights reserved.
+
+This repository is published as a portfolio project. You may view the source
+code to evaluate the author's work, and fork it on GitHub as GitHub's Terms of
+Service allow.
+
+Without prior written permission of the copyright holder you may not use, copy,
+modify, merge, publish, distribute, sublicense or sell the code or any part of
+it, for commercial or non-commercial purposes.
+
+Third-party material keeps its own license and is not covered by this notice:
+
+- npm dependencies: the license of each package;
+- the Inter typeface: SIL Open Font License 1.1;
+- photos in public/images: the Unsplash License, see public/images/CREDITS.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
