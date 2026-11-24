@@ -6,7 +6,7 @@ import { focusPageHeading, runWhenIdle } from '@/helpers';
 
 import { SearchTrigger } from './components';
 import { PALETTE_DIALOG_LOADER, PALETTE_PRELOAD_TIMEOUT_MS } from './constants';
-import { getPageLabel, getShortcutLabel, isPaletteShortcut } from './helpers';
+import { getPageLabel, isPaletteShortcut } from './helpers';
 import type { CommandPalettePropsInterface } from './types';
 
 // The dialog (search, results, tags, empty and error states) stays out of the app shell.
@@ -29,7 +29,6 @@ export const CommandPalette = (props: CommandPalettePropsInterface) => {
   const [openCount, setOpenCount] = useState(0);
   const [originLabel, setOriginLabel] = useState('');
   const [headerTop, setHeaderTop] = useState(0);
-  const [shortcutLabel] = useState(getShortcutLabel);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<InputRef>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
@@ -109,7 +108,6 @@ export const CommandPalette = (props: CommandPalettePropsInterface) => {
   return (
     <>
       <SearchTrigger
-        shortcutLabel={shortcutLabel}
         isOpen={isOpen}
         onClick={openPalette}
         onPreload={preloadDialog}

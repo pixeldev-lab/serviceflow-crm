@@ -3,12 +3,6 @@ import { APP_NAME } from '@/constants';
 import { PALETTE_OPTION_ID_PREFIX, PALETTE_SHORTCUT_KEY } from './constants';
 import type { PaletteOptionInterface } from './types';
 
-const isApplePlatform = (): boolean =>
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
-
-/** "⌘K" on Apple devices, "Ctrl K" elsewhere. */
-export const getShortcutLabel = (): string => (isApplePlatform() ? '⌘K' : 'Ctrl K');
-
 export const isPaletteShortcut = (event: KeyboardEvent): boolean =>
   (event.metaKey || event.ctrlKey) &&
   !event.altKey &&

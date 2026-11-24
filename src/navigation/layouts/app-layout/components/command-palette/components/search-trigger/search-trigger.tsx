@@ -5,12 +5,12 @@ import { HoverTooltip } from '@/components';
 import { PALETTE_ARIA_KEYSHORTCUTS } from '../../constants';
 import type { SearchTriggerPropsInterface } from './types';
 
-/** Header icon button that opens the command palette; the tooltip names the shortcut. */
+/** Header icon button that opens the command palette. */
 export const SearchTrigger = (props: SearchTriggerPropsInterface) => {
-  const { shortcutLabel, isOpen, onClick, onPreload, buttonRef } = props;
+  const { isOpen, onClick, onPreload, buttonRef } = props;
 
   return (
-    <HoverTooltip title={`Search (${shortcutLabel})`}>
+    <HoverTooltip title="Search">
       <Button
         ref={buttonRef}
         type="text"
