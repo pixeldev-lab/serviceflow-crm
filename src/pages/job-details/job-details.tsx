@@ -142,7 +142,8 @@ export const JobDetailsPage = () => {
             </div>
           )}
           <div className={styles.photosSlot}>
-            <JobPhotosCard job={job} />
+            {/* Another job starts with its own card: uploads in progress belong to this one. */}
+            <JobPhotosCard key={job.id} job={job} />
           </div>
         </div>
         <div className={styles.column}>

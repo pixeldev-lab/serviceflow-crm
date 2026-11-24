@@ -1,6 +1,6 @@
 import type { JobDetailsInterface, JobInvoiceSummaryInterface, JobStatusType } from '@shared/types';
-import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   apiErrorResponse,
@@ -279,5 +279,40 @@ describe('JobDetailsPage: invoice card', () => {
     renderJobDetails();
 
     expect(await screen.findByText('Cancelled jobs are not invoiced.')).toBeInTheDocument();
+  });
+});
+
+describe('JobDetailsPage: photos', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('does not show an upload of one job on another', async () => {
+    // The photo never finishes loading, so its upload stays in progress.
+    vi.stubGlobal('createImageBitmap', () => new Promise(() => undefined));
+    stubApi({
+      'GET /api/jobs/:id': ({ pathParams }) => {
+        const details = createDetails('in_progress');
+
+        return { ...details, job: { ...details.job, id: pathParams.id } };
+      },
+    });
+    const { user, router } = renderJobDetails();
+
+    // Both jobs are loaded, so the page goes from one to the other without its skeleton.
+    await screen.findByRole('region', { name: 'Before photos' });
+    await act(() => router.navigate('/jobs/job_2'));
+    await screen.findByRole('region', { name: 'Before photos' });
+    await act(() => router.navigate('/jobs/job_1'));
+
+    const group = await screen.findByRole('region', { name: 'Before photos' });
+    const input = group.querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement;
+    await user.upload(input, new File(['x'], 'a.jpg', { type: 'image/jpeg' }));
+    expect(await screen.findByText('Uploading…')).toBeInTheDocument();
+
+    await act(() => router.navigate('/jobs/job_2'));
+
+    await screen.findByRole('region', { name: 'Before photos' });
+    expect(screen.queryByText('Uploading…')).not.toBeInTheDocument();
   });
 });
