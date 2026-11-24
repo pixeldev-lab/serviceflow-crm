@@ -1,5 +1,6 @@
 .card {
   position: relative;
+  container-type: inline-size;
   background: var(--sf-color-bg-container);
   border: 1px solid var(--sf-color-border-secondary);
   border-radius: var(--sf-border-radius);
@@ -57,5 +58,15 @@
 @media (hover: none) {
   .menu {
     opacity: 1;
+  }
+}
+
+/* In a narrow card the priority arrow gives way to the button while that is shown. */
+@media (hover: hover) {
+  @container (max-width: 123px) {
+    .card:is(:hover, :focus-within):has(.menu) .link,
+    .card:has(.menu:global(.ant-dropdown-open)) .link {
+      --priority-opacity: 0;
+    }
   }
 }

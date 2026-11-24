@@ -24,6 +24,8 @@
 .priority {
   flex: none;
   color: var(--sf-color-error);
+  opacity: var(--priority-opacity, 1);
+  transition: opacity 0.2s;
 }
 
 /* Long texts wrap; the card's tooltip has the full text. */
