@@ -16,8 +16,16 @@ import styles from './styles.module.css';
 import type { JobsToolbarPropsInterface } from './types';
 
 export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
-  const { params, setParams, team, isStatusHidden, resultCount, hasActiveFilters, onResetFilters } =
-    props;
+  const {
+    params,
+    setParams,
+    team,
+    isStatusHidden,
+    resultCount,
+    isCountLoading,
+    hasActiveFilters,
+    onResetFilters,
+  } = props;
   const toolbarRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(toolbarRef);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -131,6 +139,7 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
         onClose={handleClosePanel}
         onReset={handleResetPanel}
         resultCount={resultCount}
+        isCountLoading={isCountLoading}
         hasActiveFilters={panelCount > 0}
         placement="right"
       >

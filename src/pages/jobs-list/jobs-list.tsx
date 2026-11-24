@@ -55,6 +55,8 @@ export const JobsListPage = () => {
   const infiniteQuery = useInfiniteJobsQuery(toJobsFilters(params), isMobile);
   const activeQuery = isMobile ? infiniteQuery : pagedQuery;
   const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
+  // The table keeps the previous page while the next one loads, the cards do not.
+  const isCountLoading = !isBoard && (activeQuery.isPending || activeQuery.isPlaceholderData);
   const filtersKey = getFiltersKey(params);
   const [selection, setSelection] = useState<JobsSelectionInterface>({ key: '', ids: [] });
   const [isSelecting, setIsSelecting] = useState(false);
@@ -251,6 +253,7 @@ export const JobsListPage = () => {
               setParams={setParams}
               team={teamQuery.data}
               resultCount={total ?? null}
+              isCountLoading={isCountLoading}
             />
             <div className={styles.statusRow}>
               <JobsStatusChips value={params.status} onChange={handleStatusChipsChange} />
@@ -264,6 +267,7 @@ export const JobsListPage = () => {
               team={teamQuery.data}
               isStatusHidden={isBoard}
               resultCount={isBoard ? null : (total ?? null)}
+              isCountLoading={isCountLoading}
               hasActiveFilters={hasShownFilters}
               onResetFilters={resetFilters}
             />

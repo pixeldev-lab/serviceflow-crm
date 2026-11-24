@@ -14,7 +14,7 @@ const SORT_CHIP_OPTIONS = SORT_OPTIONS.map((option) => ({
 }));
 
 export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
-  const { params, setParams, team, resultCount } = props;
+  const { params, setParams, team, resultCount, isCountLoading } = props;
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const chips = getActiveChips(params, setParams, team);
 
@@ -59,6 +59,7 @@ export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
         onClose={handleCloseSheet}
         onReset={handleReset}
         resultCount={resultCount}
+        isCountLoading={isCountLoading}
         hasActiveFilters={chips.length > 0}
       >
         <JobsFilterFields

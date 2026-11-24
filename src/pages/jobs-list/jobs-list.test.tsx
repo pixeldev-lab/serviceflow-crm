@@ -259,6 +259,31 @@ describe('JobsListPage list', () => {
   });
 });
 
+describe('JobsListPage filters on a phone', () => {
+  it('keeps the last number on the button while a filter loads, not after an error', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(MOBILE_SCREENS);
+    let answer: (response: Response) => void = () => undefined;
+    const pendingAnswer = new Promise<Response>((resolve) => {
+      answer = resolve;
+    });
+    const { user } = renderJobs('/jobs', {
+      'GET /api/jobs': (request) =>
+        request.query.get('crewId') ? pendingAnswer : listJobs(request),
+    });
+
+    await screen.findByText('2 jobs');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const sheet = await screen.findByRole('dialog');
+    expect(within(sheet).getByRole('button', { name: 'Show 2 results' })).toBeInTheDocument();
+
+    await user.click(within(sheet).getByText('Oak Crew'));
+    expect(within(sheet).getByRole('button', { name: 'Show 2 results' })).toBeInTheDocument();
+
+    answer(apiErrorResponse(400, 'VALIDATION_ERROR', 'Not now'));
+    expect(await within(sheet).findByRole('button', { name: 'Show results' })).toBeInTheDocument();
+  });
+});
+
 describe('JobsListPage toolbar on a tablet', () => {
   const setToolbarWidth = (width: number) => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);

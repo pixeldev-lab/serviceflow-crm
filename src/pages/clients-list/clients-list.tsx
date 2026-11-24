@@ -25,6 +25,8 @@ export const ClientsListPage = () => {
   const infiniteQuery = useInfiniteClientsQuery(toClientsFilters(params), isMobile);
   const activeQuery = isMobile ? infiniteQuery : pagedQuery;
   const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
+  // The table keeps the previous page while the next one loads, the cards do not.
+  const isCountLoading = activeQuery.isPending || activeQuery.isPlaceholderData;
   const tags = tagsQuery.data ?? [];
 
   const handleNewClient = () => {
@@ -128,6 +130,7 @@ export const ClientsListPage = () => {
             setParams={setParams}
             tags={tags}
             resultCount={total ?? null}
+            isCountLoading={isCountLoading}
           />
         ) : (
           <ClientsToolbar

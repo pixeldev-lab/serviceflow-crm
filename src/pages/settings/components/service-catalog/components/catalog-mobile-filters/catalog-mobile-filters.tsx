@@ -10,7 +10,7 @@ import styles from './styles.module.css';
 import type { CatalogMobileFiltersPropsInterface } from './types';
 
 export const CatalogMobileFilters = (props: CatalogMobileFiltersPropsInterface) => {
-  const { params, setParams, resultCount } = props;
+  const { params, setParams, resultCount, isCountLoading } = props;
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const handleSearch = (search: string) => {
@@ -57,6 +57,7 @@ export const CatalogMobileFilters = (props: CatalogMobileFiltersPropsInterface) 
         onClose={handleCloseSheet}
         onReset={handleResetSheetFilters}
         resultCount={resultCount}
+        isCountLoading={isCountLoading}
         hasActiveFilters={chips.length > 0}
       >
         <FilterField label="Category">

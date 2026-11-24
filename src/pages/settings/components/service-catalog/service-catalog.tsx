@@ -131,6 +131,7 @@ export const ServiceCatalog = () => {
           params={params}
           setParams={setParams}
           resultCount={filteredServices?.length ?? null}
+          isCountLoading={servicesQuery.isPending}
         />
       ) : (
         <CatalogToolbar

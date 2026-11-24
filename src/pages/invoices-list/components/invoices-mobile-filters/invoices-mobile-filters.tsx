@@ -16,7 +16,7 @@ const SORT_TAG_OPTIONS = SORT_OPTIONS.map((option) => ({
 }));
 
 export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface) => {
-  const { params, setParams, resultCount } = props;
+  const { params, setParams, resultCount, isCountLoading } = props;
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const chips = getActiveChips(params, setParams);
 
@@ -62,6 +62,7 @@ export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface
         onClose={handleCloseSheet}
         onReset={handleReset}
         resultCount={resultCount}
+        isCountLoading={isCountLoading}
         hasActiveFilters={chips.length > 0}
       >
         <FilterField label="Status">

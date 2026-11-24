@@ -15,7 +15,8 @@ import styles from './styles.module.css';
 import type { InvoicesToolbarPropsInterface } from './types';
 
 export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
-  const { params, setParams, resultCount, hasActiveFilters, onResetFilters } = props;
+  const { params, setParams, resultCount, isCountLoading, hasActiveFilters, onResetFilters } =
+    props;
   const toolbarRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(toolbarRef);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -97,6 +98,7 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
         onClose={handleClosePanel}
         onReset={handleResetPanel}
         resultCount={resultCount}
+        isCountLoading={isCountLoading}
         hasActiveFilters={hasDates}
         placement="right"
       >

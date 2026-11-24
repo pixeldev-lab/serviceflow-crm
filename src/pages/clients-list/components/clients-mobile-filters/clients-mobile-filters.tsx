@@ -16,7 +16,7 @@ const SORT_TAG_OPTIONS = SORT_OPTIONS.map((option) => ({
 }));
 
 export const ClientsMobileFilters = (props: ClientsMobileFiltersPropsInterface) => {
-  const { params, setParams, tags, resultCount } = props;
+  const { params, setParams, tags, resultCount, isCountLoading } = props;
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const tagOptions = tags.map((tag) => ({ value: tag, label: tag }));
 
@@ -81,6 +81,7 @@ export const ClientsMobileFilters = (props: ClientsMobileFiltersPropsInterface) 
         onClose={handleCloseSheet}
         onReset={handleReset}
         resultCount={resultCount}
+        isCountLoading={isCountLoading}
         hasActiveFilters={chips.length > 0}
       >
         <FilterField label="Type">

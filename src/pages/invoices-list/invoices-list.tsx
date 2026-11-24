@@ -42,6 +42,8 @@ export const InvoicesListPage = () => {
   const infiniteQuery = useInfiniteInvoicesQuery(toInvoicesFilters(params), isMobile);
   const activeQuery = isMobile ? infiniteQuery : pagedQuery;
   const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
+  // The table keeps the previous page while the next one loads, the cards do not.
+  const isCountLoading = activeQuery.isPending || activeQuery.isPlaceholderData;
 
   const handleFilter = (patch: InvoicesFilterPatchType) => {
     setParams(patch, { replace: isMobile });
@@ -152,12 +154,14 @@ export const InvoicesListPage = () => {
             params={params}
             setParams={setParams}
             resultCount={total ?? null}
+            isCountLoading={isCountLoading}
           />
         ) : (
           <InvoicesToolbar
             params={params}
             setParams={setParams}
             resultCount={total ?? null}
+            isCountLoading={isCountLoading}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={resetFilters}
           />

@@ -1,0 +1,41 @@
+/* Room for three digits, so the words around keep their place. */
+.count {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.2s;
+}
+
+/* Quick answers come before the number dims. The dimmed digits keep 4.5:1 on the button. */
+.loading .count {
+  opacity: 0.8;
+  transition-delay: 0.3s;
+}
+
+html[data-theme='dark'] .loading .count {
+  opacity: 0.9;
+}
+
+.value {
+  display: inline-block;
+  animation: value-in 0.2s ease-out;
+}
+
+@keyframes value-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The delay stays: a quick answer must not flash. */
+  .count {
+    transition-duration: 0s;
+  }
+
+  .value {
+    animation: none;
+  }
+}

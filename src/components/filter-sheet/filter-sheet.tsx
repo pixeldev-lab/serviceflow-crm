@@ -1,6 +1,7 @@
 import { Button, Drawer } from 'antd';
 import { useRef } from 'react';
 
+import { ResultsLabel } from './components';
 import { SIDE_PANEL_WIDTH } from './constants';
 import styles from './styles.module.css';
 import type { FilterSheetPropsInterface } from './types';
@@ -13,15 +14,12 @@ export const FilterSheet = (props: FilterSheetPropsInterface) => {
     children,
     onReset,
     resultCount,
+    isCountLoading,
     hasActiveFilters,
     placement = 'bottom',
   } = props;
   const showButtonRef = useRef<HTMLButtonElement>(null);
   const isBottom = placement === 'bottom';
-  const showLabel =
-    resultCount === null
-      ? 'Show results'
-      : `Show ${resultCount} ${resultCount === 1 ? 'result' : 'results'}`;
 
   // Reset becomes disabled with the click, which would drop the focus out of the dialog.
   const handleReset = () => {
@@ -52,7 +50,7 @@ export const FilterSheet = (props: FilterSheetPropsInterface) => {
             className={styles.showButton}
             onClick={onClose}
           >
-            {showLabel}
+            <ResultsLabel count={resultCount} isLoading={isCountLoading} />
           </Button>
         </div>
       }
