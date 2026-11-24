@@ -12,6 +12,8 @@ export interface EditInvoiceFormValuesInterface {
   note: string;
 }
 
+export type IsDateDisabledType = (date: Dayjs) => boolean;
+
 export interface PaymentTermsOptionInterface {
   value: number;
   label: string;

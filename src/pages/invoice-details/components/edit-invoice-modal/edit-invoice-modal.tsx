@@ -3,6 +3,7 @@ import { App, DatePicker, Form, Input, Modal, Select, Typography } from 'antd';
 import { useState } from 'react';
 
 import { isApiRequestError, useUpdateInvoiceMutation } from '@/api';
+import { PICKER_FIELD_PROPS } from '@/constants';
 import {
   formatDate,
   preventEnterSubmit,
@@ -10,13 +11,14 @@ import {
   toFormFieldErrors,
   toZodFieldErrors,
 } from '@/helpers';
-import { useToast, useUnsavedChangesGuard } from '@/hooks';
+import { useFormChanges, useToast, useUnsavedChangesGuard } from '@/hooks';
 
 import { EDIT_INVOICE_RULES } from './constants';
 import {
   getDueDate,
   getPaymentTermsOptions,
   isIssueDateDisabled,
+  keepAllowedDate,
   toFormValues,
   toUpdateInput,
 } from './helpers';
@@ -33,23 +35,25 @@ export const EditInvoiceModal = (props: EditInvoiceModalPropsInterface) => {
   const updateMutation = useUpdateInvoiceMutation();
   const [initialValues] = useState(() => toFormValues(invoice));
   const [termsOptions] = useState(() => getPaymentTermsOptions(initialValues.paymentTermsDays));
-  const [isDirty, setIsDirty] = useState(false);
+  const hasChanges = useFormChanges({
+    form,
+    savedValues: initialValues,
+    schema: invoiceUpdateInputSchema,
+    toInput: toUpdateInput,
+  });
   const issueDate = Form.useWatch('issueDate', form);
   const paymentTermsDays = Form.useWatch('paymentTermsDays', form);
   const dueDate = getDueDate(
     issueDate === undefined ? initialValues.issueDate : issueDate,
     paymentTermsDays ?? initialValues.paymentTermsDays,
   );
+  const isDateDisabled = isIssueDateDisabled(job.scheduledDate);
   const formId = `invoice-form-${invoice.id}`;
 
-  useUnsavedChangesGuard(isDirty);
-
-  const handleValuesChange = () => {
-    setIsDirty(true);
-  };
+  useUnsavedChangesGuard(hasChanges);
 
   const handleCancel = () => {
-    if (!isDirty) {
+    if (!hasChanges) {
       onClose();
 
       return;
@@ -78,7 +82,6 @@ export const EditInvoiceModal = (props: EditInvoiceModalPropsInterface) => {
     try {
       await updateMutation.mutateAsync({ invoiceId: invoice.id, input: parsed.data });
       toast.success(`${invoice.number} updated.`);
-      setIsDirty(false);
       onClose();
     } catch (error) {
       if (isApiRequestError(error) && error.fields.length > 0) {
@@ -96,7 +99,12 @@ export const EditInvoiceModal = (props: EditInvoiceModalPropsInterface) => {
       open
       title={`Edit draft ${invoice.number}`}
       okText="Save changes"
-      okButtonProps={{ htmlType: 'submit', form: formId, loading: updateMutation.isPending }}
+      okButtonProps={{
+        htmlType: 'submit',
+        form: formId,
+        loading: updateMutation.isPending,
+        disabled: !hasChanges,
+      }}
       onCancel={handleCancel}
       mask={{ closable: false }}
       width={520}
@@ -111,14 +119,16 @@ export const EditInvoiceModal = (props: EditInvoiceModalPropsInterface) => {
         layout="vertical"
         requiredMark="optional"
         initialValues={initialValues}
-        onValuesChange={handleValuesChange}
         onFinish={handleFinish}
         className={styles.form}
       >
         <div className={styles.grid}>
           <Form.Item
+            {...PICKER_FIELD_PROPS}
             name="issueDate"
             label="Issue date"
+            // A typed date outside the range is not taken, as the calendar does not offer it.
+            normalize={keepAllowedDate(isDateDisabled)}
             rules={EDIT_INVOICE_RULES.issueDate}
             required
             extra={`From the job date (${formatDate(job.scheduledDate)}) to today.`}
@@ -127,7 +137,7 @@ export const EditInvoiceModal = (props: EditInvoiceModalPropsInterface) => {
               className={styles.picker}
               format="MMM D, YYYY"
               allowClear={false}
-              disabledDate={isIssueDateDisabled(job.scheduledDate)}
+              disabledDate={isDateDisabled}
               onKeyDown={preventEnterSubmit}
             />
           </Form.Item>

@@ -6,7 +6,11 @@ import dayjs from 'dayjs';
 import { PAYMENT_TERMS_OPTIONS } from '@/constants';
 
 import { DATE_FORMAT } from './constants';
-import type { EditInvoiceFormValuesInterface, PaymentTermsOptionInterface } from './types';
+import type {
+  EditInvoiceFormValuesInterface,
+  IsDateDisabledType,
+  PaymentTermsOptionInterface,
+} from './types';
 
 const DAY_MS = 86_400_000;
 
@@ -29,11 +33,18 @@ export const toFormValues = (invoice: InvoiceInterface): EditInvoiceFormValuesIn
 });
 
 /** The issue date can be from the job date up to today (UTC). */
-export const isIssueDateDisabled = (jobDate: string) => (date: Dayjs) => {
-  const value = date.format(DATE_FORMAT);
+export const isIssueDateDisabled =
+  (jobDate: string): IsDateDisabledType =>
+  (date) => {
+    const value = date.format(DATE_FORMAT);
 
-  return value < jobDate || value > getTodayUtc();
-};
+    return value < jobDate || value > getTodayUtc();
+  };
+
+export const keepAllowedDate =
+  (isDisabled: IsDateDisabledType) =>
+  (date: Dayjs | null, previous: Dayjs | null): Dayjs | null =>
+    date && isDisabled(date) ? previous : date;
 
 /** `null` while the issue date is empty. */
 export const getDueDate = (issueDate: Dayjs | null | undefined, paymentTermsDays: number) =>

@@ -64,6 +64,19 @@ describe('EditInvoiceModal', () => {
     expect(await screen.findByText('INV-2142 updated.')).toBeInTheDocument();
   });
 
+  it('does not take a typed issue date before the job', async () => {
+    const { user } = renderModal();
+    const issueDate = screen.getByRole('textbox', { name: 'Issue date' });
+
+    await user.clear(issueDate);
+    await user.type(issueDate, 'Nov 2, 2026');
+    await user.tab();
+
+    expect(issueDate).toHaveValue('Nov 4, 2026');
+    expect(screen.getByText('Due Nov 18, 2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+  });
+
   it('offers the draft own terms when they are not a standard option', async () => {
     renderPage(
       <EditInvoiceModal
@@ -86,12 +99,35 @@ describe('EditInvoiceModal', () => {
     });
     const { user, onClose } = renderModal();
 
+    await user.type(screen.getByRole('textbox', { name: /^Note/ }), 'Thank you!');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(
       await screen.findByText('The issue date cannot be before the job date'),
     ).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('can be saved only while a value differs from the saved draft', async () => {
+    const { user, onClose } = renderModal();
+    const save = screen.getByRole('button', { name: 'Save changes' });
+
+    expect(save).toBeDisabled();
+
+    await chooseSelectOption(user, 'Payment terms', 'Net 30 days');
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+
+    await chooseSelectOption(user, 'Payment terms', 'Net 14 days');
+    await waitFor(() => {
+      expect(save).toBeDisabled();
+    });
+
+    // Nothing to lose either.
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(api.requests).toHaveLength(0);
   });
 
   it('asks before discarding changes', async () => {
