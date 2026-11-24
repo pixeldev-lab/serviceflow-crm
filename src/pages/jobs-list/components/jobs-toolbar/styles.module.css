@@ -1,26 +1,29 @@
+/* Always one line: filters that do not fit are behind the Filters button (see constants.ts). */
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
 }
 
-/* Gives way first, so every control fits one line next to the open sidebar at 1280 px. */
 .search {
   flex: 1 1 140px;
-  max-width: 220px;
+  min-width: 0;
+  max-width: 320px;
 }
 
 .select {
-  width: 192px;
+  flex: 1 1 184px;
+  max-width: 192px;
 }
 
 .dates {
-  width: 246px;
+  flex: none;
+  width: 260px;
 }
 
 .clear {
+  flex: none;
   padding-inline: 4px;
 }
 

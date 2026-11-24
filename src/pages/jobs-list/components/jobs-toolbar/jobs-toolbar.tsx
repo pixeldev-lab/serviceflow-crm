@@ -1,17 +1,39 @@
 import type { JobPriorityType, JobStatusType } from '@shared/types';
 import { Button, DatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
+import { useRef, useState } from 'react';
 
-import { MultiSelectFilter, SearchInput } from '@/components';
-import { fromDateValue, toDateValue } from '@/helpers';
+import { FiltersButton, FilterSheet, MultiSelectFilter, SearchInput } from '@/components';
+import { fromDateValue, getInlineFilterCount, toDateValue } from '@/helpers';
+import { useElementWidth } from '@/hooks';
 
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '../../constants';
 import { getCrewOptions } from '../../helpers';
+import { JobsFilterFields } from '../jobs-filter-fields';
+import { BOARD_FILTER_STEPS, BOARD_FILTERS, LIST_FILTER_STEPS, LIST_FILTERS } from './constants';
+import { countActiveFilters, getResetPatch } from './helpers';
 import styles from './styles.module.css';
 import type { JobsToolbarPropsInterface } from './types';
 
 export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
-  const { params, setParams, team, isStatusHidden, hasActiveFilters, onResetFilters } = props;
+  const { params, setParams, team, isStatusHidden, resultCount, hasActiveFilters, onResetFilters } =
+    props;
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const width = useElementWidth(toolbarRef);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const filters = isStatusHidden ? BOARD_FILTERS : LIST_FILTERS;
+  const inlineCount = getInlineFilterCount(
+    width,
+    isStatusHidden ? BOARD_FILTER_STEPS : LIST_FILTER_STEPS,
+  );
+  const inlineFilters = filters.slice(0, inlineCount);
+  const panelFilters = filters.slice(inlineCount).filter((filter) => filter !== 'status');
+  const panelCount = countActiveFilters(params, panelFilters);
+
+  // The toolbar became wide enough for everything (a turned tablet).
+  if (isPanelOpen && panelFilters.length === 0) {
+    setIsPanelOpen(false);
+  }
 
   const handleSearch = (search: string) => {
     setParams({ search }, { replace: true });
@@ -33,15 +55,27 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
     setParams({ dateFrom: fromDateValue(dates?.[0]), dateTo: fromDateValue(dates?.[1]) });
   };
 
+  const handleOpenPanel = () => {
+    setIsPanelOpen(true);
+  };
+
+  const handleClosePanel = () => {
+    setIsPanelOpen(false);
+  };
+
+  const handleResetPanel = () => {
+    setParams(getResetPatch(panelFilters), { replace: true });
+  };
+
   return (
-    <div className={styles.toolbar}>
+    <div ref={toolbarRef} className={styles.toolbar}>
       <SearchInput
         className={styles.search}
         value={params.search}
         onSearch={handleSearch}
         placeholder="Search jobs"
       />
-      {!isStatusHidden && (
+      {inlineFilters.includes('status') && (
         <MultiSelectFilter
           className={styles.select}
           value={params.status}
@@ -51,31 +85,38 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
           aria-label="Status"
         />
       )}
-      <MultiSelectFilter
-        className={styles.select}
-        value={params.crewId}
-        onChange={handleCrewChange}
-        options={getCrewOptions(team)}
-        placeholder="All crews"
-        aria-label="Crew"
-      />
-      <MultiSelectFilter
-        className={styles.select}
-        value={params.priority}
-        onChange={handlePriorityChange}
-        options={PRIORITY_OPTIONS}
-        placeholder="Any priority"
-        aria-label="Priority"
-      />
-      <DatePicker.RangePicker
-        className={styles.dates}
-        value={[toDateValue(params.dateFrom), toDateValue(params.dateTo)]}
-        onChange={handleDatesChange}
-        allowEmpty={[true, true]}
-        format="MMM D, YYYY"
-        aria-label="Scheduled date range"
-      />
-      {/* Its place is kept without filters, so the first one does not move the table down. */}
+      {inlineFilters.includes('crew') && (
+        <MultiSelectFilter
+          className={styles.select}
+          value={params.crewId}
+          onChange={handleCrewChange}
+          options={getCrewOptions(team)}
+          placeholder="All crews"
+          aria-label="Crew"
+        />
+      )}
+      {inlineFilters.includes('priority') && (
+        <MultiSelectFilter
+          className={styles.select}
+          value={params.priority}
+          onChange={handlePriorityChange}
+          options={PRIORITY_OPTIONS}
+          placeholder="Any priority"
+          aria-label="Priority"
+        />
+      )}
+      {inlineFilters.includes('dates') && (
+        <DatePicker.RangePicker
+          className={styles.dates}
+          value={[toDateValue(params.dateFrom), toDateValue(params.dateTo)]}
+          onChange={handleDatesChange}
+          allowEmpty={[true, true]}
+          format="MMM D, YYYY"
+          aria-label="Scheduled date range"
+        />
+      )}
+      {panelFilters.length > 0 && <FiltersButton count={panelCount} onClick={handleOpenPanel} />}
+      {/* Its place is kept without filters, so the first one does not move the fields. */}
       <Button
         type="link"
         className={styles.clear}
@@ -84,6 +125,22 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
       >
         Clear filters
       </Button>
+      <FilterSheet
+        open={isPanelOpen}
+        onClose={handleClosePanel}
+        onReset={handleResetPanel}
+        resultCount={resultCount}
+        hasActiveFilters={panelCount > 0}
+        placement="right"
+      >
+        <JobsFilterFields
+          params={params}
+          setParams={setParams}
+          team={team}
+          filters={panelFilters}
+          hasDateRange
+        />
+      </FilterSheet>
     </div>
   );
 };

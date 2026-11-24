@@ -1,7 +1,7 @@
 import type { JobListItemInterface } from '@shared/types';
 import { screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   apiErrorResponse,
@@ -256,5 +256,58 @@ describe('JobsListPage list', () => {
 
     await user.click(header);
     expect(router.state.location.search).toBe('');
+  });
+});
+
+describe('JobsListPage toolbar on a tablet', () => {
+  const setToolbarWidth = (width: number) => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the status in the line and the other filters behind the button', async () => {
+    setToolbarWidth(670);
+    const { user, router } = renderJobs('/jobs?priority=high&status=new');
+
+    await user.click(await screen.findByRole('button', { name: 'Filters (1 active)' }));
+    const panel = await screen.findByRole('dialog');
+
+    expect(screen.getByRole('combobox', { name: 'Status' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Crew' })).not.toBeInTheDocument();
+    expect(within(panel).getByRole('group', { name: 'Crew' })).toBeInTheDocument();
+    expect(within(panel).queryByRole('group', { name: 'Status' })).not.toBeInTheDocument();
+    expect(within(panel).getAllByLabelText('Scheduled date range').length).toBeGreaterThan(0);
+
+    await user.click(within(panel).getByText('Oak Crew'));
+    expect(router.state.location.search).toContain('crewId=crew_oak');
+
+    // Only the filters of the panel: the status is in the line.
+    await user.click(within(panel).getByRole('button', { name: 'Reset' }));
+    expect(router.state.location.search).toBe('?status=new');
+    expect(within(panel).getByRole('button', { name: /^Show/ })).toHaveFocus();
+  });
+
+  it('starts with the crew on the board', async () => {
+    setToolbarWidth(670);
+    const { user } = renderJobs('/jobs/board');
+
+    await user.click(await screen.findByRole('button', { name: 'Filters' }));
+    const panel = await screen.findByRole('dialog');
+
+    expect(screen.getByRole('combobox', { name: 'Crew' })).toBeInTheDocument();
+    expect(within(panel).getByRole('group', { name: 'Priority' })).toBeInTheDocument();
+    expect(within(panel).queryByRole('group', { name: 'Crew' })).not.toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Show results' })).toBeInTheDocument();
+  });
+
+  it('shows every filter in a wide line', async () => {
+    setToolbarWidth(1080);
+    renderJobs('/jobs');
+
+    expect(await screen.findByRole('combobox', { name: 'Priority' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument();
   });
 });

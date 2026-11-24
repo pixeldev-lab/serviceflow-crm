@@ -263,6 +263,7 @@ export const JobsListPage = () => {
               setParams={setParams}
               team={teamQuery.data}
               isStatusHidden={isBoard}
+              resultCount={isBoard ? null : (total ?? null)}
               hasActiveFilters={hasShownFilters}
               onResetFilters={resetFilters}
             />
