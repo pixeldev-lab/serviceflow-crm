@@ -1,8 +1,3 @@
-.header-link {
-  font-size: 13px;
-  white-space: nowrap;
-}
-
 .list {
   display: flex;
   flex-direction: column;

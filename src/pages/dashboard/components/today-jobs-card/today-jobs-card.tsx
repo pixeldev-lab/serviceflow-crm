@@ -23,11 +23,6 @@ export const TodayJobsCard = (props: TodayJobsCardPropsInterface) => {
       id="today-jobs"
       title="Today's schedule"
       description={`${dayLabel} · ${pluralize(jobs.length, 'job')}`}
-      extra={
-        <Link to={ROUTE_PATHS.schedule} className={styles.headerLink}>
-          Open schedule
-        </Link>
-      }
     >
       {jobs.length === 0 ? (
         <EmptyState
