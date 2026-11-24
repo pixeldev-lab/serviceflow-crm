@@ -16,12 +16,11 @@ import type { JobStatusControlPropsInterface } from './types';
  * first.
  */
 export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
-  const { jobId, jobNumber, status, hasCrew, excludedStatuses, onScheduleRequest, onStatusChange } =
-    props;
+  const { jobId, jobNumber, status, hasCrew, onScheduleRequest, onStatusChange } = props;
   const toast = useToast();
   const confirmCompletion = useConfirmCompletion();
   const { mutateAsync } = useChangeJobStatusMutation();
-  const items = getStatusMenuItems(status, hasCrew, excludedStatuses);
+  const items = getStatusMenuItems(status, hasCrew);
 
   const changeStatus = (next: JobStatusType) => {
     onStatusChange?.(next);

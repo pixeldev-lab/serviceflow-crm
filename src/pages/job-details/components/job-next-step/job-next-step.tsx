@@ -2,7 +2,7 @@ import { ArrowRightOutlined } from '@ant-design/icons';
 import { getJobStatusChangeError, isFinalJobStatus } from '@shared/helpers';
 import { Button } from 'antd';
 
-import { useChangeJobStatusMutation, useIsJobMoving } from '@/api';
+import { useChangeJobStatusMutation, useIsJobMoving, useIsJobStatusChanging } from '@/api';
 import { JOB_STATUS_LABELS } from '@/constants';
 import { focusElementIfLost } from '@/helpers';
 import { useConfirmCompletion, useToast } from '@/hooks';
@@ -18,8 +18,10 @@ export const JobNextStep = (props: JobNextStepPropsInterface) => {
   const { job, onScheduleRequest } = props;
   const toast = useToast();
   const confirmCompletion = useConfirmCompletion();
-  const { mutateAsync, isPending } = useChangeJobStatusMutation();
+  const { mutateAsync } = useChangeJobStatusMutation();
   const isMoving = useIsJobMoving(job.id);
+  // Also a change from the status menu beside the title.
+  const isStatusSaving = useIsJobStatusChanging(job.id);
   const step = NEXT_STEPS[job.status];
 
   if (!step) {
@@ -55,8 +57,8 @@ export const JobNextStep = (props: JobNextStepPropsInterface) => {
       icon={<ArrowRightOutlined />}
       iconPlacement="end"
       onClick={() => void handleClick()}
-      // A scheduled job shows at once, but the server may not have saved it yet.
-      disabled={isPending || isMoving}
+      // A new status shows at once, but the server may not have saved it yet.
+      disabled={isStatusSaving || isMoving}
     >
       {step.label}
     </Button>

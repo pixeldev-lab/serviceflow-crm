@@ -56,42 +56,19 @@ describe('JobStatusControl', () => {
     expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(0);
   });
 
-  it('leaves out the excluded statuses', async () => {
-    const { user } = renderControl(
-      <JobStatusControl
-        jobId="job_1"
-        jobNumber={1181}
-        status="scheduled"
-        hasCrew
-        excludedStatuses={['in_progress']}
-        onScheduleRequest={onScheduleRequest}
-      />,
-    );
-
-    await user.click(screen.getByRole('button', { name: /^Status: Scheduled/ }));
-    const menu = await screen.findByRole('menu');
-
-    expect(
-      within(menu)
-        .getAllByRole('menuitem')
-        .map((item) => item.textContent),
-    ).toEqual(['Mark as New', 'Mark as Cancelled']);
-  });
-
-  it('is a plain tag when every transition is excluded', () => {
+  it('is a plain tag when the status is final', () => {
     renderControl(
       <JobStatusControl
         jobId="job_1"
         jobNumber={1181}
-        status="cancelled"
+        status="completed"
         hasCrew
-        excludedStatuses={['new']}
         onScheduleRequest={onScheduleRequest}
       />,
     );
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByText('Cancelled')).toBeInTheDocument();
+    expect(screen.getByText('Completed')).toBeInTheDocument();
   });
 
   // A status change can take the job out of the view (another board column, a filtered list).
@@ -135,7 +112,7 @@ describe('JobStatusControl', () => {
     expect(await screen.findByText('Job marked as in progress.')).toBeInTheDocument();
   });
 
-  // Not with Completed: in jsdom its dialog never closes and keeps the focus.
+  // Completed only as the result: in jsdom its dialog never closes and keeps the focus.
   it('gives the focus to the page heading when the tag is no longer a button', async () => {
     const FinishedJob = () => {
       const [status, setStatus] = useState<JobStatusType>('scheduled');
@@ -148,9 +125,8 @@ describe('JobStatusControl', () => {
             jobNumber={1181}
             status={status}
             hasCrew
-            excludedStatuses={['in_progress', 'new']}
             onScheduleRequest={onScheduleRequest}
-            onStatusChange={setStatus}
+            onStatusChange={() => setStatus('completed')}
           />
         </main>
       );

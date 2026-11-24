@@ -1,6 +1,7 @@
 import { EditOutlined } from '@ant-design/icons';
 import { JOB_LOCKED_STATUSES } from '@shared/constants';
 import { Button, Typography } from 'antd';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { useJobQuery } from '@/api';
@@ -23,7 +24,6 @@ import {
   JobInvoiceCard,
   JOB_NEXT_STEP_ID,
   JobNextStep,
-  NEXT_STEPS,
   JobPhotosCard,
   JobServicesCard,
   JobTimelineCard,
@@ -37,6 +37,8 @@ export const JobDetailsPage = () => {
   const jobQuery = useJobQuery(id);
   const backLink = useBackLink(ROUTE_PATHS.jobs, 'Jobs');
   const scheduleJob = useScheduleJob();
+  // The schedule dialog gives the focus back to what opened it.
+  const [isScheduledFromMenu, setIsScheduledFromMenu] = useState(false);
   const originState = useOriginState(jobQuery.data ? `Job #${jobQuery.data.job.number}` : 'Job');
 
   const handleEdit = () => {
@@ -70,9 +72,14 @@ export const JobDetailsPage = () => {
   const details = jobQuery.data;
   const { job, client } = details;
   const isLocked = JOB_LOCKED_STATUSES.includes(job.status);
-  const nextStep = NEXT_STEPS[job.status];
 
-  const handleScheduleRequest = () => {
+  const handleMenuScheduleRequest = () => {
+    setIsScheduledFromMenu(true);
+    scheduleJob.requestSchedule(toJobListItem(details));
+  };
+
+  const handleStepScheduleRequest = () => {
+    setIsScheduledFromMenu(false);
     scheduleJob.requestSchedule(toJobListItem(details));
   };
 
@@ -87,14 +94,12 @@ export const JobDetailsPage = () => {
               #{job.number}
             </Typography.Text>
             <span>{job.title}</span>
-            {/* The primary button is the next step, so the menu offers the other transitions. */}
             <JobStatusControl
               jobId={job.id}
               jobNumber={job.number}
               status={job.status}
               hasCrew={Boolean(job.crewId)}
-              excludedStatuses={nextStep ? [nextStep.status] : undefined}
-              onScheduleRequest={handleScheduleRequest}
+              onScheduleRequest={handleMenuScheduleRequest}
             />
           </span>
         }
@@ -115,7 +120,7 @@ export const JobDetailsPage = () => {
                 Edit
               </Button>
             </HoverTooltip>
-            <JobNextStep job={job} onScheduleRequest={handleScheduleRequest} />
+            <JobNextStep job={job} onScheduleRequest={handleStepScheduleRequest} />
             {job.status === 'completed' && !details.invoice && (
               <CreateInvoiceButton jobId={job.id} linkState={originState} />
             )}
@@ -157,7 +162,10 @@ export const JobDetailsPage = () => {
           </div>
         </div>
       </div>
-      <ScheduleJobModal scheduleJob={scheduleJob} getFocusTargetId={() => JOB_NEXT_STEP_ID} />
+      <ScheduleJobModal
+        scheduleJob={scheduleJob}
+        getFocusTargetId={isScheduledFromMenu ? undefined : () => JOB_NEXT_STEP_ID}
+      />
     </div>
   );
 };

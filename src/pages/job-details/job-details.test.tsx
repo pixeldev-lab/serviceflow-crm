@@ -140,7 +140,7 @@ describe('JobDetailsPage: status actions', () => {
     expect(api.requests.filter((request) => request.method === 'PATCH')).toHaveLength(0);
   });
 
-  it('changes the status from the header tag without the primary next step', async () => {
+  it('offers every allowed status in the header tag, the next step too', async () => {
     stubApi({ 'GET /api/jobs/:id': () => createDetails('in_progress') });
     const { user } = renderJobDetails();
 
@@ -150,12 +150,11 @@ describe('JobDetailsPage: status actions', () => {
     await user.click(within(heading).getByRole('button', { name: /^Status: In progress/ }));
     const menu = await screen.findByRole('menu');
 
-    // Completed is the primary button, so the menu holds only the step back.
     expect(
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Mark as Scheduled']);
+    ).toEqual(['Mark as Completed', 'Mark as Scheduled']);
   });
 
   it('shows the status of a completed job as a plain tag', async () => {
@@ -235,6 +234,42 @@ describe('JobDetailsPage: status actions', () => {
 
     await waitFor(() => expect(schedule).toHaveFocus());
     expect(api.find('PATCH', '/api/jobs/job_1/schedule')).toHaveLength(0);
+  });
+
+  it('gives the focus back to the status tag when its menu opened the dialog', async () => {
+    stubApi({ 'GET /api/jobs/:id': () => createUnassignedDetails(), 'GET /api/team': () => TEAM });
+    const { user, queryClient } = renderJobDetails();
+
+    const tag = await screen.findByRole('button', { name: /^Status: New/ });
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    await user.click(tag);
+    await user.click(await screen.findByRole('menuitem', { name: /Mark as Scheduled/ }));
+    const dialog = await screen.findByRole('dialog', { name: /^Schedule job/ });
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(tag).toHaveFocus());
+  });
+
+  it('holds the next step while a status chosen in the menu is being saved', async () => {
+    const statusSaved = createDeferred<JobDetailsInterface>();
+    let details = createDetails('scheduled');
+    stubApi({
+      'GET /api/jobs/:id': () => details,
+      'PATCH /api/jobs/:id/status': () => statusSaved.promise,
+    });
+    const { user } = renderJobDetails();
+
+    await user.click(await screen.findByRole('button', { name: /^Status: Scheduled/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as In progress' }));
+
+    expect(await screen.findByRole('button', { name: /Complete job/ })).toBeDisabled();
+
+    details = createDetails('in_progress');
+    statusSaved.resolve(details);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Complete job/ })).toBeEnabled();
+    });
   });
 });
 
