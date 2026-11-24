@@ -1,13 +1,23 @@
 import { Button, Drawer } from 'antd';
 import { useRef } from 'react';
 
+import { SIDE_PANEL_WIDTH } from './constants';
 import styles from './styles.module.css';
 import type { FilterSheetPropsInterface } from './types';
 
-/** Bottom sheet with list filters; its height follows the content. */
+/** List filters in a bottom sheet (its height follows the content) or in a panel on the right. */
 export const FilterSheet = (props: FilterSheetPropsInterface) => {
-  const { open, onClose, children, onReset, resultCount, hasActiveFilters } = props;
+  const {
+    open,
+    onClose,
+    children,
+    onReset,
+    resultCount,
+    hasActiveFilters,
+    placement = 'bottom',
+  } = props;
   const showButtonRef = useRef<HTMLButtonElement>(null);
+  const isBottom = placement === 'bottom';
   const showLabel =
     resultCount === null
       ? 'Show results'
@@ -23,9 +33,14 @@ export const FilterSheet = (props: FilterSheetPropsInterface) => {
     <Drawer
       open={open}
       onClose={onClose}
-      placement="bottom"
+      placement={placement}
+      size={isBottom ? undefined : SIDE_PANEL_WIDTH}
       title="Filters"
-      classNames={{ wrapper: styles.wrapper, section: styles.section, body: styles.body }}
+      classNames={{
+        wrapper: isBottom ? styles.wrapper : undefined,
+        section: isBottom ? styles.section : undefined,
+        body: styles.body,
+      }}
       footer={
         <div className={styles.footer}>
           <Button onClick={handleReset} disabled={!hasActiveFilters}>
