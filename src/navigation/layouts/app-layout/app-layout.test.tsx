@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -84,5 +84,55 @@ describe('AppLayout sidebar', () => {
     await user.click(await screen.findByRole('link', { name: 'Dashboard' }));
 
     await waitFor(() => expect(menuButton).toHaveFocus());
+  });
+});
+
+describe('AppLayout demo notice', () => {
+  beforeEach(() => {
+    stubApi({
+      'GET /api/workspace': () => ({ id: 'ws_1', createdAt: '2026-11-18T10:00:00Z', isNew: false }),
+      'GET /api/company': () => ({ name: 'GreenLeaf Landscaping' }),
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('sits in the header on desktop, without a second Getting started', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    const { user } = renderLayout();
+    const header = screen.getByRole('banner');
+
+    expect(within(header).getByText('Demo mode')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Getting started' })).not.toBeInTheDocument();
+
+    await user.click(within(header).getByRole('button', { name: 'Reset data' }));
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('brings a hidden checklist back on desktop', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    const { user } = renderLayout();
+
+    await user.click(screen.getByRole('button', { name: 'Getting started, 0 of 3 done' }));
+    await user.click(await screen.findByRole('button', { name: 'Hide checklist' }));
+    await user.click(await screen.findByRole('button', { name: 'Getting started' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'Getting started, 0 of 3 done' }),
+    ).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('button', { name: 'Getting started' })).not.toBeInTheDocument();
+  });
+
+  it('is a strip above the header on a tablet', () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(TABLET_SCREENS);
+    renderLayout();
+
+    expect(within(screen.getByRole('banner')).queryByText('Demo mode')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reset data' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Getting started' })).toBeVisible();
   });
 });

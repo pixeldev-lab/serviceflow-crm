@@ -94,8 +94,8 @@ export const WelcomeModal = () => {
           })}
         </ul>
         <Typography.Text type="secondary" className={styles.note}>
-          Use “Reset data” in the top banner to start over. Inactive workspaces are deleted after 48
-          hours.
+          Use “Reset data” at the top of the page to start over. Inactive workspaces are deleted
+          after 48 hours.
         </Typography.Text>
       </div>
     </Modal>

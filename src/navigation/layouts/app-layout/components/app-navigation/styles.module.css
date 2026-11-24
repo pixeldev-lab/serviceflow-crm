@@ -15,6 +15,13 @@
   padding: 0 24px;
 }
 
+/* Level with the app header. */
+@media (min-width: 768px) {
+  .header {
+    height: 56px;
+  }
+}
+
 /* The toggle ends level with the menu items (12px from the edge). */
 .header:has(> button) {
   padding-inline-end: 12px;
@@ -27,8 +34,8 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  min-height: 64px;
-  padding-top: 16px;
+  min-height: 56px;
+  padding-top: 12px;
 }
 
 .menu {

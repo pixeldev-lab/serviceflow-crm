@@ -22,6 +22,12 @@
   display: flex;
 }
 
+@media (min-width: 768px) {
+  .header {
+    height: 56px;
+  }
+}
+
 @media (max-width: 767px) {
   .header {
     padding-inline: 12px;

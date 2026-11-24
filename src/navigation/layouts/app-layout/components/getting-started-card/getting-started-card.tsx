@@ -91,8 +91,8 @@ export const GettingStartedCard = () => {
       </div>
       {isComplete && (
         <Typography.Paragraph type="secondary" className={styles.summary}>
-          You’ve tried the main flows. Keep exploring: “Reset data” in the top banner starts the
-          demo over.
+          You’ve tried the main flows. Keep exploring: “Reset data” at the top of the page starts
+          the demo over.
         </Typography.Paragraph>
       )}
       <ol className={styles.steps}>

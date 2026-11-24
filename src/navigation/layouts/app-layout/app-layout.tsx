@@ -100,11 +100,13 @@ export const AppLayout = () => {
         </Layout.Sider>
       )}
       <Layout className={styles.main}>
-        <DemoBanner onReset={handleReset} />
+        {!isDesktop && <DemoBanner onReset={handleReset} />}
         <AppHeader
           isMobile={isMobile}
+          hasDemoNotice={isDesktop}
           isMenuOpen={isDrawerOpen}
           onMenuClick={handleDrawerOpen}
+          onReset={handleReset}
           menuButtonRef={menuButtonRef}
         />
         <Layout.Content id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.content}>

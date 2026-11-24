@@ -3,6 +3,7 @@ import { Button, Layout } from 'antd';
 
 import { AppLogo } from '../app-logo';
 import { CommandPalette } from '../command-palette';
+import { DemoBanner } from '../demo-banner';
 import { GettingStartedButton } from '../getting-started-button';
 import { ThemeToggle } from '../theme-toggle';
 import { UserBadge } from '../user-badge';
@@ -10,7 +11,7 @@ import styles from './styles.module.css';
 import type { AppHeaderPropsInterface } from './types';
 
 export const AppHeader = (props: AppHeaderPropsInterface) => {
-  const { isMobile, isMenuOpen, onMenuClick, menuButtonRef } = props;
+  const { isMobile, hasDemoNotice, isMenuOpen, onMenuClick, onReset, menuButtonRef } = props;
 
   return (
     <Layout.Header className={styles.header}>
@@ -30,6 +31,7 @@ export const AppHeader = (props: AppHeaderPropsInterface) => {
             </span>
           </>
         )}
+        {hasDemoNotice && <DemoBanner isInline onReset={onReset} />}
       </div>
       <div className={styles.end}>
         <CommandPalette isCompact={isMobile} />
