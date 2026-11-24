@@ -55,3 +55,25 @@ test('list filters stay on one line at every width', async ({ page }) => {
     }
   }
 });
+
+test('a long tag keeps its filter in place and shows whole in the list', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await openApp(page, '/clients');
+
+  const field = page
+    .locator('.ant-select')
+    .filter({ has: page.getByLabel('Tag', { exact: true }) });
+  const before = await field.boundingBox();
+
+  await field.click();
+
+  const option = page.locator('.ant-select-item-option-content').getByText('Maintenance plan');
+  await option.click();
+  await expect(page).toHaveURL(/tag=Maintenance/);
+  expect(await field.boundingBox()).toEqual(before);
+
+  // Reopened, the chosen option is bold, so it needs the most room.
+  await field.click();
+  await expect(option).toBeVisible();
+  expect(await option.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+});

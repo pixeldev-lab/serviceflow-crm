@@ -14,6 +14,8 @@
 
 .select {
   flex: 1 0 140px;
+  /* A long value is cut with an ellipsis instead of widening the field. */
+  min-width: 0;
   max-width: 170px;
 }
 
