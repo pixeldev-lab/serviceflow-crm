@@ -7,7 +7,7 @@ import { getTimeRange, pluralize } from '@/helpers';
 import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
-import { buildNewJobPath, formatDayLabel } from '../../helpers';
+import { buildNewJobPath, formatDayLabel, formatUnassignedCount } from '../../helpers';
 import { JobActionsMenu } from '../job-actions-menu';
 import styles from './styles.module.css';
 import type { ScheduleAgendaPropsInterface } from './types';
@@ -17,6 +17,7 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
   const { date, jobs, onMoveRequest, onScheduleRequest } = props;
   const navigate = useNavigate();
   const newJobPath = buildNewJobPath({ date });
+  const unassignedCount = jobs.filter((job) => !job.crewId).length;
   const originState = useOriginState('Schedule');
 
   return (
@@ -28,6 +29,7 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
           </h3>
           <Typography.Text type="secondary" className={styles.count}>
             {pluralize(jobs.length, 'job')}
+            {unassignedCount > 0 && ` · ${formatUnassignedCount(unassignedCount)}`}
           </Typography.Text>
         </div>
         <Button

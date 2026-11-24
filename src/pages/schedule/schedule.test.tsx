@@ -2,7 +2,7 @@ import { addDays, getTodayUtc, getWeekStart } from '@shared/helpers';
 import type { ScheduleInterface } from '@shared/types';
 import { screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   chooseSelectOption,
@@ -130,6 +130,63 @@ describe('SchedulePage agenda', () => {
         crewId: 'crew_cedar',
       });
     });
+  });
+});
+
+const createUnassignedJob = (id: string, clientName: string, startTime: string) =>
+  createJobListItem({
+    id,
+    clientName,
+    startTime,
+    scheduledDate: getTodayUtc(),
+    status: 'new',
+    crewId: null,
+    crewName: null,
+    crewColor: null,
+  });
+
+const UNASSIGNED_JOBS = [
+  createUnassignedJob('job_late', 'Harbor View Inn', '15:00'),
+  createUnassignedJob('job_early', 'Aaron Brennan', '07:30'),
+];
+
+describe('SchedulePage unassigned counter', () => {
+  it('leads to the first job without a crew', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    // jsdom has no scrolling, so there is nothing to spy on.
+    const scrollIntoView = vi.fn<(this: Element) => void>();
+    Object.assign(Element.prototype, { scrollIntoView });
+    onTestFinished(() => {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    });
+    stubApi({
+      'GET /api/schedule': () => ({ ...createSchedule(), unassignedJobs: UNASSIGNED_JOBS }),
+    });
+    const { user } = renderPage(<SchedulePage />, { path: '/schedule', url: '/schedule' });
+
+    await user.click(await screen.findByRole('button', { name: /^2 unassigned/ }));
+
+    expect(screen.getByRole('link', { name: /Aaron Brennan/ })).toHaveFocus();
+    expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole('row', { name: /Unassigned/ }));
+  });
+
+  it('is hidden when every job has a crew', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    renderSchedule();
+
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /unassigned/ })).not.toBeInTheDocument();
+  });
+
+  it('is a part of the day total in the agenda', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(TABLET_SCREENS);
+    stubApi({
+      'GET /api/schedule': () => ({ ...createSchedule(), unassignedJobs: UNASSIGNED_JOBS }),
+    });
+    renderPage(<SchedulePage />, { path: '/schedule', url: '/schedule' });
+
+    expect(await screen.findByText('3 jobs · 2 unassigned')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /unassigned/ })).not.toBeInTheDocument();
   });
 });
 
