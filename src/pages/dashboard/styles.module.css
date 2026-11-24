@@ -1,10 +1,15 @@
 .content {
+  container: dashboard / inline-size;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* Wide desktop: trend | donut, then today + statuses | activity. Below 1200px: one column. */
+/*
+ * Wide desktop: trend | donut, then today + statuses | activity. The markup is in the order of
+ * the single column below 1200px, where the work of the day comes before the charts. The charts
+ * have nothing to focus, so Tab follows the visible order in both layouts.
+ */
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -14,6 +19,7 @@
 .trend,
 .services {
   display: flex;
+  grid-row: 1;
   grid-column: span 6;
   flex-direction: column;
   min-width: 0;
@@ -26,6 +32,7 @@
 
 .operations {
   display: flex;
+  grid-row: 2;
   grid-column: span 8;
   flex-direction: column;
   gap: 16px;
@@ -33,8 +40,20 @@
 }
 
 .activity {
+  grid-row: 2;
   grid-column: span 4;
   min-width: 0;
+}
+
+/* Half of this width is too narrow for the donut's legend beside the ring (460px in the card). */
+@container dashboard (max-width: 1020px) {
+  .trend {
+    grid-column: span 5;
+  }
+
+  .services {
+    grid-column: span 7;
+  }
 }
 
 @media (max-width: 1199px) {
@@ -42,6 +61,7 @@
   .services,
   .operations,
   .activity {
+    grid-row: auto;
     grid-column: 1 / -1;
   }
 }

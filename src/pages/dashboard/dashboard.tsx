@@ -40,6 +40,10 @@ export const DashboardPage = () => {
       <div className={styles.content}>
         <KpiCards dashboard={dashboard} />
         <div className={styles.grid}>
+          <div className={styles.operations}>
+            <TodayJobsCard jobs={dashboard.todayJobs} today={dashboard.today} />
+            <JobsByStatusCard statuses={dashboard.jobsByStatus} today={dashboard.today} />
+          </div>
           <div className={styles.trend}>
             <RevenueTrendCard months={dashboard.revenueByMonth} />
           </div>
@@ -48,10 +52,6 @@ export const DashboardPage = () => {
               categories={dashboard.revenueByCategory}
               periodMonths={dashboard.revenueByMonth.length}
             />
-          </div>
-          <div className={styles.operations}>
-            <TodayJobsCard jobs={dashboard.todayJobs} today={dashboard.today} />
-            <JobsByStatusCard statuses={dashboard.jobsByStatus} today={dashboard.today} />
           </div>
           <div className={styles.activity}>
             <RecentActivityCard activities={dashboard.recentActivity} />
