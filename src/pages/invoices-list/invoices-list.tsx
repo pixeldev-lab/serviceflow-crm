@@ -134,7 +134,8 @@ export const InvoicesListPage = () => {
     <>
       <PageHeader
         title="Invoices"
-        description="Billing for completed jobs and payments received."
+        // Tablets and desktops leave the height to the table.
+        description={isMobile ? 'Billing for completed jobs and payments received.' : undefined}
         extra={
           <ExportCsvButton
             route={API_ROUTES.invoicesExport}

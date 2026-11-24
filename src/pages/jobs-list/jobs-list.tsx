@@ -153,6 +153,14 @@ export const JobsListPage = () => {
     />
   );
 
+  // The list needs no explanation; it leaves the height to the table. The board's hint stays.
+  const listDescription = isMobile
+    ? 'Every job across crews, with status, schedule and value.'
+    : undefined;
+  const description = isBoard
+    ? 'Jobs by status. Drag a card or use its status menu to move it.'
+    : listDescription;
+
   const renderContent = () => {
     if (isBoard) {
       return (
@@ -217,11 +225,8 @@ export const JobsListPage = () => {
       <PageHeader
         title="Jobs"
         documentTitle={isBoard ? 'Jobs board' : undefined}
-        description={
-          isBoard
-            ? 'Jobs by status. Drag a card or use its status menu to move it.'
-            : 'Every job across crews, with status, schedule and value.'
-        }
+        description={description}
+        isDescriptionInline={isBoard}
         extra={
           <div className={styles.headerActions}>
             {!isMobile && (

@@ -2,6 +2,7 @@ import { Tabs } from 'antd';
 import { Navigate, useNavigate, useParams } from 'react-router';
 
 import { PageHeader } from '@/components';
+import { useFormFactor } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import { AppearanceCard, CompanyProfile, DemoDataCard, ServiceCatalog } from './components';
@@ -17,6 +18,7 @@ import type { SettingsSectionKeyType } from './types';
 export const SettingsPage = () => {
   const { section } = useParams();
   const navigate = useNavigate();
+  const { isMobile } = useFormFactor();
   const activeSection = findSettingsSection(section);
 
   if (!activeSection) {
@@ -52,7 +54,10 @@ export const SettingsPage = () => {
       <PageHeader
         title="Settings"
         documentTitle={`${activeSection.label} · Settings`}
-        description="Company profile, service catalog, theme and demo data."
+        // Tablets and desktops leave the height to the service catalog table.
+        description={
+          isMobile ? 'Company profile, service catalog, theme and demo data.' : undefined
+        }
       />
       <Tabs
         activeKey={activeSection.key}

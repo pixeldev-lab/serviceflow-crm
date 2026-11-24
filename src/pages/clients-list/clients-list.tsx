@@ -104,7 +104,10 @@ export const ClientsListPage = () => {
     <>
       <PageHeader
         title="Clients"
-        description="Residential and commercial clients, their properties and history."
+        // Tablets and desktops leave the height to the table.
+        description={
+          isMobile ? 'Residential and commercial clients, their properties and history.' : undefined
+        }
         extra={
           <div className={styles.headerActions}>
             <ExportCsvButton

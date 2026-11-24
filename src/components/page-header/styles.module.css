@@ -51,6 +51,12 @@
     flex: 1 1 320px;
   }
 
+  .text[data-inline='true'] {
+    flex-flow: row wrap;
+    gap: 10px 12px;
+    align-items: baseline;
+  }
+
   .extra {
     justify-content: flex-end;
     margin-left: auto;
