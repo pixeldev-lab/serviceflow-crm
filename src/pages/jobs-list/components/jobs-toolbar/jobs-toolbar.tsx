@@ -1,8 +1,8 @@
 import type { JobPriorityType, JobStatusType } from '@shared/types';
-import { Button, DatePicker, Select } from 'antd';
+import { Button, DatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
 
-import { SearchInput } from '@/components';
+import { MultiSelectFilter, SearchInput } from '@/components';
 import { fromDateValue, toDateValue } from '@/helpers';
 
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '../../constants';
@@ -42,38 +42,29 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
         placeholder="Search jobs"
       />
       {!isStatusHidden && (
-        <Select
+        <MultiSelectFilter
           className={styles.select}
-          mode="multiple"
-          maxTagCount="responsive"
           value={params.status}
           onChange={handleStatusChange}
           options={STATUS_OPTIONS}
           placeholder="All statuses"
-          allowClear
           aria-label="Status"
         />
       )}
-      <Select
+      <MultiSelectFilter
         className={styles.select}
-        mode="multiple"
-        maxTagCount="responsive"
         value={params.crewId}
         onChange={handleCrewChange}
         options={getCrewOptions(team)}
         placeholder="All crews"
-        allowClear
         aria-label="Crew"
       />
-      <Select
+      <MultiSelectFilter
         className={styles.select}
-        mode="multiple"
-        maxTagCount="responsive"
         value={params.priority}
         onChange={handlePriorityChange}
         options={PRIORITY_OPTIONS}
         placeholder="Any priority"
-        allowClear
         aria-label="Priority"
       />
       <DatePicker.RangePicker

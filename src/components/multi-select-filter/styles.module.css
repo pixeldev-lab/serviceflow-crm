@@ -1,0 +1,21 @@
+/* One tag always shows (cut with an ellipsis when it is long); the "+N" tag stays visible. */
+.select :global(.ant-select-content) {
+  flex-wrap: nowrap;
+}
+
+.select :global(.ant-select-content-item:not(.ant-select-content-item-suffix)) {
+  min-width: 0;
+}
+
+.select :global(.ant-select-selection-item) {
+  max-width: 100%;
+}
+
+.select :global(.ant-select-selection-item-content) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.select :global(.ant-select-content-item-rest) {
+  flex-shrink: 0;
+}

@@ -1,8 +1,8 @@
 import type { InvoiceStatusType } from '@shared/types';
-import { Button, DatePicker, Select } from 'antd';
+import { Button, DatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
 
-import { SearchInput } from '@/components';
+import { MultiSelectFilter, SearchInput } from '@/components';
 import { fromDateValue, toDateValue } from '@/helpers';
 
 import { STATUS_OPTIONS } from '../../constants';
@@ -35,15 +35,12 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
         onSearch={handleSearch}
         placeholder="Search invoice #, client or job #"
       />
-      <Select
+      <MultiSelectFilter
         className={styles.select}
-        mode="multiple"
-        maxTagCount="responsive"
         value={params.status}
         onChange={handleStatusChange}
         options={STATUS_OPTIONS}
         placeholder="All statuses"
-        allowClear
         aria-label="Status"
       />
       <DatePicker.RangePicker

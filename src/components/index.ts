@@ -23,6 +23,7 @@ export { ListSkeleton } from './list-skeleton';
 export { MarkPaidModal } from './mark-paid-modal';
 export { type ActiveFilterChipInterface, MobileFilterBar } from './mobile-filter-bar';
 export { MoveJobModal } from './move-job-modal';
+export { MultiSelectFilter } from './multi-select-filter';
 export { PageHeader } from './page-header';
 export { PropertyAddressFields } from './property-address-fields';
 export { RecordErrorState } from './record-error-state';
