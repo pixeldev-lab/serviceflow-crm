@@ -28,6 +28,9 @@ export const BASE_THEME: ThemeConfig = {
       itemMarginInline: 12,
       iconSize: 16,
     },
+    Table: {
+      cellPaddingBlock: 10,
+    },
     Card: {
       paddingLG: 20,
     },
