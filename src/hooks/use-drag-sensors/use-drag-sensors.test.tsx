@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDragSensors } from './use-drag-sensors';
 
 const onDragStart = vi.fn<VoidFunction>();
+const onDragEnd = vi.fn<VoidFunction>();
 
 const Card = () => {
   const { setNodeRef, listeners } = useDraggable({ id: 'card' });
@@ -19,7 +20,7 @@ const Card = () => {
 };
 
 const Board = () => (
-  <DndContext sensors={useDragSensors()} onDragStart={onDragStart}>
+  <DndContext sensors={useDragSensors()} onDragStart={onDragStart} onDragEnd={onDragEnd}>
     <Card />
     <DragOverlay dropAnimation={null}>
       <span>Copy</span>
@@ -33,8 +34,8 @@ const renderBoard = () => {
   return screen.getByRole('link', { name: 'Card' });
 };
 
-const press = (card: HTMLElement) => {
-  fireEvent.mouseDown(card, { clientX: 10, clientY: 10 });
+const press = (card: HTMLElement, options: MouseEventInit = {}) => {
+  fireEvent.mouseDown(card, { clientX: 10, clientY: 10, ...options });
 };
 
 const moveTo = async (clientX: number, clientY: number) => {
@@ -81,6 +82,19 @@ describe('useDragSensors', () => {
     expect(await releaseOpens(card)).toBe(true);
   });
 
+  it.each([
+    ['the middle button', { button: 1 }],
+    ['the right button', { button: 2 }],
+    ['Ctrl', { ctrlKey: true }],
+  ])('does not drag with %s', async (_name, options) => {
+    const card = renderBoard();
+    press(card, options);
+    await moveTo(60, 30);
+
+    expect(onDragStart).not.toHaveBeenCalled();
+    await releaseOpens(card);
+  });
+
   it('starts past 3 px with the copy under the pointer, however far the first move goes', async () => {
     const card = renderBoard();
     press(card);
@@ -91,5 +105,30 @@ describe('useDragSensors', () => {
       'translate3d(50px, 20px, 0',
     );
     await releaseOpens(card);
+  });
+
+  it('does not open the card after a drop, and opens it on the next press', async () => {
+    const card = renderBoard();
+    press(card);
+    await moveTo(60, 30);
+    expect(await releaseOpens(card)).toBe(false);
+    expect(onDragEnd).toHaveBeenCalledOnce();
+
+    press(card);
+    expect(await releaseOpens(card)).toBe(true);
+  });
+
+  it('does not open the card when Escape ended the drag before the release', async () => {
+    const card = renderBoard();
+    press(card);
+    await moveTo(60, 30);
+    await act(async () => {
+      fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' });
+      // dnd-kit stops guarding the click 50 ms after the end of a drag.
+      await new Promise((resolve) => setTimeout(resolve, 80));
+    });
+
+    expect(await releaseOpens(card)).toBe(false);
+    expect(onDragEnd).not.toHaveBeenCalled();
   });
 });
