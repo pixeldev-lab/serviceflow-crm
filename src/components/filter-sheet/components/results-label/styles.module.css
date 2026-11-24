@@ -17,25 +17,9 @@ html[data-theme='dark'] .loading .count {
   opacity: 0.9;
 }
 
-.value {
-  display: inline-block;
-  animation: value-in 0.2s ease-out;
-}
-
-@keyframes value-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   /* The delay stays: a quick answer must not flash. */
   .count {
     transition-duration: 0s;
-  }
-
-  .value {
-    animation: none;
   }
 }

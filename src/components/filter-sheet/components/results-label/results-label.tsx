@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { CountingNumber } from './components';
 import styles from './styles.module.css';
 import type { ResultsLabelPropsInterface } from './types';
 
@@ -22,10 +23,7 @@ export const ResultsLabel = (props: ResultsLabelPropsInterface) => {
     <span className={isLoading ? styles.loading : undefined}>
       Show results{' '}
       <span className={styles.count}>
-        {/* A new key per number runs the animation again. */}
-        <span key={shownCount} className={styles.value}>
-          {shownCount}
-        </span>
+        <CountingNumber value={shownCount} />
       </span>
     </span>
   );
