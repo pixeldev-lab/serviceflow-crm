@@ -57,6 +57,13 @@ export const LIGHT_THEME: ThemeConfig = {
     Dropdown: { boxShadowSecondary: POPUP_SHADOW },
     Select: { boxShadowSecondary: POPUP_SHADOW },
     DatePicker: { boxShadowSecondary: POPUP_SHADOW },
+    // Danger buttons get darker: antd's own hover is too light for white text (4.4:1) and for the
+    // text of outlined and text buttons (4.2:1 and 3.6:1).
+    Button: {
+      ...BASE_THEME.components?.Button,
+      colorErrorHover: PALETTE.clay800,
+      colorErrorActive: PALETTE.clay900,
+    },
     Layout: {
       ...BASE_THEME.components?.Layout,
       siderBg: PALETTE.green900,

@@ -40,6 +40,8 @@ export const PALETTE = {
   ochre700: '#865b12',
   ochre100: '#f5ead3',
   ochre200: '#e2c98f',
+  clay900: '#6b2417',
+  clay800: '#8a3824',
   clay700: '#a3432c',
   clay100: '#f6e3dc',
   clay200: '#e3b5a6',
