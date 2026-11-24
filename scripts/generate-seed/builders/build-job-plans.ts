@@ -1,6 +1,10 @@
 import {
   ADD_ON_SERVICE_IDS,
   CANCELLED_SHARE,
+  GROWTH_END_SHARE,
+  GROWTH_START_SHARE,
+  GROWTH_WEEKS,
+  LEVEL_JOBS_WEEKS,
   MAX_JOB_TOTAL_CENTS,
   PAST_WEEKS,
   SEASON_JOBS_SHARE,
@@ -108,6 +112,15 @@ const getWeekWeight = (today: Date, week: number): number => {
 
 const getFirstDay = (week: number): number => (week - PAST_WEEKS - 1) * WORKING_DAYS_PER_WEEK;
 
+/** Share of the weekly revenue in a past week (1 = the oldest): level, then the recent climb. */
+const getGrowthShare = (week: number): number => {
+  const climbedWeeks = Math.max(0, week - (PAST_WEEKS - GROWTH_WEEKS));
+
+  return (
+    GROWTH_START_SHARE + (GROWTH_END_SHARE - GROWTH_START_SHARE) * (climbedWeeks / GROWTH_WEEKS)
+  );
+};
+
 /** Splits `count` jobs over the weeks by weight; the rounding is carried over to the next week. */
 const splitByWeight = (count: number, weights: number[]): number[] => {
   const total = weights.reduce((sum, weight) => sum + weight, 0);
@@ -186,7 +199,9 @@ export const buildJobPlans = (context: JobsContextInterface): JobPlanInterface[]
   const soften = (weight: number, share: number) => 1 + share * (weight / averageWeight - 1);
   const counts = splitByWeight(
     TARGET_COUNTS.jobs - openDays.length,
-    weights.map((weight) => soften(weight, SEASON_JOBS_SHARE)),
+    weights.map((weight, index) =>
+      index >= PAST_WEEKS - LEVEL_JOBS_WEEKS ? 1 : soften(weight, SEASON_JOBS_SHARE),
+    ),
   );
 
   const pastPlans = counts.flatMap((count, index) =>
@@ -195,7 +210,9 @@ export const buildJobPlans = (context: JobsContextInterface): JobPlanInterface[]
       getFirstDay(index + 1),
       count,
       Math.round(
-        WEEK_REVENUE_CENTS * soften(weights[index] ?? averageWeight, SEASON_REVENUE_SHARE),
+        WEEK_REVENUE_CENTS *
+          soften(weights[index] ?? averageWeight, SEASON_REVENUE_SHARE) *
+          getGrowthShare(index + 1),
       ),
     ),
   );

@@ -9,7 +9,7 @@ const UNINVOICED_RECENT_JOBS = 4;
 /** The newest invoices are still drafts. */
 const DRAFT_INVOICES = 2;
 /** Small invoices (before tax) are sometimes left unpaid; a large one would dent its month. */
-const UNPAID_SHARE = 0.22;
+const UNPAID_SHARE = 0.1;
 const UNPAID_MAX_SUBTOTAL_CENTS = 90_000;
 /**
  * Working days from the job to its invoice, and from the invoice to its payment. Wider ranges move

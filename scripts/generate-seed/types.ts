@@ -180,3 +180,36 @@ export interface ClientsResultInterface {
   clients: ClientSeedInterface[];
   properties: PropertySeedInterface[];
 }
+
+/** Jobs and the invoices made from them. */
+export interface WorkInterface {
+  jobs: JobSeedInterface[];
+  invoices: InvoiceSeedInterface[];
+}
+
+export interface WorkContextInterface {
+  today: Date;
+  clients: ClientSeedInterface[];
+  properties: PropertySeedInterface[];
+}
+
+/** Dates of one dashboard visit as day numbers (days since 1970-01-01). */
+export interface DashboardVisitInterface {
+  today: number;
+  dayOfMonth: number;
+  monthStart: number;
+  previousMonthStart: number;
+  previousMonthSameDay: number;
+  /** First days of the full months of the revenue chart, the oldest first. */
+  fullMonthStarts: number[];
+  /** Day number of a working-day offset. */
+  getDay: (offset: number) => number;
+}
+
+/** Growth against the period before (0.1 = +10%); NULL when that period is empty. */
+export interface DashboardGrowthInterface {
+  revenue: number | null;
+  jobValue: number | null;
+  /** The last full month against the average of the months before it. */
+  fullMonth: number | null;
+}

@@ -48,8 +48,43 @@ export const SEASON_REVENUE_SHARE = 0.1;
 /** One job never makes a month on its own. */
 export const MAX_JOB_TOTAL_CENTS = 350_000;
 
+/** Recent weeks with the same number of jobs, so the average job value follows the revenue. */
+export const LEVEL_JOBS_WEEKS = 13;
+
+/**
+ * The revenue climbs over the newest weeks (shares of `WEEK_REVENUE_CENTS`), so the dashboard's
+ * comparisons with the month before show growth.
+ */
+export const GROWTH_WEEKS = 9;
+export const GROWTH_START_SHARE = 0.95;
+export const GROWTH_END_SHARE = 1.15;
+
 /** Random sets of jobs tried per week; the one closest to the weekly revenue is kept. */
 export const WEEK_PLAN_ATTEMPTS = 60;
+
+/** Random work histories tried; the one with the best dashboard comparisons is kept. */
+export const WORK_ATTEMPTS = 150;
+
+/** Dashboard visits that rate a work history: every day of a year from today. */
+export const RATED_VISIT_DAYS = 365;
+
+/** In the first days of a month the revenue comparison has only a few payments. */
+export const RATED_FROM_DAY_OF_MONTH = 5;
+
+/** A growth below the minimum hardly shows, one above the maximum looks made up. */
+export const MIN_GROWTH = 0.03;
+export const MAX_REVENUE_GROWTH = 0.4;
+export const MAX_JOB_VALUE_GROWTH = 0.15;
+
+/** Full months before the last one that it is compared with, as the revenue chart shows them. */
+export const COMPARED_MONTHS = 4;
+
+/** Overdue invoices a visitor finds on the day the template is generated. */
+export const MIN_OVERDUE_INVOICES = 4;
+export const MAX_OVERDUE_INVOICES = 8;
+
+/** Days of the average job value window, as in the Worker's dashboard service. */
+export const AVERAGE_JOB_VALUE_DAYS = 30;
 
 export const CANCELLED_SHARE = 0.07;
 

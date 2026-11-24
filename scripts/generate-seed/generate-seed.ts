@@ -9,9 +9,8 @@ import { dirname } from 'node:path';
 import {
   buildActivities,
   buildClients,
-  buildInvoices,
-  buildJobs,
   buildPropertyPhotos,
+  buildWork,
   getJobPhotos,
   getServiceImage,
 } from './builders/index.ts';
@@ -48,8 +47,7 @@ const TEMPLATE_TABLES = [
 const random = createRandom(RANDOM_SEED);
 const today = getStartOfTodayUtc();
 const { clients, properties } = buildClients(random);
-const jobs = buildJobs({ random, today, clients, properties });
-const invoices = buildInvoices(random, jobs);
+const { jobs, invoices } = buildWork({ today, clients, properties });
 const activities = buildActivities({ clients, jobs, invoices });
 const propertyPhotos = buildPropertyPhotos(clients, properties);
 

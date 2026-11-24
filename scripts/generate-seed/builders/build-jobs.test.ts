@@ -11,8 +11,7 @@ import {
 } from '../constants.ts';
 import { createRandom, getWorkingDate } from '../helpers.ts';
 import { buildClients } from './build-clients.ts';
-import { buildInvoices } from './build-invoices.ts';
-import { buildJobs } from './build-jobs.ts';
+import { buildWork } from './build-work.ts';
 
 interface DatedTotalInterface {
   minute: number | null;
@@ -25,9 +24,8 @@ const SUNDAY = new Date('2026-11-29T00:00:00Z');
 const generate = (today: Date) => {
   const random = createRandom(RANDOM_SEED);
   const { clients, properties } = buildClients(random);
-  const jobs = buildJobs({ random, today, clients, properties });
 
-  return { clients, jobs, invoices: buildInvoices(random, jobs) };
+  return { clients, ...buildWork({ today, clients, properties }) };
 };
 
 /** Totals per working week before today, the newest week first. */
