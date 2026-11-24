@@ -21,6 +21,7 @@
 }
 
 .priority {
+  flex: none;
   color: var(--sf-color-error);
 }
 
@@ -45,4 +46,11 @@
 
 .content :global(.ant-tag) {
   margin: 0;
+}
+
+/* The actions button is always visible there, so in a narrow column the arrow wraps below the time. */
+@media (hover: none) {
+  .time {
+    flex-wrap: wrap;
+  }
 }
