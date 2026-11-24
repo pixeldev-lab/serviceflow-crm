@@ -1,4 +1,5 @@
 .root {
+  container: dashboard-skeleton / inline-size;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -25,15 +26,31 @@
 
 .panel[data-area='trend'],
 .panel[data-area='services'] {
+  grid-row: 1;
   grid-column: span 6;
 }
 
-.panel[data-area='today'] {
+.operations {
+  display: flex;
+  grid-row: 2;
   grid-column: span 8;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .panel[data-area='activity'] {
+  grid-row: 2;
   grid-column: span 4;
+}
+
+@container dashboard-skeleton (max-width: 1020px) {
+  .panel[data-area='trend'] {
+    grid-column: span 5;
+  }
+
+  .panel[data-area='services'] {
+    grid-column: span 7;
+  }
 }
 
 @media (max-width: 1199px) {
@@ -41,7 +58,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .operations,
   .grid .panel {
+    grid-row: auto;
     grid-column: 1 / -1;
   }
 }
@@ -49,7 +68,8 @@
 @media (max-width: 767px) {
   .root,
   .kpis,
-  .grid {
+  .grid,
+  .operations {
     gap: 12px;
   }
 }
