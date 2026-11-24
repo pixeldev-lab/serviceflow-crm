@@ -66,9 +66,14 @@ export const DARK_THEME: ThemeConfig = {
     },
     // The danger seed is light enough for red text on dark surfaces, too light for white text
     // on a solid danger button (3.4:1), so that button gets dark text.
+    // Default buttons take the link colours: antd's own hover and pressed text are 4.5:1 and 2.5:1.
     Button: {
       ...BASE_THEME.components?.Button,
       dangerColor: PALETTE.night950,
+      defaultHoverColor: PALETTE.green300,
+      defaultHoverBorderColor: PALETTE.green300,
+      defaultActiveColor: PALETTE.greenLinkNight,
+      defaultActiveBorderColor: PALETTE.greenLinkNight,
     },
     // Active page number is text; the primary seed is too dark for it on dark surfaces.
     Pagination: {
