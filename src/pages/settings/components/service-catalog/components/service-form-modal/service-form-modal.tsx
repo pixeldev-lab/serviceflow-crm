@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { isApiRequestError, useSaveServiceMutation } from '@/api';
 import { DURATION_OPTIONS } from '@/constants';
 import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
-import { useToast, useUnsavedChangesGuard } from '@/hooks';
+import { useFormChanges, useToast, useUnsavedChangesGuard } from '@/hooks';
 
 import { ServiceCover } from '../service-cover';
 import { CATEGORY_OPTIONS, SERVICE_FIELD_PATHS, SERVICE_RULES } from './constants';
@@ -21,13 +21,20 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
   const toast = useToast();
   const saveMutation = useSaveServiceMutation();
   const [initialValues] = useState(() => toFormValues(service));
-  const [isDirty, setIsDirty] = useState(false);
+  const [isTouched, setIsTouched] = useState(false);
+  const hasChanges = useFormChanges({
+    form,
+    savedValues: service ? initialValues : undefined,
+    schema: serviceInputSchema,
+    toInput: toServiceInput,
+  });
+  const isDirty = service ? hasChanges : isTouched;
   const formId = service ? `service-form-${service.id}` : 'service-form-new';
 
   useUnsavedChangesGuard(isDirty);
 
   const handleValuesChange = () => {
-    setIsDirty(true);
+    setIsTouched(true);
   };
 
   const handleCancel = () => {
@@ -63,7 +70,6 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
     try {
       await saveMutation.mutateAsync({ serviceId: service?.id, input: parsed.data });
       toast.success(service ? 'Service updated.' : 'Service added.');
-      setIsDirty(false);
       onClose();
     } catch (error) {
       if (isApiRequestError(error) && error.fields.length > 0) {
@@ -85,7 +91,12 @@ export const ServiceFormModal = (props: ServiceFormModalPropsInterface) => {
       open
       title={service ? 'Edit service' : 'Add service'}
       okText={service ? 'Save changes' : 'Add service'}
-      okButtonProps={{ htmlType: 'submit', form: formId, loading: saveMutation.isPending }}
+      okButtonProps={{
+        htmlType: 'submit',
+        form: formId,
+        loading: saveMutation.isPending,
+        disabled: service !== null && !hasChanges,
+      }}
       onCancel={handleCancel}
       mask={{ closable: false }}
       width={560}

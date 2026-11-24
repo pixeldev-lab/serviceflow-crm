@@ -103,6 +103,35 @@ describe('ServiceFormModal', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('can be saved only while a value differs from the saved service', async () => {
+    const { user } = renderModal(MOWING_SERVICE);
+    const save = screen.getByRole('button', { name: 'Save changes' });
+
+    expect(save).toBeDisabled();
+
+    await fillField(user, 'Price', '70');
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+
+    // The same price typed another way.
+    await fillField(user, 'Price', '65');
+    await waitFor(() => {
+      expect(save).toBeDisabled();
+    });
+
+    await user.click(screen.getByRole('switch'));
+    await waitFor(() => {
+      expect(save).toBeEnabled();
+    });
+  });
+
+  it('lets a new service be added right away, so empty fields show their errors', () => {
+    renderModal(null);
+
+    expect(screen.getByRole('button', { name: 'Add service' })).toBeEnabled();
+  });
+
   it('closes at once without changes and asks before discarding edits', async () => {
     const { user, onClose } = renderModal(MOWING_SERVICE);
 
