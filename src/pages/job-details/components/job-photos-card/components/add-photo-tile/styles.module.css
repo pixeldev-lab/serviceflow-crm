@@ -18,6 +18,11 @@
     background 0.15s;
 }
 
+.large {
+  min-height: 104px;
+  aspect-ratio: auto;
+}
+
 .tile:hover {
   background: var(--sf-color-primary-bg);
   border-color: var(--sf-color-primary);

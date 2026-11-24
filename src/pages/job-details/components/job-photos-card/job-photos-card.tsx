@@ -13,7 +13,7 @@ import { EmptyState } from '@/components';
 import { focusPageHeading, pluralize } from '@/helpers';
 import { useToast } from '@/hooks';
 
-import { AddPhotoTile, PhotoTile } from './components';
+import { AddPhotoTile, EmptyGroupTile, PhotoTile } from './components';
 import { EMPTY_PENDING, PHOTO_GROUP_LABELS } from './constants';
 import { getPhotoAlt, PhotoPrepareError, preparePhoto } from './helpers';
 import styles from './styles.module.css';
@@ -111,7 +111,7 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
 
   if (isCancelled && photoCount === 0) {
     return (
-      <Card title="Before & after">
+      <Card title="Photos">
         <EmptyState
           illustration="photos"
           title="No photos for this job"
@@ -131,7 +131,8 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
 
   return (
     <Card
-      title="Before & after"
+      title="Photos"
+      className={styles.card}
       extra={
         <Typography.Text type="secondary">
           {photoCount} of {JOB_PHOTO_LIMITS.perJob}
@@ -146,12 +147,24 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
             const label = PHOTO_GROUP_LABELS[group];
             const items = photos[group];
             const addError = getJobPhotoAddError(job.status, group, photos);
+            const isEmpty = items.length === 0 && pending[group] === 0;
+            const isLocked = addError === 'not_started';
             const canAdd = roomLeft > 0 && (addError === null || addError === 'job_full');
 
             return (
               <section key={group} className={styles.group} aria-label={`${label} photos`}>
-                <Typography.Text type="secondary">{label}</Typography.Text>
-                <div className={styles.grid}>
+                <div className={styles.groupHeader}>
+                  <Typography.Text strong>{label}</Typography.Text>
+                  {items.length > 0 && (
+                    <Typography.Text type="secondary" className={styles.count}>
+                      {items.length}
+                      <span className="visually-hidden">
+                        {items.length === 1 ? ' photo' : ' photos'}
+                      </span>
+                    </Typography.Text>
+                  )}
+                </div>
+                <div className={`${styles.grid} ${isEmpty ? styles.gridEmpty : ''}`}>
                   {items.map((photo, index) => (
                     <PhotoTile
                       key={photo.id}
@@ -169,14 +182,25 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
                   {canAdd && (
                     <AddPhotoTile
                       label={`Add ${label.toLowerCase()} photo`}
+                      isLarge={isEmpty}
                       buttonRef={(element) => {
                         addButtonRefs.current[group] = element;
                       }}
                       onFiles={(files) => handleFiles(group, files)}
                     />
                   )}
+                  {isEmpty && !canAdd && (
+                    <EmptyGroupTile
+                      isLocked={isLocked}
+                      text={
+                        isLocked
+                          ? JOB_PHOTO_ADD_ERROR_MESSAGES.not_started
+                          : `No ${label.toLowerCase()} photos`
+                      }
+                    />
+                  )}
                 </div>
-                {addError === 'not_started' && (
+                {isLocked && !isEmpty && (
                   <Typography.Text type="secondary" className={styles.groupNote}>
                     {JOB_PHOTO_ADD_ERROR_MESSAGES.not_started}
                   </Typography.Text>

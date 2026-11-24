@@ -8,7 +8,7 @@ import type { AddPhotoTilePropsInterface } from './types';
 
 /** A tile in the photo grid that opens the file picker (several files at once). */
 export const AddPhotoTile = (props: AddPhotoTilePropsInterface) => {
-  const { label, buttonRef, onFiles } = props;
+  const { label, isLarge, buttonRef, onFiles } = props;
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -26,7 +26,7 @@ export const AddPhotoTile = (props: AddPhotoTilePropsInterface) => {
       <button
         ref={buttonRef}
         type="button"
-        className={styles.tile}
+        className={`${styles.tile} ${isLarge ? styles.large : ''}`}
         aria-label={label}
         onClick={() => inputRef.current?.click()}
       >

@@ -1,0 +1,24 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 104px;
+  padding: 12px 16px;
+  color: var(--sf-color-text-secondary);
+  text-align: center;
+  background: var(--sf-color-fill-quaternary);
+  border-radius: var(--sf-border-radius);
+}
+
+.icon {
+  font-size: 20px;
+}
+
+/* Keeps the hint at two even lines in the half of a card. */
+.text {
+  max-width: 220px;
+  font-size: 13px;
+  text-wrap: balance;
+}

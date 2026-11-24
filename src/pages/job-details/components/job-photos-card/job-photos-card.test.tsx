@@ -134,6 +134,15 @@ describe('JobPhotosCard', () => {
     ).toBeInTheDocument();
   });
 
+  it('keeps the hint under after photos of a job set back to scheduled', () => {
+    renderCard({ status: 'scheduled', photos: { before: [], after: [toPhoto('pho_1')] } });
+
+    expect(
+      screen.getByText('After photos can be added once the job is in progress.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add after photo' })).not.toBeInTheDocument();
+  });
+
   it('offers no upload when the job is full', () => {
     const photos = ['1', '2', '3', '4', '5', '6'].map((id) => toPhoto(`pho_${id}`));
     renderCard({ photos: { before: photos.slice(0, 3), after: photos.slice(3) } });
@@ -142,6 +151,14 @@ describe('JobPhotosCard', () => {
     expect(
       screen.getByText('A job can have up to 6 photos. Delete one to add another.'),
     ).toBeInTheDocument();
+  });
+
+  it('says which group of a cancelled job has no photos', () => {
+    renderCard({ status: 'cancelled', photos: { before: [toPhoto('pho_1')], after: [] } });
+
+    expect(screen.getByText('No after photos')).toBeInTheDocument();
+    expect(screen.queryByText('No before photos')).not.toBeInTheDocument();
+    expect(screen.getByText('Photos cannot be added to a cancelled job.')).toBeInTheDocument();
   });
 
   it('shows the empty state on a cancelled job without photos', () => {
