@@ -10,7 +10,7 @@ export const GETTING_STARTED_STEP_IDS = [
 
 export const GETTING_STARTED_PANEL_STATES = ['open', 'collapsed', 'dismissed'] as const;
 
-/** The key flows of the demo, in the order the checklist and the welcome modal show them. */
+/** The key flows of the demo, in the order the checklist shows them. */
 export const GETTING_STARTED_STEPS: GettingStartedStepInterface[] = [
   {
     id: 'schedule-job',

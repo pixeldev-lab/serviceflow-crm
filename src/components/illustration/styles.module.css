@@ -24,10 +24,6 @@
   stroke-width: 1.5px;
 }
 
-.hero {
-  width: 100%;
-}
-
 .root [data-paint='backdrop'] {
   fill: var(--sf-color-primary-bg);
   stroke: none;

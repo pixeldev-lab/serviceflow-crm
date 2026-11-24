@@ -9,4 +9,3 @@ export { ScheduleDrawing } from './schedule-drawing';
 export { SearchDrawing } from './search-drawing';
 export { ServicesDrawing } from './services-drawing';
 export { TeamDrawing } from './team-drawing';
-export { WelcomeDrawing } from './welcome-drawing';

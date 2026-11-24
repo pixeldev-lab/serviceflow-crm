@@ -11,11 +11,10 @@ export type IllustrationNameType =
   | 'photos'
   | 'team'
   | 'services'
-  | 'not-found'
-  | 'welcome';
+  | 'not-found';
 
-/** `large` for page-level empty states, `compact` for cards, `hero` fills its container. */
-export type IllustrationSizeType = 'large' | 'compact' | 'hero';
+/** `large` for page-level empty states, `compact` for cards. */
+export type IllustrationSizeType = 'large' | 'compact';
 
 export interface IllustrationDefinitionInterface {
   Drawing: ComponentType;

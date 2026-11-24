@@ -10,7 +10,6 @@ import {
   SearchDrawing,
   ServicesDrawing,
   TeamDrawing,
-  WelcomeDrawing,
 } from './components';
 import type { IllustrationDefinitionInterface, IllustrationNameType } from './types';
 
@@ -28,5 +27,4 @@ export const ILLUSTRATIONS: Record<IllustrationNameType, IllustrationDefinitionI
   team: { Drawing: TeamDrawing, viewBox: SPOT_VIEW_BOX },
   services: { Drawing: ServicesDrawing, viewBox: SPOT_VIEW_BOX },
   'not-found': { Drawing: NotFoundDrawing, viewBox: SPOT_VIEW_BOX },
-  welcome: { Drawing: WelcomeDrawing, viewBox: '0 0 320 150' },
 };
