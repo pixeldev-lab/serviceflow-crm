@@ -72,6 +72,7 @@ export const ScheduleAgenda = (props: ScheduleAgendaPropsInterface) => {
                     jobNumber={job.number}
                     status={job.status}
                     hasCrew={Boolean(job.crewId)}
+                    scheduledDate={job.scheduledDate}
                     onScheduleRequest={() => onScheduleRequest(job)}
                   />
                 </span>

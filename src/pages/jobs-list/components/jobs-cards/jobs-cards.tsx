@@ -108,6 +108,7 @@ export const JobsCards = (props: JobsCardsPropsInterface) => {
                         jobNumber={job.number}
                         status={job.status}
                         hasCrew={Boolean(job.crewId)}
+                        scheduledDate={job.scheduledDate}
                         onScheduleRequest={() => onScheduleRequest(job)}
                       />
                     </span>

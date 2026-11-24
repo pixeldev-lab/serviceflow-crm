@@ -1,23 +1,24 @@
 import { ArrowRightOutlined } from '@ant-design/icons';
-import { getJobStatusChangeError, isFinalJobStatus } from '@shared/helpers';
+import { getJobStatusChangeError, isEarlyStart, isFinalJobStatus } from '@shared/helpers';
 import { Button } from 'antd';
 
 import { useChangeJobStatusMutation, useIsJobMoving, useIsJobStatusChanging } from '@/api';
 import { JOB_STATUS_LABELS } from '@/constants';
 import { focusElementIfLost } from '@/helpers';
-import { useConfirmCompletion, useToast } from '@/hooks';
+import { useConfirmCompletion, useConfirmEarlyStart, useToast } from '@/hooks';
 
 import { JOB_NEXT_STEP_ID, NEXT_STEPS } from './constants';
 import type { JobNextStepPropsInterface } from './types';
 
 /**
  * Forward step (Schedule → Start → Complete); applies optimistically. Scheduling asks for a crew
- * first, completing asks to confirm.
+ * first; completing, and starting before the job's day, ask to confirm.
  */
 export const JobNextStep = (props: JobNextStepPropsInterface) => {
   const { job, onScheduleRequest } = props;
   const toast = useToast();
   const confirmCompletion = useConfirmCompletion();
+  const confirmEarlyStart = useConfirmEarlyStart();
   const { mutateAsync } = useChangeJobStatusMutation();
   const isMoving = useIsJobMoving(job.id);
   // Also a change from the status menu beside the title.
@@ -36,6 +37,15 @@ export const JobNextStep = (props: JobNextStepPropsInterface) => {
     }
 
     if (isFinalJobStatus(step.status) && !(await confirmCompletion({ jobNumber: job.number }))) {
+      focusElementIfLost(JOB_NEXT_STEP_ID);
+
+      return;
+    }
+
+    if (
+      isEarlyStart(step.status, job.scheduledDate) &&
+      !(await confirmEarlyStart({ jobNumber: job.number, scheduledDate: job.scheduledDate }))
+    ) {
       focusElementIfLost(JOB_NEXT_STEP_ID);
 
       return;

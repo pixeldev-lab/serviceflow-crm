@@ -9,6 +9,7 @@ import { ErrorState, JobStatusTag, ScheduleJobModal } from '@/components';
 import { JOB_STATUS_LABELS } from '@/constants';
 import {
   useConfirmCompletion,
+  useConfirmEarlyStart,
   useDragSensors,
   useFitHeight,
   useScheduleJob,
@@ -38,6 +39,7 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
   const { filters, emptyState } = props;
   const toast = useToast();
   const confirmCompletion = useConfirmCompletion();
+  const confirmEarlyStart = useConfirmEarlyStart();
   const columns = useJobsBoardQuery(filters);
   const { mutateAsync: changeStatus } = useChangeJobStatusMutation();
   const scheduleJob = useScheduleJob();
@@ -85,8 +87,18 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
       case 'choose_crew':
         scheduleJob.requestSchedule(job);
         break;
-      case 'confirm':
+      case 'confirm_completion':
         void confirmCompletion({ jobNumber: job.number }).then((isConfirmed) => {
+          if (isConfirmed) {
+            saveStatus(job, status);
+          }
+        });
+        break;
+      case 'confirm_start':
+        void confirmEarlyStart({
+          jobNumber: job.number,
+          scheduledDate: job.scheduledDate,
+        }).then((isConfirmed) => {
           if (isConfirmed) {
             saveStatus(job, status);
           }

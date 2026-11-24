@@ -1,10 +1,10 @@
-import { getJobStatusChangeError, isFinalJobStatus } from '@shared/helpers';
+import { getJobStatusChangeError, isEarlyStart, isFinalJobStatus } from '@shared/helpers';
 import type { JobStatusType } from '@shared/types';
 
 import { useChangeJobStatusMutation } from '@/api';
 import { JOB_STATUS_LABELS } from '@/constants';
 import { focusElementIfLost } from '@/helpers';
-import { useConfirmCompletion, useToast } from '@/hooks';
+import { useConfirmCompletion, useConfirmEarlyStart, useToast } from '@/hooks';
 
 import { JobStatusTag } from '../job-status-tag';
 import { StatusMenuButton, type StatusMenuClickHandlerType } from '../status-menu-button';
@@ -12,13 +12,15 @@ import { getJobStatusControlId, getStatusMenuItems } from './helpers';
 import type { JobStatusControlPropsInterface } from './types';
 
 /**
- * Status tag that opens the allowed status changes; the change shows at once. A final one asks
- * first.
+ * Status tag that opens the allowed status changes; the change shows at once. A final one
+ * and a start before the job's day ask first.
  */
 export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
-  const { jobId, jobNumber, status, hasCrew, onScheduleRequest, onStatusChange } = props;
+  const { jobId, jobNumber, status, hasCrew, scheduledDate, onScheduleRequest, onStatusChange } =
+    props;
   const toast = useToast();
   const confirmCompletion = useConfirmCompletion();
+  const confirmEarlyStart = useConfirmEarlyStart();
   const { mutateAsync } = useChangeJobStatusMutation();
   const items = getStatusMenuItems(status, hasCrew);
 
@@ -35,8 +37,12 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
       .finally(() => focusElementIfLost(getJobStatusControlId(jobId)));
   };
 
-  const requestCompletion = async (next: JobStatusType) => {
-    if (await confirmCompletion({ jobNumber })) {
+  const requestChange = async (next: JobStatusType) => {
+    const isConfirmed = isFinalJobStatus(next)
+      ? await confirmCompletion({ jobNumber })
+      : await confirmEarlyStart({ jobNumber, scheduledDate });
+
+    if (isConfirmed) {
       changeStatus(next);
     } else {
       // The closed menu held the focus before the dialog.
@@ -48,17 +54,17 @@ export const JobStatusControl = (props: JobStatusControlPropsInterface) => {
     domEvent.stopPropagation();
     const next = key as JobStatusType;
     const needsCrew = getJobStatusChangeError(status, next, hasCrew) === 'needs_crew';
-    const isFinal = isFinalJobStatus(next);
+    const asksFirst = isFinalJobStatus(next) || isEarlyStart(next, scheduledDate);
 
-    if (needsCrew || isFinal) {
+    if (needsCrew || asksFirst) {
       // The same key press would also activate the button the opened dialog focuses.
       domEvent.preventDefault();
     }
 
     if (needsCrew) {
       onScheduleRequest();
-    } else if (isFinal) {
-      void requestCompletion(next);
+    } else if (asksFirst) {
+      void requestChange(next);
     } else {
       changeStatus(next);
     }

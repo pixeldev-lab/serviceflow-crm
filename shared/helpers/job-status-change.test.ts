@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { JOB_STATUSES } from '../constants/index.ts';
-import { getJobStatusChangeError, isFinalJobStatus } from './job-status-change.ts';
+import { getJobStatusChangeError, isEarlyStart, isFinalJobStatus } from './job-status-change.ts';
 
 describe('getJobStatusChangeError', () => {
   it('allows the transitions of the job lifecycle', () => {
@@ -32,5 +32,14 @@ describe('getJobStatusChangeError', () => {
 describe('isFinalJobStatus', () => {
   it('is true only for completed jobs', () => {
     expect(JOB_STATUSES.filter(isFinalJobStatus)).toEqual(['completed']);
+  });
+});
+
+describe('isEarlyStart', () => {
+  it('is true only for starting a job before its day', () => {
+    expect(isEarlyStart('in_progress', '2026-12-05', '2026-12-04')).toBe(true);
+    expect(isEarlyStart('in_progress', '2026-12-05', '2026-12-05')).toBe(false);
+    expect(isEarlyStart('in_progress', '2026-12-05', '2026-12-06')).toBe(false);
+    expect(isEarlyStart('cancelled', '2026-12-05', '2026-12-04')).toBe(false);
   });
 });

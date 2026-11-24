@@ -12,6 +12,7 @@ export { getJobPhotoAddError, isUploadedPhoto } from './job-photos.ts';
 export { getJobMoveError, getMovedJobStatus } from './job-move.ts';
 export {
   getJobStatusChangeError,
+  isEarlyStart,
   isFinalJobStatus,
   type JobStatusChangeErrorType,
 } from './job-status-change.ts';

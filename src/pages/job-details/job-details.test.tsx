@@ -282,6 +282,40 @@ describe('JobDetailsPage: invoice card', () => {
   });
 });
 
+describe('JobDetailsPage: starting a job ahead of its day', () => {
+  const createFutureDetails = (): JobDetailsInterface => {
+    const details = createDetails('scheduled');
+
+    return { ...details, job: { ...details.job, scheduledDate: '2999-12-31' } };
+  };
+
+  it('asks first and keeps the job scheduled when declined', async () => {
+    const api = stubApi({ 'GET /api/jobs/:id': createFutureDetails });
+    const { user } = renderJobDetails();
+
+    await user.click(await screen.findByRole('button', { name: /Start job/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('It is scheduled for Dec 31, 2999.');
+    await user.click(within(dialog).getByRole('button', { name: 'Keep scheduled' }));
+
+    expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(0);
+  });
+
+  it('starts the job once when confirmed', async () => {
+    const api = stubApi({
+      'GET /api/jobs/:id': createFutureDetails,
+      'PATCH /api/jobs/:id/status': () => createDetails('in_progress'),
+    });
+    const { user } = renderJobDetails();
+
+    await user.click(await screen.findByRole('button', { name: /Start job/ }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Start job' }));
+
+    await waitFor(() => expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(1));
+  });
+});
+
 describe('JobDetailsPage: photos', () => {
   afterEach(() => {
     vi.unstubAllGlobals();

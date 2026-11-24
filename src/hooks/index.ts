@@ -7,6 +7,7 @@ export {
 export { useCanHover } from './use-can-hover';
 export { useChartPalette } from './use-chart-palette';
 export { useConfirmCompletion } from './use-confirm-completion';
+export { useConfirmEarlyStart } from './use-confirm-early-start';
 export {
   type ScheduleOverlapInterface,
   useConfirmScheduleOverlap,

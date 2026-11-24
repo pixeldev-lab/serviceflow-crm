@@ -52,7 +52,18 @@ test('cards on the board change their status where it is allowed', async ({ page
   // Allowed: the status changes at once and is saved.
   const saved = page.waitForResponse((response) => response.url().endsWith('/status'));
   await dragCard(page, scheduledNumber, 'Scheduled', 'In progress');
-  await expect(cardOf(page, 'In progress', scheduledNumber)).toBeVisible();
+  // Demo jobs are relative to today: a job of a later day asks before it starts.
+  const started = cardOf(page, 'In progress', scheduledNumber);
+  const startEarly = page
+    .getByRole('dialog', { name: `Start job ${scheduledNumber} early?` })
+    .getByRole('button', { name: 'Start job' });
+  await expect(started.or(startEarly)).toBeVisible();
+
+  if (await startEarly.isVisible()) {
+    await startEarly.click();
+  }
+
+  await expect(started).toBeVisible();
   await saved;
 
   // A new job has no crew: the board asks for one first.

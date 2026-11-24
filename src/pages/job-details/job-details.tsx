@@ -99,6 +99,7 @@ export const JobDetailsPage = () => {
               jobNumber={job.number}
               status={job.status}
               hasCrew={Boolean(job.crewId)}
+              scheduledDate={job.scheduledDate}
               onScheduleRequest={handleMenuScheduleRequest}
             />
           </span>

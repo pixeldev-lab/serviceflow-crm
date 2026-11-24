@@ -5,7 +5,7 @@ import { createJobListItem } from '@/testing';
 import { canDrag, getBlockedMessage, getDropAction } from './helpers';
 
 const newJob = createJobListItem({ status: 'new', crewId: null });
-const scheduledJob = createJobListItem({ status: 'scheduled' });
+const scheduledJob = createJobListItem({ status: 'scheduled', scheduledDate: '2020-01-06' });
 const startedJob = createJobListItem({ status: 'in_progress' });
 const cancelledJob = createJobListItem({ status: 'cancelled' });
 
@@ -20,7 +20,14 @@ describe('getDropAction', () => {
   });
 
   it('asks to confirm Completed, which is final', () => {
-    expect(getDropAction(startedJob, 'completed')).toBe('confirm');
+    expect(getDropAction(startedJob, 'completed')).toBe('confirm_completion');
+  });
+
+  it('asks to confirm a start before the job’s day', () => {
+    const futureJob = createJobListItem({ status: 'scheduled', scheduledDate: '2999-12-31' });
+
+    expect(getDropAction(futureJob, 'in_progress')).toBe('confirm_start');
+    expect(getDropAction(futureJob, 'cancelled')).toBe('change');
   });
 
   it('changes the other allowed statuses right away', () => {

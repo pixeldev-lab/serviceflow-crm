@@ -27,4 +27,5 @@ export interface BoardColumnDataInterface {
  * What a drop on a column does: nothing (its own column), explains why it is not allowed, asks
  * for a crew first, asks to confirm a final status, or changes the status right away.
  */
-export type DropActionType = 'none' | 'blocked' | 'choose_crew' | 'confirm' | 'change';
+export type DropActionType =
+  'none' | 'blocked' | 'choose_crew' | 'confirm_completion' | 'confirm_start' | 'change';

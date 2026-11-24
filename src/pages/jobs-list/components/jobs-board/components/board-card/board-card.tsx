@@ -60,6 +60,7 @@ export const BoardCard = (props: BoardCardPropsInterface) => {
             jobNumber={job.number}
             status={job.status}
             hasCrew={Boolean(job.crewId)}
+            scheduledDate={job.scheduledDate}
             onScheduleRequest={() => onScheduleRequest(job)}
             onStatusChange={(status) => onStatusChange(job, status)}
           />

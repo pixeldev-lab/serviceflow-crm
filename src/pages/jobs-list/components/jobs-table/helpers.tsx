@@ -123,6 +123,7 @@ export const getJobColumns = (
         jobNumber={job.number}
         status={job.status}
         hasCrew={Boolean(job.crewId)}
+        scheduledDate={job.scheduledDate}
         onScheduleRequest={() => onScheduleRequest(job)}
       />
     ),

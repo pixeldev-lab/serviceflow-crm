@@ -7,6 +7,9 @@ import { renderPage, stubApi } from '@/testing';
 
 import { JobStatusControl } from './job-status-control';
 
+const PAST_DATE = '2020-01-06';
+const FUTURE_DATE = '2999-12-31';
+
 const onScheduleRequest = vi.fn<VoidFunction>();
 
 const renderControl = (control: ReactElement) => {
@@ -23,6 +26,7 @@ describe('JobStatusControl', () => {
         jobNumber={1181}
         status="new"
         hasCrew={false}
+        scheduledDate={PAST_DATE}
         onScheduleRequest={onScheduleRequest}
       />,
     );
@@ -44,6 +48,7 @@ describe('JobStatusControl', () => {
         jobNumber={1181}
         status="new"
         hasCrew={false}
+        scheduledDate={PAST_DATE}
         onScheduleRequest={onScheduleRequest}
       />,
       { path: '/', url: '/' },
@@ -63,6 +68,7 @@ describe('JobStatusControl', () => {
         jobNumber={1181}
         status="completed"
         hasCrew
+        scheduledDate={PAST_DATE}
         onScheduleRequest={onScheduleRequest}
       />,
     );
@@ -85,6 +91,7 @@ describe('JobStatusControl', () => {
               jobNumber={1181}
               status="scheduled"
               hasCrew
+              scheduledDate={PAST_DATE}
               onScheduleRequest={onScheduleRequest}
             />
           )}
@@ -125,6 +132,7 @@ describe('JobStatusControl', () => {
             jobNumber={1181}
             status={status}
             hasCrew
+            scheduledDate={PAST_DATE}
             onScheduleRequest={onScheduleRequest}
             onStatusChange={() => setStatus('completed')}
           />
@@ -152,6 +160,7 @@ describe('JobStatusControl', () => {
         jobNumber={1181}
         status="in_progress"
         hasCrew
+        scheduledDate={PAST_DATE}
         onScheduleRequest={onScheduleRequest}
         onStatusChange={onStatusChange}
       />,
@@ -181,6 +190,7 @@ describe('JobStatusControl', () => {
         jobNumber={1181}
         status="in_progress"
         hasCrew
+        scheduledDate={PAST_DATE}
         onScheduleRequest={onScheduleRequest}
         onStatusChange={onStatusChange}
       />,
@@ -196,6 +206,34 @@ describe('JobStatusControl', () => {
     expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(1);
   });
 
+  it('asks before starting a job ahead of its day and sends nothing when declined', async () => {
+    const onStatusChange = vi.fn();
+    const api = stubApi({ 'PATCH /api/jobs/:id/status': () => ({ job: { id: 'job_1' } }) });
+    const { user } = renderPage(
+      <JobStatusControl
+        jobId="job_1"
+        jobNumber={1181}
+        status="scheduled"
+        hasCrew
+        scheduledDate={FUTURE_DATE}
+        onScheduleRequest={onScheduleRequest}
+        onStatusChange={onStatusChange}
+      />,
+      { path: '/', url: '/' },
+    );
+
+    await user.click(screen.getByRole('button', { name: /^Status: Scheduled/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as In progress' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Start job #1181 early?');
+    expect(dialog).toHaveTextContent('It is scheduled for Dec 31, 2999.');
+    await user.click(within(dialog).getByRole('button', { name: 'Keep scheduled' }));
+
+    expect(onStatusChange).not.toHaveBeenCalled();
+    expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(0);
+  });
+
   it('does not ask for a status that can be changed back', async () => {
     const api = stubApi({ 'PATCH /api/jobs/:id/status': () => ({ job: { id: 'job_1' } }) });
     const { user } = renderPage(
@@ -204,6 +242,7 @@ describe('JobStatusControl', () => {
         jobNumber={1181}
         status="scheduled"
         hasCrew
+        scheduledDate={PAST_DATE}
         onScheduleRequest={onScheduleRequest}
       />,
       { path: '/', url: '/' },
@@ -223,6 +262,7 @@ describe('JobStatusControl', () => {
         jobNumber={1181}
         status="scheduled"
         hasCrew
+        scheduledDate={PAST_DATE}
         onScheduleRequest={onScheduleRequest}
       />,
     );
@@ -241,6 +281,7 @@ describe('JobStatusControl', () => {
         jobNumber={1181}
         status="scheduled"
         hasCrew
+        scheduledDate={PAST_DATE}
         onScheduleRequest={onScheduleRequest}
       />,
     );
