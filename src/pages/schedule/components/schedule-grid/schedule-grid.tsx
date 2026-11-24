@@ -13,7 +13,13 @@ import { useDragSensors, useToast } from '@/hooks';
 import { formatDayLabel, formatDayNumber, formatWeekday } from '../../helpers';
 import { ScheduleCell, ScheduleJobCardContent } from './components';
 import { DRAG_INSTRUCTIONS } from './constants';
-import { DRAG_ANNOUNCEMENTS, getCellData, getDraggedJob, getScheduleRows } from './helpers';
+import {
+  DRAG_ANNOUNCEMENTS,
+  getCellData,
+  getDraggedJob,
+  getNarrowDates,
+  getScheduleRows,
+} from './helpers';
 import styles from './styles.module.css';
 import type { ScheduleGridPropsInterface } from './types';
 
@@ -27,6 +33,7 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
   const [draggedJob, setDraggedJob] = useState<JobListItemInterface | null>(null);
   const sensors = useDragSensors();
   const dates = getWeekDates(schedule.weekStart);
+  const narrowDates = getNarrowDates(schedule, today);
   const rows = getScheduleRows(schedule);
 
   const handleDragStart = ({ active }: DragStartEvent) => {
@@ -73,11 +80,18 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
         className={`${styles.scroller} ${isFetching ? styles.fetching : ''}`}
         aria-busy={isFetching}
       >
-        <table className={styles.table} aria-label="Jobs by crew and day">
+        <table
+          className={styles.table}
+          data-narrow-days={narrowDates.length}
+          aria-label="Jobs by crew and day"
+        >
           <colgroup>
             <col className={styles.crewColumn} />
             {dates.map((date) => (
-              <col key={date} />
+              <col
+                key={date}
+                className={narrowDates.includes(date) ? styles.narrowColumn : undefined}
+              />
             ))}
           </colgroup>
           <thead>
@@ -87,12 +101,13 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
               </th>
               {dates.map((date) => {
                 const isToday = date === today;
+                const isNarrow = narrowDates.includes(date);
 
                 return (
                   <th
                     key={date}
                     scope="col"
-                    className={`${styles.dayHeader} ${isToday ? styles.today : ''}`}
+                    className={`${styles.dayHeader} ${isToday ? styles.today : ''} ${isNarrow ? styles.narrowDay : ''}`}
                     aria-label={`${formatDayLabel(date)}${isToday ? ', today' : ''}`}
                   >
                     <span className={styles.weekday}>{formatWeekday(date)}</span>

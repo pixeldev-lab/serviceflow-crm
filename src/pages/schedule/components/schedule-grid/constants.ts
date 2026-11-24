@@ -6,6 +6,9 @@ export const LATEST_SLOT_START = '18:00';
 
 export const SLOT_STEP_MINUTES = 15;
 
+/** Index of Saturday in a week that starts on Monday. */
+export const WEEKEND_START_INDEX = 5;
+
 export const UNASSIGNED_CELL_KEY = 'unassigned';
 
 export const DRAG_INSTRUCTIONS =

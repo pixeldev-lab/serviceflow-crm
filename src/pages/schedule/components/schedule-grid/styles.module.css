@@ -12,14 +12,26 @@
 
 .table {
   width: 100%;
-  min-width: 920px;
+  min-width: 904px;
   table-layout: fixed;
   border-spacing: 0;
   border-collapse: separate;
 }
 
+.table[data-narrow-days='1'] {
+  min-width: 848px;
+}
+
+.table[data-narrow-days='2'] {
+  min-width: 792px;
+}
+
 .crew-column {
-  width: 132px;
+  width: 120px;
+}
+
+.narrow-column {
+  width: 56px;
 }
 
 .table th,
@@ -40,7 +52,7 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  padding: 10px 12px;
+  padding: 8px 8px 8px 12px;
   text-align: left;
   vertical-align: top;
   background: var(--sf-color-bg-container);
@@ -50,7 +62,7 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--sf-color-text-secondary);
-  vertical-align: bottom;
+  vertical-align: middle;
 }
 
 .crew {
@@ -72,6 +84,10 @@
   text-align: left;
   white-space: nowrap;
   background: var(--sf-color-bg-container);
+}
+
+.narrow-day {
+  padding-inline: 4px;
 }
 
 .weekday {
@@ -96,6 +112,10 @@
 .today .weekday {
   font-weight: 600;
   color: var(--sf-color-primary-text);
+}
+
+.narrow-day .weekday {
+  margin-right: 3px;
 }
 
 /* Today's date sits in a filled circle, like in calendar apps. */

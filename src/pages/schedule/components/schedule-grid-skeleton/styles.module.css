@@ -1,6 +1,7 @@
+/* Same columns as a week without weekend jobs. */
 .root {
   display: grid;
-  grid-template-columns: 132px repeat(7, minmax(0, 1fr));
+  grid-template-columns: 120px repeat(5, minmax(0, 1fr)) repeat(2, 56px);
   gap: 1px;
   overflow: hidden;
   background: var(--sf-color-border-secondary);
@@ -9,11 +10,17 @@
 }
 
 .cell {
+  min-width: 0;
   min-height: 112px;
-  padding: 10px;
+  padding: 10px 8px;
+  overflow: hidden;
   background: var(--sf-color-bg-container);
 }
 
 .cell:nth-child(-n + 8) {
   min-height: 0;
+}
+
+.cell :global(.ant-skeleton.ant-skeleton-element .ant-skeleton-button) {
+  min-width: 0;
 }
