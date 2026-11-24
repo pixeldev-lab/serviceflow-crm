@@ -17,7 +17,7 @@ test('resetting demo data brings back the original workspace', async ({ page }) 
   await expect(sidebarLogo).toContainText(DEMO_COMPANY);
   await companyName.fill(CHANGED_COMPANY);
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Save changes' })).toBeHidden();
   await expect(sidebarLogo).toContainText(CHANGED_COMPANY);
   await page.reload();
   await expect(companyName).toHaveValue(CHANGED_COMPANY);

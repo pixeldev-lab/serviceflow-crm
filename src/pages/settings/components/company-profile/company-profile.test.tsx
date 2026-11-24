@@ -33,6 +33,46 @@ describe('CompanyProfile', () => {
     await waitFor(() => {
       expect(name).toHaveValue('GreenLeaf Landscaping');
     });
-    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+  });
+
+  it('shows the buttons only while a value differs from the saved one', async () => {
+    stubApi({ 'GET /api/company': () => COMPANY });
+
+    const { user } = renderPage(<CompanyProfile />, { path: '/settings', url: '/settings' });
+    const name = await screen.findByRole('textbox', { name: 'Company name' });
+
+    expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
+
+    await user.type(name, 's');
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled();
+
+    // Typed back by hand.
+    await user.type(name, '{Backspace}');
+    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+
+    await user.type(name, 's');
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+
+    // Discarding mounts the fields again.
+    expect(screen.getByRole('textbox', { name: 'Company name' })).toHaveValue(COMPANY.name);
+    expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
+  });
+
+  it('hides the buttons after saving', async () => {
+    const saved = { ...COMPANY, name: 'Bluebonnet Lawn Care' };
+
+    stubApi({ 'GET /api/company': () => COMPANY, 'PUT /api/company': () => saved });
+
+    const { user } = renderPage(<CompanyProfile />, { path: '/settings', url: '/settings' });
+    const name = await screen.findByRole('textbox', { name: 'Company name' });
+
+    await user.clear(name);
+    await user.type(name, saved.name);
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('Company profile saved.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+    expect(name).toHaveValue(saved.name);
   });
 });

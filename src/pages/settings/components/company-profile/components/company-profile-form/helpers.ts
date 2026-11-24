@@ -23,3 +23,12 @@ export const toCompanyInput = (values: CompanyFormValuesInterface): Record<strin
 
   return { ...rest, taxRateBps: parsedRate.success ? parsedRate.data : taxRate };
 };
+
+/** Whether the form differs from the saved profile; typing a value back counts as unchanged. */
+export const hasChanges = (
+  values: CompanyFormValuesInterface,
+  saved: CompanyFormValuesInterface,
+): boolean =>
+  (Object.keys(saved) as (keyof CompanyFormValuesInterface)[]).some(
+    (field) => values[field] !== saved[field],
+  );

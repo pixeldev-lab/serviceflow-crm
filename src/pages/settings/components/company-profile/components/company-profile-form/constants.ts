@@ -17,3 +17,6 @@ export const COMPANY_RULES = {
 
 /** The API field `taxRateBps` is typed as `taxRate` (percent) in the form. */
 export const COMPANY_FIELD_PATHS = { taxRateBps: 'taxRate' };
+
+/** Shown only while the form has changes; the focus leaves with it. */
+export const SAVE_BUTTON_ID = 'company-profile-save';

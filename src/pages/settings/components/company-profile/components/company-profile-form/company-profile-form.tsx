@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 
 import { isApiRequestError, useSaveCompanyMutation } from '@/api';
 import { PAYMENT_TERMS_OPTIONS } from '@/constants';
-import { showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
+import { focusElementIfLost, showFormErrors, toFormFieldErrors, toZodFieldErrors } from '@/helpers';
 import { useToast, useUnsavedChangesGuard } from '@/hooks';
 
-import { COMPANY_FIELD_PATHS, COMPANY_RULES } from './constants';
-import { toCompanyInput, toFormValues } from './helpers';
+import { COMPANY_FIELD_PATHS, COMPANY_RULES, SAVE_BUTTON_ID } from './constants';
+import { hasChanges, toCompanyInput, toFormValues } from './helpers';
 import styles from './styles.module.css';
 import type { CompanyFormValuesInterface, CompanyProfileFormPropsInterface } from './types';
 
@@ -36,13 +36,15 @@ export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
   useUnsavedChangesGuard(isDirty);
 
   const handleValuesChange = () => {
-    setIsDirty(true);
+    setIsDirty(hasChanges(form.getFieldsValue(true), savedValues));
   };
 
   const handleDiscard = () => {
     form.resetFields();
     form.setFieldsValue(savedValues);
     setIsDirty(false);
+    // The buttons leave with the changes: the focus goes to the page heading.
+    focusElementIfLost(SAVE_BUTTON_ID);
   };
 
   const handleFinish = async () => {
@@ -66,6 +68,7 @@ export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
       setSavedValues(values);
       setIsDirty(false);
       toast.success('Company profile saved.');
+      focusElementIfLost(SAVE_BUTTON_ID);
     } catch (error) {
       if (isApiRequestError(error) && error.fields.length > 0) {
         showFormErrors(
@@ -136,19 +139,21 @@ export const CompanyProfileForm = (props: CompanyProfileFormPropsInterface) => {
         <Typography.Text type="secondary" className={styles.note}>
           Shown on every invoice. Existing invoices keep their tax and due dates.
         </Typography.Text>
-        <div className={styles.actions}>
-          <Button onClick={handleDiscard} disabled={!isDirty || saveMutation.isPending}>
-            Discard
-          </Button>
-          <Button
-            type="primary"
-            htmlType="submit"
-            loading={saveMutation.isPending}
-            disabled={!isDirty}
-          >
-            Save changes
-          </Button>
-        </div>
+        {isDirty && (
+          <div className={styles.actions}>
+            <Button onClick={handleDiscard} disabled={saveMutation.isPending}>
+              Discard
+            </Button>
+            <Button
+              id={SAVE_BUTTON_ID}
+              type="primary"
+              htmlType="submit"
+              loading={saveMutation.isPending}
+            >
+              Save changes
+            </Button>
+          </div>
+        )}
       </div>
     </Form>
   );
