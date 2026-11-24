@@ -24,6 +24,8 @@ test('filtered jobs survive a shared link and take a bulk crew assignment', asyn
   await chooseSelectOption(page, 'Status', 'New');
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/[?&]status=new(&|$)/);
+  // A list that is still loading has no rows, so the check below alone would pass too early.
+  await expect(jobRows(page).first()).toBeVisible();
   await expect(jobRows(page).getByRole('button', { name: /^Status: (?!New)/ })).toHaveCount(0);
 
   const numbers = await readJobNumbers(page);
