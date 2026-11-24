@@ -319,6 +319,7 @@ describe('JobDetailsPage: starting a job ahead of its day', () => {
 describe('JobDetailsPage: photos', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('does not show an upload of one job on another', async () => {
@@ -348,5 +349,49 @@ describe('JobDetailsPage: photos', () => {
 
     await screen.findByRole('region', { name: 'Before photos' });
     expect(screen.queryByText('Uploading…')).not.toBeInTheDocument();
+  });
+
+  it('uploads one photo at a time after the page was left and opened again', async () => {
+    const firstSaved = createDeferred<JobDetailsInterface>();
+    const bitmap = { width: 4, height: 3, close: () => undefined };
+    vi.stubGlobal('createImageBitmap', () => Promise.resolve(bitmap));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: () => undefined,
+    } as unknown as RenderingContext);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done, type) => {
+      done(new Blob(['x'], { type }));
+    });
+
+    const details = createDetails('in_progress');
+    const api = stubApi({
+      'GET /api/jobs/:id': ({ pathParams }) => ({
+        ...details,
+        job: { ...details.job, id: pathParams.id },
+      }),
+      'POST /api/jobs/:id/photos': () => firstSaved.promise,
+    });
+    const { user, router } = renderJobDetails();
+    const uploadPhoto = async () => {
+      const group = await screen.findByRole('region', { name: 'Before photos' });
+      const input = group.querySelector<HTMLInputElement>('input[type="file"]');
+      await user.upload(
+        input as HTMLInputElement,
+        new File(['x'], 'a.jpg', { type: 'image/jpeg' }),
+      );
+    };
+    const getUploads = () => api.find('POST', '/api/jobs/job_1/photos');
+
+    await uploadPhoto();
+    await waitFor(() => expect(getUploads()).toHaveLength(1));
+    await act(() => router.navigate('/jobs/job_2'));
+    await screen.findByRole('region', { name: 'Before photos' });
+    await act(() => router.navigate('/jobs/job_1'));
+    await uploadPhoto();
+    // Long enough for a second request to leave if nothing held it.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+    expect(getUploads()).toHaveLength(1);
+
+    firstSaved.resolve(details);
+    await waitFor(() => expect(getUploads()).toHaveLength(2));
   });
 });

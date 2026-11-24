@@ -23,6 +23,9 @@ export const useAddJobPhotoMutation = (jobId: string) => {
 
   return useMutation({
     mutationFn: (upload: JobPhotoUploadInterface) => addJobPhoto(jobId, upload),
+    // One after another per job, also when the page was left and opened again during an upload:
+    // the server refuses a change made from stale photos.
+    scope: { id: `job-photos-${jobId}` },
     onSuccess: onSaved,
   });
 };
