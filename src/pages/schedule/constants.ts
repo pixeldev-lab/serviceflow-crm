@@ -19,3 +19,6 @@ export const DAY_LABEL_FORMAT = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: UTC,
 });
+
+/** Smallest grid; in shorter windows the page scrolls instead. */
+export const MIN_GRID_HEIGHT = 320;

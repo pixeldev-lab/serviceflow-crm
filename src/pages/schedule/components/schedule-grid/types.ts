@@ -1,3 +1,4 @@
+import type { CollisionDetection } from '@dnd-kit/core';
 import type { JobListItemInterface, ScheduleInterface } from '@shared/types';
 
 import type { JobHandlerType, MoveJobHandlerType } from '../../types';
@@ -30,3 +31,5 @@ export interface ScheduleCellDataInterface {
   date: string;
   label: string;
 }
+
+export type PointerCoordinatesType = Parameters<CollisionDetection>[0]['pointerCoordinates'];

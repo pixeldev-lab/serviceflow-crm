@@ -31,6 +31,7 @@ export {
   type ScheduleJobInterface,
   useScheduleJob,
 } from './use-schedule-job';
+export { useScrollMemory } from './use-scroll-memory';
 export { useSubmitClient } from './use-submit-client';
 export { useThemeMode } from './use-theme-mode';
 export { useToast } from './use-toast';

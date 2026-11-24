@@ -1,6 +1,11 @@
-/* The grid scrolls sideways inside its frame; the crew column stays in place. */
+/* The grid scrolls inside its frame, which ends at the bottom of the window; the days and the
+   crews stay in place, and a focused card never hides under them. */
 .scroller {
-  overflow-x: auto;
+  --day-header-height: 43px;
+  --crew-column-width: 120px;
+
+  overflow: auto;
+  scroll-padding: calc(var(--day-header-height) + 1px) 0 0 var(--crew-column-width);
   border: 1px solid var(--sf-color-border-secondary);
   border-radius: var(--sf-border-radius-lg);
   transition: opacity 0.2s;
@@ -27,7 +32,7 @@
 }
 
 .crew-column {
-  width: 120px;
+  width: var(--crew-column-width);
 }
 
 .narrow-column {
@@ -58,6 +63,16 @@
   background: var(--sf-color-bg-container);
 }
 
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.table thead .corner {
+  z-index: 3;
+}
+
 .corner {
   font-size: 12px;
   font-weight: 500;
@@ -65,7 +80,10 @@
   vertical-align: middle;
 }
 
+/* The name stays in view while the jobs of a tall row scroll. */
 .crew {
+  position: sticky;
+  top: calc(var(--day-header-height) + 8px);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -139,4 +157,11 @@
   border: 1px solid var(--sf-color-primary);
   border-radius: var(--sf-border-radius);
   box-shadow: var(--sf-box-shadow-secondary);
+}
+
+@media print {
+  .scroller {
+    max-height: none !important;
+    overflow: visible;
+  }
 }

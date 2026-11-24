@@ -12,6 +12,7 @@ import {
 } from './constants';
 import type {
   DraggedJobDataInterface,
+  PointerCoordinatesType,
   ScheduleCellDataInterface,
   ScheduleRowInterface,
 } from './types';
@@ -65,6 +66,31 @@ export const getSlotStartTime = (jobs: JobListItemInterface[]): string => {
 
 export const getCellId = (crewId: string | null, date: string): string =>
   `${crewId ?? UNASSIGNED_CELL_KEY}:${date}`;
+
+/**
+ * Cells scrolled out of the frame, or under its sticky headers, keep their place on the page;
+ * the pointer must be over the visible cells to drop on one.
+ */
+export const isOverVisibleCells = (
+  frame: HTMLElement | null,
+  point: PointerCoordinatesType,
+): boolean => {
+  const corner = frame?.querySelector('th');
+
+  if (!frame || !corner || !point) {
+    return false;
+  }
+
+  const frameRect = frame.getBoundingClientRect();
+  const cornerRect = corner.getBoundingClientRect();
+
+  return (
+    point.x >= cornerRect.right &&
+    point.y >= cornerRect.bottom &&
+    point.x <= frameRect.right &&
+    point.y <= frameRect.bottom
+  );
+};
 
 /** dnd-kit keeps `data` untyped; these read what the grid put there. */
 export const getDraggedJob = (data: unknown): JobListItemInterface | null =>

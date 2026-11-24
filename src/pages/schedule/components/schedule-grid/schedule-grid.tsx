@@ -1,15 +1,16 @@
-import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
+import type { CollisionDetection, DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core';
 import { JOB_MOVE_ERROR_MESSAGES } from '@shared/constants';
 import { getJobMoveError, getWeekDates } from '@shared/helpers';
 import type { JobListItemInterface } from '@shared/types';
 import { Typography } from 'antd';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { CrewTag } from '@/components';
 import { pluralize } from '@/helpers';
-import { useDragSensors, useToast } from '@/hooks';
+import { useDragSensors, useFitHeight, useScrollMemory, useToast } from '@/hooks';
 
+import { MIN_GRID_HEIGHT } from '../../constants';
 import { formatDayLabel, formatDayNumber, formatWeekday } from '../../helpers';
 import { ScheduleCell, ScheduleJobCardContent } from './components';
 import { DRAG_INSTRUCTIONS } from './constants';
@@ -19,6 +20,7 @@ import {
   getDraggedJob,
   getNarrowDates,
   getScheduleRows,
+  isOverVisibleCells,
 } from './helpers';
 import styles from './styles.module.css';
 import type { ScheduleGridPropsInterface } from './types';
@@ -31,10 +33,16 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
   const { schedule, today, isFetching, onMove, onMoveRequest } = props;
   const toast = useToast();
   const [draggedJob, setDraggedJob] = useState<JobListItemInterface | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const maxHeight = useFitHeight(frameRef, MIN_GRID_HEIGHT);
+  useScrollMemory(frameRef);
   const sensors = useDragSensors();
   const dates = getWeekDates(schedule.weekStart);
   const narrowDates = getNarrowDates(schedule, today);
   const rows = getScheduleRows(schedule);
+
+  const detectCollisions: CollisionDetection = (args) =>
+    isOverVisibleCells(frameRef.current, args.pointerCoordinates) ? pointerWithin(args) : [];
 
   const handleDragStart = ({ active }: DragStartEvent) => {
     setDraggedJob(getDraggedJob(active.data.current));
@@ -67,7 +75,7 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={pointerWithin}
+      collisionDetection={detectCollisions}
       accessibility={{
         announcements: DRAG_ANNOUNCEMENTS,
         screenReaderInstructions: { draggable: DRAG_INSTRUCTIONS },
@@ -77,7 +85,9 @@ export const ScheduleGrid = (props: ScheduleGridPropsInterface) => {
       onDragCancel={() => setDraggedJob(null)}
     >
       <div
+        ref={frameRef}
         className={`${styles.scroller} ${isFetching ? styles.fetching : ''}`}
+        style={{ maxHeight }}
         aria-busy={isFetching}
       >
         <table
