@@ -68,10 +68,14 @@ export const DARK_THEME: ThemeConfig = {
     // on a solid danger button (3.4:1), so that button gets dark text.
     // Default buttons take the link colours: antd's own hover and pressed text are 4.5:1 and 2.5:1.
     // Primary buttons: antd's own hover is too light for white text (4:1).
+    // Danger buttons get brighter when pressed: antd's own pressed colour is too dark for the dark
+    // text of solid buttons (3.8:1) and for the text of outlined and text buttons (3.6:1 and 2.2:1).
     Button: {
       ...BASE_THEME.components?.Button,
       colorPrimaryHover: PALETTE.green500,
       dangerColor: PALETTE.night950,
+      colorErrorActive: PALETTE.claySeedNight,
+      colorErrorBgActive: PALETTE.clayNightBorder,
       defaultHoverColor: PALETTE.green300,
       defaultHoverBorderColor: PALETTE.green300,
       defaultActiveColor: PALETTE.greenLinkNight,
