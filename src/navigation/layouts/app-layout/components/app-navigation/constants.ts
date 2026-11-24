@@ -7,6 +7,7 @@ import {
   TeamOutlined,
   ToolOutlined,
 } from '@ant-design/icons';
+import type { TooltipProps } from 'antd';
 
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 import type { NavigationItemInterface } from './types';
@@ -23,3 +24,6 @@ export const MAIN_NAVIGATION_ITEMS: NavigationItemInterface[] = [
 export const SECONDARY_NAVIGATION_ITEMS: NavigationItemInterface[] = [
   { key: 'settings', label: 'Settings', path: ROUTE_PATHS.settings, icon: SettingOutlined },
 ];
+
+/** Keeps the menu's tooltips mounted (the items keep focus) but never opens them. */
+export const CLOSED_TOOLTIP: TooltipProps = { open: false };

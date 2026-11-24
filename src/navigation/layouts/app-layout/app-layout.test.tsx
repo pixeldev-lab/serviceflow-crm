@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderPage, stubApi } from '@/testing';
+import { mockCanHover, renderPage, stubApi } from '@/testing';
 import { ThemeProvider } from '@/theme';
 
 import { AppLayout } from './app-layout';
@@ -73,6 +73,34 @@ describe('AppLayout sidebar', () => {
 
     expect(screen.queryByRole('button', { name: /sidebar/ })).not.toBeInTheDocument();
     expect(document.querySelector('.ant-layout-sider-collapsed')).toBeInTheDocument();
+  });
+
+  it('names the items of the compact sidebar in tooltips when the pointer can hover', async () => {
+    mockCanHover(true);
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(TABLET_SCREENS);
+    const { user } = renderLayout();
+
+    await user.hover(screen.getByRole('link', { name: 'Jobs' }));
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Jobs');
+  });
+
+  it.each([
+    ['tablet', TABLET_SCREENS],
+    ['desktop width', DESKTOP_SCREENS],
+  ])('opens no tooltip for the compact sidebar on a touch screen (%s)', async (_, screens) => {
+    localStorage.setItem(SIDER_COLLAPSED_STORAGE_KEY, 'true');
+    mockCanHover(false);
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(screens);
+    const { user } = renderLayout();
+
+    await user.hover(screen.getByRole('link', { name: 'Jobs' }));
+    // Longer than the delay of a tooltip (100 ms).
+    await new Promise((resolve) => {
+      setTimeout(resolve, 300);
+    });
+
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
 
   it('returns focus to the menu button after tapping the current page in the drawer', async () => {
