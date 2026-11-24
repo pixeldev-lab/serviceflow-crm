@@ -7,5 +7,4 @@ export interface ClientJobsCardPropsInterface {
   /** Route state for the row links, so the next page returns to this client. */
   linkState: BackLinkStateInterface;
   properties: ClientPropertyInterface[];
-  onNewJob: () => void;
 }

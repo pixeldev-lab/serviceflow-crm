@@ -109,12 +109,7 @@ export const ClientDetailsPage = () => {
       <ClientStats stats={stats} />
       <div className={styles.columns}>
         <div className={styles.column}>
-          <ClientJobsCard
-            jobs={jobs}
-            linkState={originState}
-            properties={properties}
-            onNewJob={handleNewJob}
-          />
+          <ClientJobsCard jobs={jobs} linkState={originState} properties={properties} />
           <ClientInvoicesCard invoices={invoices} linkState={originState} />
         </div>
         <div className={styles.column}>

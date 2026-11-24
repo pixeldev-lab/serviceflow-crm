@@ -1,5 +1,4 @@
-import { PlusOutlined } from '@ant-design/icons';
-import { Button, Card } from 'antd';
+import { Card } from 'antd';
 
 import { EmptyState, JobStatusTag } from '@/components';
 import { formatDate, formatMoney } from '@/helpers';
@@ -10,7 +9,7 @@ import styles from './styles.module.css';
 import type { ClientJobsCardPropsInterface } from './types';
 
 export const ClientJobsCard = (props: ClientJobsCardPropsInterface) => {
-  const { jobs, linkState, properties, onNewJob } = props;
+  const { jobs, linkState, properties } = props;
   const propertyLabels = new Map(properties.map((property) => [property.id, property.label]));
   const hasSeveralProperties = properties.length > 1;
 
@@ -20,14 +19,7 @@ export const ClientJobsCard = (props: ClientJobsCardPropsInterface) => {
       .join(' · ');
 
   return (
-    <Card
-      title="Job history"
-      extra={
-        <Button type="link" icon={<PlusOutlined />} onClick={onNewJob}>
-          New job
-        </Button>
-      }
-    >
+    <Card title="Job history">
       {jobs.length === 0 ? (
         <EmptyState
           illustration="jobs"
