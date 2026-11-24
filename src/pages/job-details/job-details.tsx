@@ -90,6 +90,7 @@ export const JobDetailsPage = () => {
             {/* The primary button is the next step, so the menu offers the other transitions. */}
             <JobStatusControl
               jobId={job.id}
+              jobNumber={job.number}
               status={job.status}
               hasCrew={Boolean(job.crewId)}
               excludedStatuses={nextStep ? [nextStep.status] : undefined}

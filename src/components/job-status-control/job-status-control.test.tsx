@@ -20,6 +20,7 @@ describe('JobStatusControl', () => {
     const { user } = renderControl(
       <JobStatusControl
         jobId="job_1"
+        jobNumber={1181}
         status="new"
         hasCrew={false}
         onScheduleRequest={onScheduleRequest}
@@ -40,6 +41,7 @@ describe('JobStatusControl', () => {
     const { user } = renderPage(
       <JobStatusControl
         jobId="job_1"
+        jobNumber={1181}
         status="new"
         hasCrew={false}
         onScheduleRequest={onScheduleRequest}
@@ -58,6 +60,7 @@ describe('JobStatusControl', () => {
     const { user } = renderControl(
       <JobStatusControl
         jobId="job_1"
+        jobNumber={1181}
         status="scheduled"
         hasCrew
         excludedStatuses={['in_progress']}
@@ -79,6 +82,7 @@ describe('JobStatusControl', () => {
     renderControl(
       <JobStatusControl
         jobId="job_1"
+        jobNumber={1181}
         status="cancelled"
         hasCrew
         excludedStatuses={['new']}
@@ -101,6 +105,7 @@ describe('JobStatusControl', () => {
           {isShown && (
             <JobStatusControl
               jobId="job_1"
+              jobNumber={1181}
               status="scheduled"
               hasCrew
               onScheduleRequest={onScheduleRequest}
@@ -130,17 +135,20 @@ describe('JobStatusControl', () => {
     expect(await screen.findByText('Job marked as in progress.')).toBeInTheDocument();
   });
 
-  it('gives the focus to the page heading when the job is finished', async () => {
+  // Not with Completed: in jsdom its dialog never closes and keeps the focus.
+  it('gives the focus to the page heading when the tag is no longer a button', async () => {
     const FinishedJob = () => {
-      const [status, setStatus] = useState<JobStatusType>('in_progress');
+      const [status, setStatus] = useState<JobStatusType>('scheduled');
 
       return (
         <main>
           <h1 tabIndex={-1}>Jobs</h1>
           <JobStatusControl
             jobId="job_1"
+            jobNumber={1181}
             status={status}
             hasCrew
+            excludedStatuses={['in_progress', 'new']}
             onScheduleRequest={onScheduleRequest}
             onStatusChange={setStatus}
           />
@@ -151,18 +159,92 @@ describe('JobStatusControl', () => {
     stubApi({ 'PATCH /api/jobs/:id/status': () => ({ job: { id: 'job_1' } }) });
     const { user } = renderPage(<FinishedJob />, { path: '/', url: '/' });
 
-    await user.click(screen.getByRole('button', { name: /^Status: In progress/ }));
-    await user.click(await screen.findByRole('menuitem', { name: 'Mark as Completed' }));
+    await user.click(screen.getByRole('button', { name: /^Status: Scheduled/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as Cancelled' }));
 
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Jobs' })).toHaveFocus();
     });
   });
 
+  it('asks before completing and sends nothing when declined', async () => {
+    const onStatusChange = vi.fn();
+    const api = stubApi({ 'PATCH /api/jobs/:id/status': () => ({ job: { id: 'job_1' } }) });
+    const { user } = renderPage(
+      <JobStatusControl
+        jobId="job_1"
+        jobNumber={1181}
+        status="in_progress"
+        hasCrew
+        onScheduleRequest={onScheduleRequest}
+        onStatusChange={onStatusChange}
+      />,
+      { path: '/', url: '/' },
+    );
+    await user.click(screen.getByRole('button', { name: /^Status: In progress/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as Completed' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Complete job #1181?');
+    expect(dialog).toHaveTextContent('Completed jobs cannot be edited or reopened.');
+    expect(onStatusChange).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Keep in progress' }));
+
+    expect(screen.getByRole('button', { name: /^Status: In progress/ })).toBeInTheDocument();
+    expect(onStatusChange).not.toHaveBeenCalled();
+    expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(0);
+  });
+
+  it('completes once when the dialog is confirmed', async () => {
+    const onStatusChange = vi.fn();
+    const api = stubApi({ 'PATCH /api/jobs/:id/status': () => ({ job: { id: 'job_1' } }) });
+    const { user } = renderPage(
+      <JobStatusControl
+        jobId="job_1"
+        jobNumber={1181}
+        status="in_progress"
+        hasCrew
+        onScheduleRequest={onScheduleRequest}
+        onStatusChange={onStatusChange}
+      />,
+      { path: '/', url: '/' },
+    );
+
+    await user.click(screen.getByRole('button', { name: /^Status: In progress/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as Completed' }));
+    await user.click(await screen.findByRole('button', { name: 'Complete job' }));
+
+    expect(await screen.findByText('Job marked as completed.')).toBeInTheDocument();
+    expect(onStatusChange).toHaveBeenCalledExactlyOnceWith('completed');
+    expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(1);
+  });
+
+  it('does not ask for a status that can be changed back', async () => {
+    const api = stubApi({ 'PATCH /api/jobs/:id/status': () => ({ job: { id: 'job_1' } }) });
+    const { user } = renderPage(
+      <JobStatusControl
+        jobId="job_1"
+        jobNumber={1181}
+        status="scheduled"
+        hasCrew
+        onScheduleRequest={onScheduleRequest}
+      />,
+      { path: '/', url: '/' },
+    );
+
+    await user.click(screen.getByRole('button', { name: /^Status: Scheduled/ }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Mark as Cancelled' }));
+
+    await waitFor(() => expect(api.find('PATCH', '/api/jobs/job_1/status')).toHaveLength(1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('leaves focus on the tag when opened with the mouse, so no item looks hovered', async () => {
     const { user } = renderControl(
       <JobStatusControl
         jobId="job_1"
+        jobNumber={1181}
         status="scheduled"
         hasCrew
         onScheduleRequest={onScheduleRequest}
@@ -180,6 +262,7 @@ describe('JobStatusControl', () => {
     const { user } = renderControl(
       <JobStatusControl
         jobId="job_1"
+        jobNumber={1181}
         status="scheduled"
         hasCrew
         onScheduleRequest={onScheduleRequest}

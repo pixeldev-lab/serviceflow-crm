@@ -120,6 +120,7 @@ export const getJobColumns = (
     render: (_, job) => (
       <JobStatusControl
         jobId={job.id}
+        jobNumber={job.number}
         status={job.status}
         hasCrew={Boolean(job.crewId)}
         onScheduleRequest={() => onScheduleRequest(job)}

@@ -75,4 +75,25 @@ test('cards on the board change their status where it is allowed', async ({ page
 
   await page.reload();
   await expect(cardOf(page, 'In progress', scheduledNumber)).toBeVisible();
+
+  // Completing is final: the status menu asks first, and the Enter that chose the item does not
+  // press the dialog's button.
+  const status = cardOf(page, 'In progress', scheduledNumber).getByRole('button', {
+    name: /^Status: In progress/,
+  });
+  const confirm = page.getByRole('dialog', { name: `Complete job ${scheduledNumber}?` });
+
+  await status.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Mark as Completed' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(confirm.getByRole('button', { name: 'Complete job' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(confirm).toBeHidden();
+  await expect(status).toBeFocused();
+
+  // Dropped on Completed it asks the same question.
+  await dragCard(page, scheduledNumber, 'In progress', 'Completed');
+  await confirm.getByRole('button', { name: 'Complete job' }).click();
+  await expect(cardOf(page, 'Completed', scheduledNumber)).toBeVisible();
 });

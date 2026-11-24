@@ -65,6 +65,7 @@ export const TodayJobsCard = (props: TodayJobsCardPropsInterface) => {
               <span className={styles.status}>
                 <JobStatusControl
                   jobId={job.id}
+                  jobNumber={job.number}
                   status={job.status}
                   hasCrew={Boolean(job.crewId)}
                   onScheduleRequest={() => scheduleJob.requestSchedule(job)}
