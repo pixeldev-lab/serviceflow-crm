@@ -1,15 +1,27 @@
+/* Always one line: the fields give way. */
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
 }
 
 .search {
-  width: 320px;
+  flex: 1 1 278px;
+  min-width: 0;
+  max-width: 320px;
 }
 
 .select {
-  width: 170px;
+  flex: 1 0 140px;
+  max-width: 170px;
+}
+
+.clear {
+  flex: none;
+  padding-inline: 4px;
+}
+
+.clear[data-hidden] {
+  visibility: hidden;
 }

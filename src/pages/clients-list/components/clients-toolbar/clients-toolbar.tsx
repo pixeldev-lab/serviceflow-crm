@@ -50,11 +50,15 @@ export const ClientsToolbar = (props: ClientsToolbarPropsInterface) => {
         showSearch
         aria-label="Tag"
       />
-      {hasActiveFilters && (
-        <Button type="link" onClick={onResetFilters}>
-          Clear filters
-        </Button>
-      )}
+      {/* Its place is kept without filters, so the first one does not move the fields. */}
+      <Button
+        type="link"
+        className={styles.clear}
+        data-hidden={!hasActiveFilters || undefined}
+        onClick={onResetFilters}
+      >
+        Clear filters
+      </Button>
     </div>
   );
 };
