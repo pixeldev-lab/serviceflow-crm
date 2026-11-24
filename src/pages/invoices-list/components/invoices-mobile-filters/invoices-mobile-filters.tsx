@@ -1,11 +1,11 @@
-import { getTodayUtc } from '@shared/helpers';
 import type { InvoiceStatusType } from '@shared/types';
 import { useState } from 'react';
 
 import { FilterChips, FilterField, FilterSheet, MobileFilterBar } from '@/components';
 
-import { NO_PAID_DATES, PAID_PRESETS, SORT_OPTIONS, STATUS_OPTIONS } from '../../constants';
-import { getActivePaidPreset, toPaidDatesPatch, toStatusPatch } from '../../helpers';
+import { SORT_OPTIONS, STATUS_OPTIONS } from '../../constants';
+import { toStatusPatch } from '../../helpers';
+import { PaidDatesField } from '../paid-dates-field';
 import { getActiveChips, getSortKey } from './helpers';
 import styles from './styles.module.css';
 import type { InvoicesMobileFiltersPropsInterface } from './types';
@@ -15,15 +15,9 @@ const SORT_TAG_OPTIONS = SORT_OPTIONS.map((option) => ({
   label: option.label,
 }));
 
-const PAID_CHIP_OPTIONS = PAID_PRESETS.map((preset) => ({
-  value: preset.key,
-  label: preset.label,
-}));
-
 export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface) => {
   const { params, setParams, resultCount } = props;
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const today = getTodayUtc();
   const chips = getActiveChips(params, setParams);
 
   const handleSearch = (search: string) => {
@@ -32,12 +26,6 @@ export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface
 
   const handleStatusChange = (status: InvoiceStatusType[]) => {
     setParams(toStatusPatch(status), { replace: true });
-  };
-
-  const handlePaidDatesChange = (key: string | null) => {
-    const preset = PAID_PRESETS.find((candidate) => candidate.key === key);
-
-    setParams(toPaidDatesPatch(preset?.getDates(today) ?? NO_PAID_DATES), { replace: true });
   };
 
   const handleSortChange = (key: string | null) => {
@@ -84,13 +72,7 @@ export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface
             onChange={handleStatusChange}
           />
         </FilterField>
-        <FilterField label="Payment date">
-          <FilterChips<string>
-            options={PAID_CHIP_OPTIONS}
-            value={getActivePaidPreset(params, today)?.key ?? null}
-            onChange={handlePaidDatesChange}
-          />
-        </FilterField>
+        <PaidDatesField params={params} setParams={setParams} />
         <FilterField label="Sort by">
           <FilterChips<string>
             options={SORT_TAG_OPTIONS}

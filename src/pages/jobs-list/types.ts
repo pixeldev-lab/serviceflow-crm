@@ -5,6 +5,12 @@ import type { SetListParamsType } from '@/hooks';
 
 export type JobsViewType = 'list' | 'board';
 
+/** Toolbar filters besides the search. */
+export type JobsFilterKeyType = 'status' | 'crew' | 'priority' | 'dates';
+
+/** The status is always in the toolbar, the chip row or the board columns. */
+export type JobsPanelFilterKeyType = Exclude<JobsFilterKeyType, 'status'>;
+
 export interface JobsFiltersPropsInterface {
   params: JobsListQueryType;
   setParams: SetListParamsType<JobsListQueryType>;

@@ -40,7 +40,7 @@ export const SORT_OPTIONS: JobsSortOptionInterface[] = [
   { key: 'client-asc', label: 'Client A–Z', sortBy: 'clientName', sortOrder: 'asc' },
 ];
 
-/** Date ranges on mobile, where a range picker is awkward. */
+/** One-tap date ranges of the filter sheet and panel. */
 export const DATE_PRESETS: DatePresetInterface[] = [
   { key: 'today', label: 'Today', fromDays: 0, toDays: 0 },
   { key: 'next-7', label: 'Next 7 days', fromDays: 0, toDays: 7 },

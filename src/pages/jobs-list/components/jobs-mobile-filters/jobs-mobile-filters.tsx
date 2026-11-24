@@ -1,20 +1,16 @@
-import type { JobPriorityType } from '@shared/types';
 import { useState } from 'react';
 
 import { FilterChips, FilterField, FilterSheet, MobileFilterBar } from '@/components';
 
-import { DATE_PRESETS, PRIORITY_OPTIONS, SORT_OPTIONS } from '../../constants';
-import { getActivePreset, getCrewOptions, toPresetRange } from '../../helpers';
+import { SORT_OPTIONS } from '../../constants';
+import { JobsFilterFields } from '../jobs-filter-fields';
+import { SHEET_FILTERS } from './constants';
 import { getActiveChips, getSortKey } from './helpers';
 import type { JobsMobileFiltersPropsInterface } from './types';
 
 const SORT_CHIP_OPTIONS = SORT_OPTIONS.map((option) => ({
   value: option.key,
   label: option.label,
-}));
-const DATE_CHIP_OPTIONS = DATE_PRESETS.map((preset) => ({
-  value: preset.key,
-  label: preset.label,
 }));
 
 export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
@@ -24,22 +20,6 @@ export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
 
   const handleSearch = (search: string) => {
     setParams({ search }, { replace: true });
-  };
-
-  const handleCrewChange = (crewId: string[]) => {
-    setParams({ crewId }, { replace: true });
-  };
-
-  const handlePriorityChange = (priority: JobPriorityType[]) => {
-    setParams({ priority }, { replace: true });
-  };
-
-  const handleDateChange = (key: string | null) => {
-    const preset = DATE_PRESETS.find((candidate) => candidate.key === key);
-
-    setParams(preset ? toPresetRange(preset) : { dateFrom: undefined, dateTo: undefined }, {
-      replace: true,
-    });
   };
 
   const handleSortChange = (key: string | null) => {
@@ -81,29 +61,12 @@ export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
         resultCount={resultCount}
         hasActiveFilters={chips.length > 0}
       >
-        <FilterField label="Crew">
-          <FilterChips<string>
-            isMultiple
-            options={getCrewOptions(team)}
-            value={params.crewId}
-            onChange={handleCrewChange}
-          />
-        </FilterField>
-        <FilterField label="Priority">
-          <FilterChips<JobPriorityType>
-            isMultiple
-            options={PRIORITY_OPTIONS}
-            value={params.priority}
-            onChange={handlePriorityChange}
-          />
-        </FilterField>
-        <FilterField label="Date">
-          <FilterChips<string>
-            options={DATE_CHIP_OPTIONS}
-            value={getActivePreset(params)?.key ?? null}
-            onChange={handleDateChange}
-          />
-        </FilterField>
+        <JobsFilterFields
+          params={params}
+          setParams={setParams}
+          team={team}
+          filters={SHEET_FILTERS}
+        />
         <FilterField label="Sort by">
           <FilterChips<string>
             options={SORT_CHIP_OPTIONS}

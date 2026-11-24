@@ -10,6 +10,7 @@ export { ExportCsvButton } from './export-csv-button';
 export { FilterChips } from './filter-chips';
 export { FilterField } from './filter-field';
 export { FilterSheet } from './filter-sheet';
+export { FiltersButton } from './filters-button';
 export { FormSkeleton } from './form-skeleton';
 export { HoverTooltip } from './hover-tooltip';
 export { Illustration } from './illustration';

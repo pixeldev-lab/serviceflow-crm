@@ -20,7 +20,7 @@ export const SORT_OPTIONS: SortOptionInterface[] = [
 
 export const NO_PAID_DATES: PaidDatesInterface = { paidFrom: undefined, paidTo: undefined };
 
-/** Payment date ranges on mobile, where a range picker is awkward. */
+/** One-tap payment date ranges of the filter sheet and panel. */
 export const PAID_PRESETS: PaidPresetInterface[] = [
   {
     key: 'this-month',
