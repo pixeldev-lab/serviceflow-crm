@@ -49,6 +49,8 @@ export const DARK_THEME: ThemeConfig = {
     colorBgContainer: PALETTE.night900,
     colorBgElevated: PALETTE.night850,
     colorBorder: PALETTE.night700,
+    // Same as enabled controls; antd lightens the base colour into a green brighter than theirs.
+    colorBorderDisabled: PALETTE.night700,
     colorBorderSecondary: PALETTE.night800,
     boxShadowSecondary: FLOATING_SHADOW,
   },

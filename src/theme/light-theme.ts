@@ -48,6 +48,8 @@ export const LIGHT_THEME: ThemeConfig = {
     colorBgContainer: PALETTE.sand50,
     colorBgElevated: '#ffffff',
     colorBorder: PALETTE.sand300,
+    // Same as enabled controls; antd's own is a neutral grey.
+    colorBorderDisabled: PALETTE.sand300,
     colorBorderSecondary: PALETTE.sand200,
     boxShadowSecondary: FLOATING_SHADOW,
   },
