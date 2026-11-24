@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 
 import { useServicesQuery } from '@/api';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components';
+import { focusElementIfLost } from '@/helpers';
 import { useFormFactor, useListQueryParams } from '@/hooks';
 
 import {
@@ -14,8 +15,8 @@ import {
   ServiceCatalogTable,
   ServiceFormModal,
 } from './components';
-import { SERVICE_CATALOG_PARAMS_SCHEMA } from './constants';
-import { filterServices, getPageItems } from './helpers';
+import { ADD_SERVICE_BUTTON_ID, SERVICE_CATALOG_PARAMS_SCHEMA } from './constants';
+import { filterServices, getPageItems, getServiceButtonId } from './helpers';
 import styles from './styles.module.css';
 import type { ServiceEditorStateType } from './types';
 
@@ -42,6 +43,10 @@ export const ServiceCatalog = () => {
 
   const handleCloseEditor = () => {
     setEditor(null);
+    // The dialog unmounts at once, so it does not return the focus itself.
+    focusElementIfLost(
+      editor?.service ? getServiceButtonId(editor.service.id) : ADD_SERVICE_BUTTON_ID,
+    );
   };
 
   const renderContent = () => {
@@ -114,7 +119,7 @@ export const ServiceCatalog = () => {
       title={isMobile ? 'Service catalog' : undefined}
       extra={
         isMobile && (
-          <Button icon={<PlusOutlined />} onClick={handleAdd}>
+          <Button id={ADD_SERVICE_BUTTON_ID} icon={<PlusOutlined />} onClick={handleAdd}>
             Add
           </Button>
         )

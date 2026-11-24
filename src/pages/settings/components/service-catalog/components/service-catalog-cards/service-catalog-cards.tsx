@@ -6,6 +6,7 @@ import { SERVICE_CATEGORY_LABELS } from '@/constants';
 import { formatDuration, formatMoney, pluralize } from '@/helpers';
 
 import { MOBILE_BATCH_SIZE } from '../../constants';
+import { getServiceButtonId } from '../../helpers';
 import { ServiceCover } from '../service-cover';
 import styles from './styles.module.css';
 import type { ServiceCatalogCardsPropsInterface } from './types';
@@ -35,6 +36,7 @@ export const ServiceCatalogCards = (props: ServiceCatalogCardsPropsInterface) =>
             <div className={styles.header}>
               <ServiceCover image={service.image} size="thumbnail" />
               <button
+                id={getServiceButtonId(service.id)}
                 type="button"
                 className={styles.nameButton}
                 onClick={() => {

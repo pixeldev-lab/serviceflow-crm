@@ -5,6 +5,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { SERVICE_CATEGORY_LABELS } from '@/constants';
 import { formatDuration, formatMoney } from '@/helpers';
 
+import { getServiceButtonId } from '../../helpers';
 import { ServiceCover } from '../service-cover';
 import styles from './styles.module.css';
 import type { EditServiceHandlerType } from './types';
@@ -22,6 +23,7 @@ export const getServiceColumns = (
         <ServiceCover image={service.image} size="thumbnail" />
         <div className={styles.nameText}>
           <button
+            id={getServiceButtonId(service.id)}
             type="button"
             className={styles.nameButton}
             onClick={(event) => {

@@ -22,3 +22,6 @@ export const getPageItems = <ItemType>(
   page: number,
   pageSize: number,
 ): ItemType[] => items.slice((page - 1) * pageSize, page * pageSize);
+
+/** The name button of a service; takes the focus back when its dialog closes. */
+export const getServiceButtonId = (serviceId: string): string => `service-${serviceId}`;

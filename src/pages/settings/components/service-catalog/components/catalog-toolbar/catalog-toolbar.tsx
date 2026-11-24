@@ -4,7 +4,7 @@ import { Button, Select } from 'antd';
 
 import { SearchInput } from '@/components';
 
-import { CATEGORY_OPTIONS } from '../../constants';
+import { ADD_SERVICE_BUTTON_ID, CATEGORY_OPTIONS } from '../../constants';
 import styles from './styles.module.css';
 import type { CatalogToolbarPropsInterface } from './types';
 
@@ -41,7 +41,12 @@ export const CatalogToolbar = (props: CatalogToolbarPropsInterface) => {
           Clear filters
         </Button>
       )}
-      <Button icon={<PlusOutlined />} className={styles.add} onClick={onAdd}>
+      <Button
+        id={ADD_SERVICE_BUTTON_ID}
+        icon={<PlusOutlined />}
+        className={styles.add}
+        onClick={onAdd}
+      >
         Add service
       </Button>
     </div>
