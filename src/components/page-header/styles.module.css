@@ -4,7 +4,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .text {
@@ -60,7 +60,6 @@
 @media (max-width: 767px) {
   .header {
     align-items: stretch;
-    margin-bottom: 16px;
   }
 
   .title {
