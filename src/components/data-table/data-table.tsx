@@ -1,6 +1,8 @@
 import { Table } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 
+import { observeLayout } from '@/helpers';
+
 import { DEFAULT_BOTTOM_OFFSET, MIN_BODY_HEIGHT } from './constants';
 import { getBodyHeight } from './helpers';
 import styles from './styles.module.css';
@@ -24,20 +26,9 @@ export const DataTable = <RecordType extends object>(
       return undefined;
     }
 
-    const updateHeight = () => {
+    return observeLayout(wrapper, () => {
       setBodyHeight(getBodyHeight(wrapper, bottomOffset));
-    };
-
-    // Fires once on observe and again whenever the layout above or the table itself changes.
-    const resizeObserver = new ResizeObserver(updateHeight);
-    resizeObserver.observe(document.body);
-    resizeObserver.observe(wrapper);
-    window.addEventListener('resize', updateHeight);
-
-    return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', updateHeight);
-    };
+    });
   }, [bottomOffset]);
 
   return (
