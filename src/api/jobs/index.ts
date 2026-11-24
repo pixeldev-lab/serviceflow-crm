@@ -1,3 +1,4 @@
+export { getCachedJobs } from './helpers';
 export { jobsQueryKeys } from './query-keys';
 export type { JobsBoardFiltersType, JobsFiltersType, MoveJobVariablesInterface } from './types';
 export { useBulkJobsMutation } from './use-bulk-jobs-mutation';

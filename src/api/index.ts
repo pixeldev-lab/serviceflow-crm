@@ -29,6 +29,7 @@ export {
   useUpdateInvoiceMutation,
 } from './invoices';
 export {
+  getCachedJobs,
   type JobsBoardFiltersType,
   type JobsFiltersType,
   type MoveJobVariablesInterface,

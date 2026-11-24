@@ -1,25 +1,21 @@
 import { App } from 'antd';
 import { useCallback } from 'react';
 
-import { formatDate } from '@/helpers';
-
+import { getEarlyStartDialog } from './helpers';
 import type { ConfirmEarlyStartType } from './types';
 
 /**
- * Asks before a job is started ahead of its day (`isEarlyStart`). Closing the dialog counts as
- * "no". The second button is not "Cancel": for jobs that is also a status.
+ * Asks before jobs are started ahead of their day (`isEarlyStart`). Closing the dialog counts as
+ * "no".
  */
 export const useConfirmEarlyStart = (): ConfirmEarlyStartType => {
   const { modal } = App.useApp();
 
   return useCallback<ConfirmEarlyStartType>(
-    ({ jobNumber, scheduledDate }) =>
+    (start) =>
       new Promise((resolve) => {
         void modal.confirm({
-          title: `Start job #${jobNumber} early?`,
-          content: `It is scheduled for ${formatDate(scheduledDate)}.`,
-          okText: 'Start job',
-          cancelText: 'Keep scheduled',
+          ...getEarlyStartDialog(start),
           onOk: () => resolve(true),
           onCancel: () => resolve(false),
         });

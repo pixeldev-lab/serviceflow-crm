@@ -13,6 +13,7 @@ import { createJobListItem, createTestQueryClient } from '@/testing';
 
 import { scheduleQueryKeys } from '../schedule';
 import {
+  getCachedJobs,
   moveJobInDetails,
   moveJobInLists,
   moveJobInSchedule,
@@ -157,6 +158,22 @@ describe('job lists', () => {
     expect(
       queryClient.getQueryData<InfiniteData<PageType>>(infiniteKey)?.pages[1]?.items[0]?.status,
     ).toBe('in_progress');
+  });
+
+  it('finds cached jobs by id, from the list updated last', () => {
+    queryClient.setQueryData(pagedKey, toPage([job]), { updatedAt: 1000 });
+    queryClient.setQueryData<InfiniteData<PageType>>(
+      infiniteKey,
+      {
+        pages: [toPage([earlyCedarJob]), toPage([{ ...job, scheduledDate: '2026-12-05' }])],
+        pageParams: [1, 2],
+      },
+      { updatedAt: 2000 },
+    );
+
+    expect(getCachedJobs(queryClient, ['job_1', 'job_missing'])).toEqual([
+      { ...job, scheduledDate: '2026-12-05' },
+    ]);
   });
 
   it('leaves other jobs as they are', () => {

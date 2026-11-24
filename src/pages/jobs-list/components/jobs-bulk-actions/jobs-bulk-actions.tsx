@@ -1,14 +1,15 @@
 import { DownOutlined, TeamOutlined } from '@ant-design/icons';
-import { isFinalJobStatus } from '@shared/helpers';
+import { isEarlyStart, isFinalJobStatus } from '@shared/helpers';
 import type { JobsBulkInputType } from '@shared/schemas';
 import type { BulkJobsResultInterface } from '@shared/types';
+import { useQueryClient } from '@tanstack/react-query';
 import type { MenuProps } from 'antd';
 import { App, Button, Dropdown } from 'antd';
 
-import { useBulkJobsMutation } from '@/api';
+import { getCachedJobs, useBulkJobsMutation } from '@/api';
 import { JobStatusOption } from '@/components';
 import { focusElementIfLost, pluralize } from '@/helpers';
-import { useConfirmCompletion, useMenuAutoFocus, useToast } from '@/hooks';
+import { useConfirmCompletion, useConfirmEarlyStart, useMenuAutoFocus, useToast } from '@/hooks';
 
 import { STATUS_OPTIONS } from '../../constants';
 import { ASSIGN_CREW_ID, CHANGE_STATUS_ID, UNASSIGN_KEY } from './constants';
@@ -20,7 +21,9 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
   const { jobIds, team, onDone, isCompact = false } = props;
   const { notification } = App.useApp();
   const toast = useToast();
+  const queryClient = useQueryClient();
   const confirmCompletion = useConfirmCompletion();
+  const confirmEarlyStart = useConfirmEarlyStart();
   const { mutateAsync, isPending } = useBulkJobsMutation();
   const crewMenuFocus = useMenuAutoFocus();
   const statusMenuFocus = useMenuAutoFocus();
@@ -80,6 +83,20 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
       domEvent.preventDefault();
 
       if (!(await confirmCompletion({ jobCount: jobIds.length }))) {
+        focusElementIfLost(CHANGE_STATUS_ID);
+
+        return;
+      }
+    }
+
+    const earlyCount = getCachedJobs(queryClient, jobIds).filter(
+      (job) => job.status === 'scheduled' && isEarlyStart(option.value, job.scheduledDate),
+    ).length;
+
+    if (earlyCount > 0) {
+      domEvent.preventDefault();
+
+      if (!(await confirmEarlyStart({ jobCount: jobIds.length, earlyCount }))) {
         focusElementIfLost(CHANGE_STATUS_ID);
 
         return;

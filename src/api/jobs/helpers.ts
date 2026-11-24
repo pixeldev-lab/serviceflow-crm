@@ -24,6 +24,34 @@ type JobsListDataType = JobsPageType | InfiniteData<JobsPageType>;
 const isInfiniteData = (data: JobsListDataType): data is InfiniteData<JobsPageType> =>
   'pages' in data;
 
+/**
+ * The jobs among the ids that a cached list holds (any page, filter or board column), from the
+ * list updated last. A list not shown for a few minutes is gone from the cache.
+ */
+export const getCachedJobs = (
+  queryClient: QueryClient,
+  jobIds: readonly string[],
+): JobListItemInterface[] => {
+  const ids = new Set(jobIds);
+  const found = new Map<string, JobListItemInterface>();
+
+  queryClient
+    .getQueryCache()
+    .findAll({ queryKey: jobsQueryKeys.lists() })
+    .sort((a, b) => a.state.dataUpdatedAt - b.state.dataUpdatedAt)
+    .forEach(({ queryKey }) => {
+      const data = queryClient.getQueryData<JobsListDataType>(queryKey);
+      const pages = data ? (isInfiniteData(data) ? data.pages : [data]) : [];
+
+      pages
+        .flatMap((page) => page.items)
+        .filter((job) => ids.has(job.id))
+        .forEach((job) => found.set(job.id, job));
+    });
+
+  return [...found.values()];
+};
+
 const withStatus = (item: JobListItemInterface, jobId: string, status: JobStatusType) =>
   item.id === jobId ? { ...item, status } : item;
 
