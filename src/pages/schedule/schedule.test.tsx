@@ -56,6 +56,34 @@ describe('SchedulePage layout', () => {
     expect(screen.getByRole('button', { name: /New job/ })).toBeInTheDocument();
   });
 
+  it('shows a tag only for statuses other than Scheduled, which screen readers still hear', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    const schedule = createSchedule();
+    const [crew] = schedule.crews;
+    const [job] = crew?.jobs ?? [];
+    stubApi({
+      'GET /api/schedule': () => ({
+        ...schedule,
+        crews: [
+          {
+            ...crew,
+            jobs: [
+              { ...job, id: 'job_a', clientName: 'Aaron Brennan', status: 'scheduled' },
+              { ...job, id: 'job_b', clientName: 'Harbor View Inn', status: 'in_progress' },
+            ],
+          },
+        ],
+      }),
+    });
+    renderPage(<SchedulePage />, { path: '/schedule', url: '/schedule' });
+
+    const scheduled = await screen.findByRole('link', { name: /Aaron Brennan.*Scheduled/ });
+    const started = screen.getByRole('link', { name: /Harbor View Inn.*In progress/ });
+
+    expect(scheduled.querySelector('.ant-tag')).toBeNull();
+    expect(started.querySelector('.ant-tag')).toHaveTextContent('In progress');
+  });
+
   // Seven days do not fit a tablet: the grid showed ~4.5 columns with cut client names.
   it('shows the day strip and the agenda of the day on a tablet', async () => {
     vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(TABLET_SCREENS);

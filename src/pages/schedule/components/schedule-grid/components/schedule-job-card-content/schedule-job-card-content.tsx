@@ -1,6 +1,7 @@
 import { ArrowUpOutlined } from '@ant-design/icons';
 
 import { JobStatusTag } from '@/components';
+import { JOB_STATUS_LABELS } from '@/constants';
 import { getTimeRange } from '@/helpers';
 
 import styles from './styles.module.css';
@@ -20,7 +21,12 @@ export const ScheduleJobCardContent = (props: ScheduleJobCardContentPropsInterfa
       </span>
       <span className={styles.client}>{job.clientName}</span>
       <span className={styles.title}>{job.title}</span>
-      <JobStatusTag status={job.status} />
+      {/* Scheduled is what a job on the schedule normally is, so only other statuses show a tag. */}
+      {job.status === 'scheduled' ? (
+        <span className="visually-hidden">{JOB_STATUS_LABELS.scheduled}</span>
+      ) : (
+        <JobStatusTag status={job.status} />
+      )}
     </span>
   );
 };
