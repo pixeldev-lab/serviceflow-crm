@@ -48,6 +48,8 @@ export const DARK_THEME: ThemeConfig = {
     colorBgLayout: PALETTE.night950,
     colorBgContainer: PALETTE.night900,
     colorBgElevated: PALETTE.night850,
+    // Tooltips, close to the light theme's; antd lightens the base colour into a bright green.
+    colorBgSpotlight: PALETTE.night600,
     colorBorder: PALETTE.night700,
     // Same as enabled controls; antd lightens the base colour into a green brighter than theirs.
     colorBorderDisabled: PALETTE.night700,

@@ -17,6 +17,7 @@ export const PALETTE = {
   night850: '#1b2019',
   night800: '#232920',
   night700: '#2e352b',
+  night600: '#3d4539',
   clay500: '#b5523b',
   clay400: '#d0705a',
   ochre500: '#c18a2c',
