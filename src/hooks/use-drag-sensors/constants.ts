@@ -1,5 +1,5 @@
 /** A click that moves less than this stays a click (opens the job). */
-const MOUSE_DRAG_DISTANCE = 6;
+const MOUSE_DRAG_DISTANCE = 3;
 
 /** Touch needs a long press, so a swipe still scrolls. */
 const TOUCH_DRAG_DELAY_MS = 250;
