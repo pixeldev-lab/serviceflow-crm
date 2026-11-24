@@ -8,6 +8,7 @@ describe('getJobStatusChangeError', () => {
     expect(getJobStatusChangeError('new', 'scheduled', true)).toBeNull();
     expect(getJobStatusChangeError('scheduled', 'in_progress', true)).toBeNull();
     expect(getJobStatusChangeError('in_progress', 'completed', true)).toBeNull();
+    expect(getJobStatusChangeError('in_progress', 'cancelled', true)).toBeNull();
     expect(getJobStatusChangeError('cancelled', 'new', false)).toBeNull();
   });
 

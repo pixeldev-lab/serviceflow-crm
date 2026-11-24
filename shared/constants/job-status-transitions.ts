@@ -4,7 +4,7 @@ import type { JobStatusType } from '../types/enums.ts';
 export const JOB_STATUS_TRANSITIONS: Record<JobStatusType, readonly JobStatusType[]> = {
   new: ['scheduled', 'cancelled'],
   scheduled: ['in_progress', 'new', 'cancelled'],
-  in_progress: ['completed', 'scheduled'],
+  in_progress: ['completed', 'scheduled', 'cancelled'],
   completed: [],
   cancelled: ['new'],
 };

@@ -154,7 +154,7 @@ describe('JobDetailsPage: status actions', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Mark as Completed', 'Mark as Scheduled']);
+    ).toEqual(['Mark as Completed', 'Mark as Scheduled', 'Mark as Cancelled']);
   });
 
   it('shows the status of a completed job as a plain tag', async () => {

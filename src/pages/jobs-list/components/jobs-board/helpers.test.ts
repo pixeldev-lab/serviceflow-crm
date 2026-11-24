@@ -26,12 +26,13 @@ describe('getDropAction', () => {
   it('changes the other allowed statuses right away', () => {
     expect(getDropAction(scheduledJob, 'in_progress')).toBe('change');
     expect(getDropAction(scheduledJob, 'cancelled')).toBe('change');
+    expect(getDropAction(startedJob, 'cancelled')).toBe('change');
     expect(getDropAction(cancelledJob, 'new')).toBe('change');
   });
 
   it('blocks what the lifecycle does not allow', () => {
     expect(getDropAction(newJob, 'completed')).toBe('blocked');
-    expect(getDropAction(startedJob, 'cancelled')).toBe('blocked');
+    expect(getDropAction(startedJob, 'new')).toBe('blocked');
     expect(getDropAction(cancelledJob, 'scheduled')).toBe('blocked');
   });
 });
@@ -41,6 +42,9 @@ describe('getBlockedMessage', () => {
     expect(getBlockedMessage('new')).toBe('New jobs can only move to Scheduled or Cancelled.');
     expect(getBlockedMessage('scheduled')).toBe(
       'Scheduled jobs can only move to In progress, New or Cancelled.',
+    );
+    expect(getBlockedMessage('in_progress')).toBe(
+      'In progress jobs can only move to Completed, Scheduled or Cancelled.',
     );
     expect(getBlockedMessage('cancelled')).toBe('Cancelled jobs can only move to New.');
   });
