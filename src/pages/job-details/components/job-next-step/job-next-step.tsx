@@ -1,19 +1,24 @@
 import { ArrowRightOutlined } from '@ant-design/icons';
-import { getJobStatusChangeError } from '@shared/helpers';
+import { getJobStatusChangeError, isFinalJobStatus } from '@shared/helpers';
 import { Button } from 'antd';
 
 import { useChangeJobStatusMutation, useIsJobMoving } from '@/api';
 import { JOB_STATUS_LABELS } from '@/constants';
-import { useToast } from '@/hooks';
+import { focusElementIfLost } from '@/helpers';
+import { useConfirmCompletion, useToast } from '@/hooks';
 
 import { JOB_NEXT_STEP_ID, NEXT_STEPS } from './constants';
 import type { JobNextStepPropsInterface } from './types';
 
-/** One-click forward step (Schedule → Start → Complete); applies optimistically. Scheduling asks for a crew first. */
+/**
+ * Forward step (Schedule → Start → Complete); applies optimistically. Scheduling asks for a crew
+ * first, completing asks to confirm.
+ */
 export const JobNextStep = (props: JobNextStepPropsInterface) => {
   const { job, onScheduleRequest } = props;
   const toast = useToast();
-  const { mutate, isPending } = useChangeJobStatusMutation();
+  const confirmCompletion = useConfirmCompletion();
+  const { mutateAsync, isPending } = useChangeJobStatusMutation();
   const isMoving = useIsJobMoving(job.id);
   const step = NEXT_STEPS[job.status];
 
@@ -21,24 +26,26 @@ export const JobNextStep = (props: JobNextStepPropsInterface) => {
     return null;
   }
 
-  const handleClick = () => {
+  const handleClick = async () => {
     if (getJobStatusChangeError(job.status, step.status, Boolean(job.crewId)) === 'needs_crew') {
       onScheduleRequest();
 
       return;
     }
 
-    mutate(
-      { jobId: job.id, status: step.status },
-      {
-        onSuccess: () => {
-          toast.success(`Job marked as ${JOB_STATUS_LABELS[step.status].toLowerCase()}.`);
-        },
-        onError: (error) => {
-          toast.error(error);
-        },
-      },
-    );
+    if (isFinalJobStatus(step.status) && !(await confirmCompletion({ jobNumber: job.number }))) {
+      focusElementIfLost(JOB_NEXT_STEP_ID);
+
+      return;
+    }
+
+    // The page may be left while the dialog is open; per-call `mutate` callbacks would be lost.
+    mutateAsync({ jobId: job.id, status: step.status })
+      .then(() => {
+        toast.success(`Job marked as ${JOB_STATUS_LABELS[step.status].toLowerCase()}.`);
+      }, toast.error)
+      // The last step takes its button away: the focus goes to the page heading.
+      .finally(() => focusElementIfLost(JOB_NEXT_STEP_ID));
   };
 
   return (
@@ -47,7 +54,7 @@ export const JobNextStep = (props: JobNextStepPropsInterface) => {
       type="primary"
       icon={<ArrowRightOutlined />}
       iconPlacement="end"
-      onClick={handleClick}
+      onClick={() => void handleClick()}
       // A scheduled job shows at once, but the server may not have saved it yet.
       disabled={isPending || isMoving}
     >

@@ -21,6 +21,11 @@ test('a completed and paid job adds to the revenue on the dashboard', async ({ p
 
   await expect(heading).toContainText('In progress');
   await page.getByRole('button', { name: /Complete job/ }).click();
+  // Completing is final, so the page asks first.
+  await page
+    .getByRole('dialog', { name: /^Complete job #/ })
+    .getByRole('button', { name: 'Complete job' })
+    .click();
   // Completed is final: the status shows as a plain tag.
   await expect(heading).toContainText('Completed');
 

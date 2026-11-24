@@ -79,6 +79,9 @@ describe('JobDetailsPage: invoice right after completing the job', () => {
     const { user, router } = renderJobDetails();
 
     await user.click(await screen.findByRole('button', { name: /Complete job/ }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Complete job' }),
+    );
 
     // Completed shows at once, but the server has not saved it yet: the job cannot be invoiced.
     expect(headerInvoiceButton()).toBeDisabled();
@@ -123,6 +126,20 @@ describe('JobDetailsPage: invoice right after completing the job', () => {
 });
 
 describe('JobDetailsPage: status actions', () => {
+  it('asks before the last step and keeps the job in progress when declined', async () => {
+    const api = stubApi({ 'GET /api/jobs/:id': () => createDetails('in_progress') });
+    const { user } = renderJobDetails();
+    const step = await screen.findByRole('button', { name: /Complete job/ });
+
+    await user.click(step);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Completed jobs cannot be edited or reopened.');
+    await user.click(within(dialog).getByRole('button', { name: 'Keep in progress' }));
+
+    expect(step).toBeInTheDocument();
+    expect(api.requests.filter((request) => request.method === 'PATCH')).toHaveLength(0);
+  });
+
   it('changes the status from the header tag without the primary next step', async () => {
     stubApi({ 'GET /api/jobs/:id': () => createDetails('in_progress') });
     const { user } = renderJobDetails();
