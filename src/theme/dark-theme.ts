@@ -3,6 +3,11 @@ import { theme, type ThemeConfig } from 'antd';
 import { BASE_THEME } from './base-theme';
 import { PALETTE } from './palette';
 
+/** Short and tight, as in the light theme; darker, or it would not show on dark surfaces. */
+const FLOATING_SHADOW = '0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 12px -2px rgba(0, 0, 0, 0.5)';
+
+const POPUP_SHADOW = `0 0 0 1px ${PALETTE.night700}, ${FLOATING_SHADOW}`;
+
 export const DARK_THEME: ThemeConfig = {
   ...BASE_THEME,
   algorithm: theme.darkAlgorithm,
@@ -42,9 +47,14 @@ export const DARK_THEME: ThemeConfig = {
     colorBgElevated: PALETTE.night850,
     colorBorder: PALETTE.night700,
     colorBorderSecondary: PALETTE.night800,
+    boxShadowSecondary: FLOATING_SHADOW,
   },
   components: {
     ...BASE_THEME.components,
+    // Popups without a border of their own get a hairline edge with the shadow.
+    Dropdown: { boxShadowSecondary: POPUP_SHADOW },
+    Select: { boxShadowSecondary: POPUP_SHADOW },
+    DatePicker: { boxShadowSecondary: POPUP_SHADOW },
     Layout: {
       ...BASE_THEME.components?.Layout,
       siderBg: PALETTE.night900,

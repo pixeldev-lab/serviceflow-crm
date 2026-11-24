@@ -3,6 +3,11 @@ import { theme, type ThemeConfig } from 'antd';
 import { BASE_THEME } from './base-theme';
 import { PALETTE } from './palette';
 
+/** Short and tight: antd's default spreads 36 px around the popup and looks smeared. */
+const FLOATING_SHADOW = '0 1px 2px rgba(31, 38, 32, 0.08), 0 6px 12px -2px rgba(31, 38, 32, 0.14)';
+
+const POPUP_SHADOW = `0 0 0 1px ${PALETTE.sand300}, ${FLOATING_SHADOW}`;
+
 export const LIGHT_THEME: ThemeConfig = {
   ...BASE_THEME,
   algorithm: theme.defaultAlgorithm,
@@ -42,9 +47,14 @@ export const LIGHT_THEME: ThemeConfig = {
     colorBgElevated: '#ffffff',
     colorBorder: PALETTE.sand300,
     colorBorderSecondary: PALETTE.sand200,
+    boxShadowSecondary: FLOATING_SHADOW,
   },
   components: {
     ...BASE_THEME.components,
+    // Popups without a border of their own get a hairline edge with the shadow.
+    Dropdown: { boxShadowSecondary: POPUP_SHADOW },
+    Select: { boxShadowSecondary: POPUP_SHADOW },
+    DatePicker: { boxShadowSecondary: POPUP_SHADOW },
     Layout: {
       ...BASE_THEME.components?.Layout,
       siderBg: PALETTE.green900,
