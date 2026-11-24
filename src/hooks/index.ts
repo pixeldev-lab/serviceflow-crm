@@ -15,6 +15,7 @@ export {
 export { useDebouncedValue } from './use-debounced-value';
 export { useDocumentTitle } from './use-document-title';
 export { useDragSensors } from './use-drag-sensors';
+export { useElementWidth } from './use-element-width';
 export { useFitHeight } from './use-fit-height';
 export { useFormChanges } from './use-form-changes';
 export { useFormFactor } from './use-form-factor';
