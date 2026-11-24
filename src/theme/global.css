@@ -112,6 +112,29 @@ svg {
   inset: -6px;
 }
 
+/* iPhone Safari zooms the page into a focused field with text under 16px, so phones get 16px text
+   in fields of the same 36px height (22px lines). Big iPhones in landscape have the tablet layout:
+   they are told from tablets by the height. The `body` prefix beats antd's own rules. */
+@media (max-width: 767px), (max-width: 991px) and (max-height: 500px) and (pointer: coarse) {
+  body .ant-input,
+  body .ant-input-affix-wrapper,
+  body .ant-picker .ant-picker-input > input {
+    font-size: 16px;
+    line-height: 1.375;
+  }
+
+  body .ant-select {
+    --ant-select-font-size: 16px;
+    --ant-select-line-height: 1.375;
+  }
+
+  /* The "17 / 80" counters are hints, not values. */
+  body .ant-input-show-count-suffix,
+  body .ant-input-data-count {
+    font-size: var(--sf-font-size);
+  }
+}
+
 /* Photo preview (job photos): a dark, nearly opaque backdrop in both themes, like a photo
    viewer, so the page behind does not compete with the photo; controls sit on solid round
    backgrounds, so they stay visible over light photos too. antd's rules are `.ant-image-preview

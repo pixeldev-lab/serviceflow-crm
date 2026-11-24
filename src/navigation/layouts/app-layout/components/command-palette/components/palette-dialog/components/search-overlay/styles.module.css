@@ -37,14 +37,6 @@
   min-width: 0;
 }
 
-/*
- * iOS zooms the page into a focused field with text under 16 px. Same shape as antd's own
- * `.ant-input-affix-wrapper > input.ant-input` rule, one class stronger.
- */
-.field :global(.ant-input-affix-wrapper) > :global(input.ant-input) {
-  font-size: 16px;
-}
-
 /* 44 px: Apple's minimum touch target (the bar is 64 px high). */
 .bar .cancel {
   flex: none;
