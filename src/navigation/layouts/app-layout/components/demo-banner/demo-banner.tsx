@@ -12,7 +12,7 @@ export const DemoBanner = (props: DemoBannerPropsInterface) => {
       <ExperimentOutlined aria-hidden="true" />
       <span className={styles.text} role="status">
         <strong>Demo mode</strong>
-        <span className={styles.details}> — your changes are private</span>
+        <span className={styles.details}> — changes are private</span>
       </span>
       <span className={styles.separator} aria-hidden="true">
         ·

@@ -43,15 +43,9 @@
   font-weight: 500;
 }
 
-@media (max-width: 479px) {
+/* The smallest phones have room for one line without the details. */
+@media (max-width: 359px) {
   .details {
-    display: none;
-  }
-}
-
-/* The header's controls leave no room for the details on a narrow desktop. */
-@media (max-width: 1199px) {
-  .inline .details {
     display: none;
   }
 }
