@@ -12,6 +12,7 @@ export {
   SERVICES,
   TEAM,
 } from './fixtures';
+export { mockCanHover } from './mock-can-hover';
 export { renderPage } from './render-page';
 export { apiErrorResponse, scheduleOverlapResponse, stubApi } from './stub-api';
 export type { ApiStubRequestInterface, ApiStubRoutesType } from './stub-api';

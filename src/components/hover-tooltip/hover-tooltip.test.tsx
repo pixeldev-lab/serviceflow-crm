@@ -1,16 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
+import { mockCanHover } from '@/testing';
 
 import { HoverTooltip } from './hover-tooltip';
-
-const mockCanHover = (canHover: boolean) => {
-  const matchMedia = window.matchMedia;
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-    ...matchMedia(query),
-    matches: query === '(hover: hover)' ? canHover : false,
-  }));
-};
 
 const renderTooltip = () => {
   render(
