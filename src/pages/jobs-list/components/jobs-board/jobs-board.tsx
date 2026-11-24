@@ -2,13 +2,18 @@ import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { DndContext, DragOverlay, pointerWithin } from '@dnd-kit/core';
 import { JOB_STATUSES } from '@shared/constants';
 import type { JobListItemInterface, JobStatusType } from '@shared/types';
-import { App } from 'antd';
 import { useRef, useState } from 'react';
 
 import { useChangeJobStatusMutation, useJobsBoardQuery } from '@/api';
 import { ErrorState, JobStatusTag, ScheduleJobModal } from '@/components';
 import { JOB_STATUS_LABELS } from '@/constants';
-import { useDragSensors, useFitHeight, useScheduleJob, useToast } from '@/hooks';
+import {
+  useConfirmCompletion,
+  useDragSensors,
+  useFitHeight,
+  useScheduleJob,
+  useToast,
+} from '@/hooks';
 
 import { MIN_BOARD_HEIGHT } from '../../constants';
 import { JobsBoardSkeleton } from '../jobs-board-skeleton';
@@ -32,7 +37,7 @@ import type { JobsBoardPropsInterface } from './types';
 export const JobsBoard = (props: JobsBoardPropsInterface) => {
   const { filters, emptyState } = props;
   const toast = useToast();
-  const { modal } = App.useApp();
+  const confirmCompletion = useConfirmCompletion();
   const columns = useJobsBoardQuery(filters);
   const { mutateAsync: changeStatus } = useChangeJobStatusMutation();
   const scheduleJob = useScheduleJob();
@@ -81,13 +86,10 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
         scheduleJob.requestSchedule(job);
         break;
       case 'confirm':
-        void modal.confirm({
-          title: `Complete job #${job.number}?`,
-          content: 'Completed jobs cannot be edited or reopened.',
-          okText: 'Complete job',
-          // Not "Cancel": on this board that is also a status.
-          cancelText: 'Keep in progress',
-          onOk: () => saveStatus(job, status),
+        void confirmCompletion({ jobNumber: job.number }).then((isConfirmed) => {
+          if (isConfirmed) {
+            saveStatus(job, status);
+          }
         });
         break;
       case 'change':

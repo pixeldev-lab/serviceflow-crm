@@ -10,7 +10,11 @@ export {
 export { type DurationItemInterface, estimateJobDuration } from './job-duration.ts';
 export { getJobPhotoAddError, isUploadedPhoto } from './job-photos.ts';
 export { getJobMoveError, getMovedJobStatus } from './job-move.ts';
-export { getJobStatusChangeError, type JobStatusChangeErrorType } from './job-status-change.ts';
+export {
+  getJobStatusChangeError,
+  isFinalJobStatus,
+  type JobStatusChangeErrorType,
+} from './job-status-change.ts';
 export { findScheduleOverlaps, type ScheduledJobSlotInterface } from './schedule-overlap.ts';
 export {
   type SearchParamsRecordType,

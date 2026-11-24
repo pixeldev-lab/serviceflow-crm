@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { getJobStatusChangeError } from './job-status-change.ts';
+import { JOB_STATUSES } from '../constants/index.ts';
+import { getJobStatusChangeError, isFinalJobStatus } from './job-status-change.ts';
 
 describe('getJobStatusChangeError', () => {
   it('allows the transitions of the job lifecycle', () => {
@@ -24,5 +25,11 @@ describe('getJobStatusChangeError', () => {
   it('does not need a crew to finish or cancel', () => {
     expect(getJobStatusChangeError('in_progress', 'completed', false)).toBeNull();
     expect(getJobStatusChangeError('new', 'cancelled', false)).toBeNull();
+  });
+});
+
+describe('isFinalJobStatus', () => {
+  it('is true only for completed jobs', () => {
+    expect(JOB_STATUSES.filter(isFinalJobStatus)).toEqual(['completed']);
   });
 });

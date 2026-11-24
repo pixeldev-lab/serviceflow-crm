@@ -1,6 +1,6 @@
 import type { Announcements } from '@dnd-kit/core';
 import { JOB_STATUS_TRANSITIONS } from '@shared/constants';
-import { getJobStatusChangeError } from '@shared/helpers';
+import { getJobStatusChangeError, isFinalJobStatus } from '@shared/helpers';
 import type { JobListItemInterface, JobStatusType } from '@shared/types';
 
 import { JOB_STATUS_LABELS } from '@/constants';
@@ -34,7 +34,7 @@ export const getDropAction = (job: JobListItemInterface, target: JobStatusType):
     return 'choose_crew';
   }
 
-  return JOB_STATUS_TRANSITIONS[target].length === 0 ? 'confirm' : 'change';
+  return isFinalJobStatus(target) ? 'confirm' : 'change';
 };
 
 /** "New jobs can only move to Scheduled or Cancelled." */
