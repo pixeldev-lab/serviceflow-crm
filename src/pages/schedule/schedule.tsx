@@ -21,7 +21,6 @@ import {
 import {
   buildNewJobPath,
   countJobsByDate,
-  focusScheduleCard,
   getJobActionsId,
   getScheduleJobs,
   getSelectedDate,
@@ -46,7 +45,6 @@ export const SchedulePage = () => {
   // While another week loads, the previous one stays on screen (dimmed) until it arrives.
   const isWeekLoading = scheduleQuery.isPlaceholderData;
   const jobs = schedule ? getScheduleJobs(schedule) : [];
-  const unassignedJobs = jobs.filter((job) => !job.crewId);
   // Drops show the result in place; a move from the dialog may land outside the visible day or
   // week, so it confirms where the job went.
   const requestMove = useRequestJobMove();
@@ -58,14 +56,6 @@ export const SchedulePage = () => {
   // Today is the default, so it is kept out of the URL.
   const selectDate = (date: string, isReplace = false) => {
     setSearchParams(date === today ? {} : { date }, { replace: isReplace });
-  };
-
-  const handleShowUnassigned = () => {
-    const [firstJob] = unassignedJobs;
-
-    if (firstJob) {
-      focusScheduleCard(firstJob.id);
-    }
   };
 
   const handleMove = (variables: MoveJobVariablesInterface) =>
@@ -155,13 +145,11 @@ export const SchedulePage = () => {
             summary={
               schedule && !isWeekLoading && !isAgenda ? pluralize(jobs.length, 'job') : undefined
             }
-            unassignedCount={unassignedJobs.length}
             isTodayShown={isAgenda ? selectedDate === today : weekStart === getWeekStart(today)}
             isFetching={scheduleQuery.isFetching && !scheduleQuery.isPending}
             onPrevious={() => selectDate(addDays(selectedDate, -7))}
             onNext={() => selectDate(addDays(selectedDate, 7))}
             onToday={() => selectDate(today)}
-            onShowUnassigned={handleShowUnassigned}
           />
           {isAgenda && (
             <ScheduleDayStrip

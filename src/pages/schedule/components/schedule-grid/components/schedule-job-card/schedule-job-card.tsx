@@ -6,7 +6,6 @@ import { Link } from 'react-router';
 import { useOriginState } from '@/hooks';
 import { buildPath } from '@/navigation/route-paths';
 
-import { getScheduleCardId } from '../../../../helpers';
 import { JobActionsMenu } from '../../../job-actions-menu';
 import type { DraggedJobDataInterface } from '../../types';
 import { ScheduleJobCardContent } from '../schedule-job-card-content';
@@ -37,7 +36,6 @@ export const ScheduleJobCard = (props: ScheduleJobCardPropsInterface) => {
             its role and Enter still opens the job. */}
         <Link
           {...listeners}
-          id={getScheduleCardId(job.id)}
           to={buildPath.jobDetails(job.id)}
           state={originState}
           draggable={false}

@@ -38,9 +38,6 @@ export const formatWeekRange = (weekStart: string, weekEnd: string): string => {
   return `${start} – ${end}, ${endYear}`;
 };
 
-/** "1 unassigned" — the app's name for jobs without a crew. */
-export const formatUnassignedCount = (count: number): string => `${count} unassigned`;
-
 /** Job form prefilled with the slot: `/jobs/new?date=…&time=…&crewId=…` (a null crew is Unassigned). */
 export const buildNewJobPath = (options: NewJobPathOptionsInterface): string => {
   const { date, crewId, time } = options;
@@ -62,19 +59,8 @@ export const getScheduleJobs = (schedule: ScheduleInterface): JobListItemInterfa
       first.number - second.number,
   );
 
-/** Id of a grid card's link, so the toolbar can lead to it. */
-export const getScheduleCardId = (jobId: string): string => `schedule-card-${jobId}`;
-
 /** Id of a job's "⋯" button (grid and agenda), where the focus returns after "Move to…". */
 export const getJobActionsId = (jobId: string): string => `schedule-job-actions-${jobId}`;
-
-/** Brings the whole grid row of the job into view and focuses its card. */
-export const focusScheduleCard = (jobId: string): void => {
-  const card = document.getElementById(getScheduleCardId(jobId));
-
-  card?.closest('tr')?.scrollIntoView({ block: 'nearest' });
-  card?.focus();
-};
 
 export const countJobsByDate = (jobs: JobListItemInterface[]): Record<string, number> =>
   jobs.reduce<Record<string, number>>((counts, job) => {

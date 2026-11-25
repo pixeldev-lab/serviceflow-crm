@@ -1,24 +1,14 @@
 import { LeftOutlined, LoadingOutlined, RightOutlined } from '@ant-design/icons';
 import { Button, Typography } from 'antd';
 
-import { formatUnassignedCount, formatWeekRange } from '../../helpers';
+import { formatWeekRange } from '../../helpers';
 import styles from './styles.module.css';
 import type { ScheduleToolbarPropsInterface } from './types';
 
-/** Week navigation, the week's totals with a way to its jobs without a crew, and a jump to today. */
+/** Week navigation: previous / next week, the week range and a jump back to today. */
 export const ScheduleToolbar = (props: ScheduleToolbarPropsInterface) => {
-  const {
-    weekStart,
-    weekEnd,
-    summary,
-    unassignedCount,
-    isTodayShown,
-    isFetching,
-    onPrevious,
-    onNext,
-    onToday,
-    onShowUnassigned,
-  } = props;
+  const { weekStart, weekEnd, summary, isTodayShown, isFetching, onPrevious, onNext, onToday } =
+    props;
 
   return (
     <div className={styles.root}>
@@ -32,27 +22,9 @@ export const ScheduleToolbar = (props: ScheduleToolbarPropsInterface) => {
       </div>
       <div className={styles.actions}>
         {summary && (
-          <div className={styles.summary}>
-            <Typography.Text type="secondary" className={styles.total}>
-              {summary}
-            </Typography.Text>
-            {unassignedCount > 0 && (
-              <>
-                <span className={styles.separator} aria-hidden="true">
-                  ·
-                </span>
-                <Button
-                  type="link"
-                  size="small"
-                  className={styles.unassigned}
-                  aria-label={`${formatUnassignedCount(unassignedCount)}, go to the first job without a crew`}
-                  onClick={onShowUnassigned}
-                >
-                  {formatUnassignedCount(unassignedCount)}
-                </Button>
-              </>
-            )}
-          </div>
+          <Typography.Text type="secondary" className={styles.summary}>
+            {summary}
+          </Typography.Text>
         )}
         <Button onClick={onToday} disabled={isTodayShown}>
           Today
