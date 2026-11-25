@@ -22,6 +22,6 @@ export const WORKSPACE_ROUTES: RouteType[] = [
     path: API_ROUTES.workspaceReset,
     scope: 'workspace',
     handler: async ({ env, workspace }) =>
-      startedWorkspaceResponse(await resetWorkspace(env.DB, env.PHOTOS, workspace.id)),
+      startedWorkspaceResponse(await resetWorkspace(env.DB, workspace.id)),
   },
 ];

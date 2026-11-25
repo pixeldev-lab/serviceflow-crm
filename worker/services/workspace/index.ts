@@ -1,6 +1,5 @@
 export {
   deleteExpiredWorkspaces,
-  isWorkspaceId,
   openWorkspace,
   requireWorkspace,
   resetWorkspace,

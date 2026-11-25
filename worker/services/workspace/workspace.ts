@@ -3,12 +3,11 @@ import type { WorkspaceInterface } from '@shared/types';
 
 import { CLEANUP_BATCH_SIZE, RATE_LIMITS, WORKSPACE_COOKIE_NAME } from '../../constants';
 import { ApiError, getClientIpHash, readCookie } from '../../helpers';
-import { deletePhotoKeys, getWorkspacePhotoKeys } from '../photos';
 import { enforceRateLimit } from '../rate-limit';
 import { buildCloneStatements, buildDeleteDataStatements, toIsoSeconds } from './helpers';
 import type { WorkspaceRowInterface } from './types';
 
-export const isWorkspaceId = (value: string): boolean =>
+const isWorkspaceId = (value: string): boolean =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
 
 const createWorkspace = async (db: D1Database, request: Request): Promise<WorkspaceInterface> => {
@@ -81,17 +80,12 @@ export const requireWorkspace = async (
   return workspace;
 };
 
-/**
- * Replaces all workspace data with a fresh copy of the template, deletes its uploads and starts
- * its time again.
- */
+/** Replaces all workspace data with a fresh copy of the template and starts its time again. */
 export const resetWorkspace = async (
   db: D1Database,
-  bucket: R2Bucket,
   workspaceId: string,
 ): Promise<WorkspaceInterface> => {
   await enforceRateLimit(db, `workspace-reset:${workspaceId}`, RATE_LIMITS.workspaceReset);
-  const photoKeys = await getWorkspacePhotoKeys(db, workspaceId);
   const now = toIsoSeconds(new Date());
 
   await db.batch([
@@ -99,29 +93,22 @@ export const resetWorkspace = async (
     ...buildCloneStatements(db, workspaceId),
     db.prepare('UPDATE workspaces SET created_at = ?2 WHERE id = ?1').bind(workspaceId, now),
   ]);
-  await deletePhotoKeys(db, bucket, photoKeys);
 
   return { id: workspaceId, createdAt: now, isNew: false };
 };
 
-/** Deletes workspaces older than the TTL with their uploads. Returns how many were deleted. */
-export const deleteExpiredWorkspaces = async (
-  db: D1Database,
-  bucket: R2Bucket,
-): Promise<number> => {
+/** Deletes workspaces older than the TTL. Returns how many were deleted. */
+export const deleteExpiredWorkspaces = async (db: D1Database): Promise<number> => {
   const { results } = await db
     .prepare('SELECT id FROM workspaces WHERE created_at < ?1 ORDER BY created_at LIMIT ?2')
     .bind(getExpiredBefore(), CLEANUP_BATCH_SIZE)
     .all<Pick<WorkspaceRowInterface, 'id'>>();
 
   for (const { id } of results) {
-    const photoKeys = await getWorkspacePhotoKeys(db, id);
-
     await db.batch([
       ...buildDeleteDataStatements(db, id),
       db.prepare('DELETE FROM workspaces WHERE id = ?1').bind(id),
     ]);
-    await deletePhotoKeys(db, bucket, photoKeys);
   }
 
   return results.length;

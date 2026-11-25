@@ -17,7 +17,6 @@
       "migrations_dir": "./worker/migrations",
     },
   ],
-  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "serviceflow-photos" }],
   "routes": [{ "pattern": "serviceflow.holorift.party", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
