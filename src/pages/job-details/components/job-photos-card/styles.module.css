@@ -54,8 +54,10 @@
   border-radius: var(--sf-border-radius);
 }
 
+/* No last word alone on a line. */
 .group-note {
   font-size: 13px;
+  text-wrap: balance;
 }
 
 .note {
