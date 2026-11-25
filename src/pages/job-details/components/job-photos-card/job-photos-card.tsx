@@ -163,6 +163,17 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
     );
   }
 
+  const canAddTo = (group: JobPhotoGroupType): boolean =>
+    getJobPhotoAddError(job.status, group, photos) === null &&
+    Math.min(getGroupRoom(group), workspaceRoom) > 0;
+
+  /** Photos and the add tile beside them; 0 for a group without photos. */
+  const getTileCount = (group: JobPhotoGroupType): number => {
+    const photoTiles = photos[group].length + pending[group];
+
+    return photoTiles > 0 && canAddTo(group) ? photoTiles + 1 : photoTiles;
+  };
+
   // Said only where it is the reason: a group that is full or locked has its own note.
   const isWorkspaceFull =
     workspaceRoom <= 0 &&
@@ -181,10 +192,11 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
             const label = PHOTO_GROUP_LABELS[group];
             const items = photos[group];
             const addError = getJobPhotoAddError(job.status, group, photos);
-            const isEmpty = items.length === 0 && pending[group] === 0;
+            const isEmpty = getTileCount(group) === 0;
+            const neighbour = JOB_PHOTO_GROUPS.find((other) => other !== group) ?? group;
             const isLocked = addError === 'not_started';
             const isGroupFull = addError === 'group_full' && pending[group] === 0;
-            const canAdd = addError === null && Math.min(getGroupRoom(group), workspaceRoom) > 0;
+            const canAdd = canAddTo(group);
 
             return (
               <section key={group} className={styles.group} aria-label={`${label} photos`}>
@@ -197,7 +209,10 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
                     </Typography.Text>
                   )}
                 </div>
-                <div className={`${styles.grid} ${isEmpty ? styles.gridEmpty : ''}`}>
+                <div
+                  className={`${styles.grid} ${isEmpty ? styles.gridEmpty : ''}`}
+                  data-neighbour-tiles={getTileCount(neighbour)}
+                >
                   {items.map((photo, index) => (
                     <PhotoTile
                       key={photo.id}

@@ -13,6 +13,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px 20px 20px;
+  container-type: inline-size;
 }
 
 .group + .group {
@@ -41,11 +42,6 @@
   flex: 1;
   grid-template-columns: minmax(0, 1fr);
   min-height: 104px;
-}
-
-/* Rows of narrow thumbnails are lower than that. */
-.groups:has(.grid:not(.grid-empty)) .grid-empty {
-  min-height: 0;
 }
 
 .pending-tile {
@@ -77,13 +73,58 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* One below the other: no photos beside it. */
-  .groups:has(.grid:not(.grid-empty)) .grid-empty {
-    min-height: 104px;
+  /*
+   * One below the other: the empty tile is as tall as the photos while they take one row (the
+   * columns are those of `.grid`, a photo is 4 / 3).
+   */
+  .grid-empty {
+    --columns: 1;
+    --row-height: calc(((100cqw + 8px) / var(--columns) - 8px) * 0.75);
+  }
+
+  .grid-empty[data-neighbour-tiles='1'] {
+    min-height: var(--row-height);
+  }
+
+  @container (min-width: 232px) {
+    .grid-empty {
+      --columns: 2;
+    }
+
+    .grid-empty[data-neighbour-tiles='2'] {
+      min-height: var(--row-height);
+    }
+  }
+
+  @container (min-width: 352px) {
+    .grid-empty {
+      --columns: 3;
+    }
+
+    .grid-empty[data-neighbour-tiles='3'] {
+      min-height: var(--row-height);
+    }
+  }
+
+  @container (min-width: 472px) {
+    .grid-empty {
+      --columns: 4;
+    }
+
+    .grid-empty[data-neighbour-tiles='4'] {
+      min-height: var(--row-height);
+    }
   }
 
   .group + .group {
     border-top: 1px solid var(--sf-color-border-secondary);
     border-left: 0;
+  }
+}
+
+/* Side by side: the tile follows the photos beside it, also where their row is lower. */
+@media (width > 575px) {
+  .groups:has(.grid:not(.grid-empty)) .grid-empty {
+    min-height: 0;
   }
 }
