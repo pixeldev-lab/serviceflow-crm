@@ -15,10 +15,10 @@ export const useUnsavedChangesGuard = (isDirty: boolean) => {
 
   useEffect(() => {
     if (blocker.state !== 'blocked') {
-      return;
+      return undefined;
     }
 
-    modal.confirm({
+    const confirm = modal.confirm({
       title: 'Discard unsaved changes?',
       content: 'You have changes that are not saved yet. They will be lost if you leave.',
       okText: 'Discard changes',
@@ -31,6 +31,11 @@ export const useUnsavedChangesGuard = (isDirty: boolean) => {
         blocker.reset();
       },
     });
+
+    // The form may go without an answer (a reset in another tab): its blocker is gone then.
+    return () => {
+      confirm.destroy();
+    };
   }, [blocker, modal]);
 
   useEffect(() => {
