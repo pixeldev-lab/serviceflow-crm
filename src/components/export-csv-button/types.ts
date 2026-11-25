@@ -8,6 +8,4 @@ export interface ExportCsvButtonPropsInterface {
   params: SearchParamsRecordType;
   /** Nothing to export (the list is empty). */
   isDisabled?: boolean;
-  /** Full width (a single action on mobile). */
-  isBlock?: boolean;
 }

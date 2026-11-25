@@ -88,7 +88,14 @@
     font-size: 22px !important;
   }
 
+  /* The actions share the whole line equally, the primary one last, under the right thumb. A label
+     that needs more than its share takes it; what does not fit goes to the next line. */
   .extra {
     width: 100%;
+  }
+
+  .extra > * {
+    flex: 1 1 0;
+    min-width: max-content;
   }
 }

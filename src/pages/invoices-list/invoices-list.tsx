@@ -143,7 +143,6 @@ export const InvoicesListPage = () => {
             route={API_ROUTES.invoicesExport}
             params={params}
             isDisabled={total === 0}
-            isBlock={isMobile}
           />
         }
       />

@@ -232,7 +232,7 @@ export const JobsListPage = () => {
         description={description}
         isDescriptionInline={isBoard}
         extra={
-          <div className={styles.headerActions}>
+          <>
             {!isMobile && (
               <JobsViewSwitch value={isBoard ? 'board' : 'list'} onChange={handleViewChange} />
             )}
@@ -244,7 +244,7 @@ export const JobsListPage = () => {
             <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob}>
               New job
             </Button>
-          </div>
+          </>
         }
       />
       <Card className={styles.card}>

@@ -26,19 +26,6 @@
   letter-spacing: 0;
 }
 
-.header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-@media (max-width: 767px) {
-  .header-actions {
-    justify-content: flex-start;
-  }
-}
-
 .subtitle {
   display: inline-flex;
   flex-wrap: wrap;

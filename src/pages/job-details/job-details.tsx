@@ -113,7 +113,7 @@ export const JobDetailsPage = () => {
           </span>
         }
         extra={
-          <div className={styles.headerActions}>
+          <>
             <HoverTooltip
               title={isLocked ? 'Completed and cancelled jobs cannot be edited' : undefined}
             >
@@ -125,7 +125,7 @@ export const JobDetailsPage = () => {
             {job.status === 'completed' && !details.invoice && (
               <CreateInvoiceButton jobId={job.id} linkState={originState} />
             )}
-          </div>
+          </>
         }
       />
       {/* Two columns on desktop; on narrow screens the order puts details first. */}

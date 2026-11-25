@@ -111,7 +111,7 @@ export const ClientsListPage = () => {
           isMobile ? 'Residential and commercial clients, their properties and history.' : undefined
         }
         extra={
-          <div className={styles.headerActions}>
+          <>
             <ExportCsvButton
               route={API_ROUTES.clientsExport}
               params={params}
@@ -120,7 +120,7 @@ export const ClientsListPage = () => {
             <Button type="primary" icon={<PlusOutlined />} onClick={handleNewClient}>
               New client
             </Button>
-          </div>
+          </>
         }
       />
       <Card className={styles.card}>
