@@ -21,7 +21,7 @@ import { ROUTE_PATHS } from '@/navigation/route-paths';
 import {
   getInvoiceStatusControlId,
   InvoicesCards,
-  InvoicesMobileFilters,
+  InvoicesCompactFilters,
   InvoicesSummary,
   InvoicesTable,
   InvoicesToolbar,
@@ -32,7 +32,7 @@ import type { InvoicesFilterPatchType } from './types';
 
 export const InvoicesListPage = () => {
   const navigate = useNavigate();
-  const { isMobile } = useFormFactor();
+  const { isMobile, isDesktop } = useFormFactor();
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
     useListQueryParams(invoicesListQuerySchema);
   // The page owns the dialog, so a row that moves or leaves the list does not take it away.
@@ -149,14 +149,7 @@ export const InvoicesListPage = () => {
       />
       <InvoicesSummary params={params} onFilter={handleFilter} />
       <Card className={styles.card}>
-        {isMobile ? (
-          <InvoicesMobileFilters
-            params={params}
-            setParams={setParams}
-            resultCount={total ?? null}
-            isCountLoading={isCountLoading}
-          />
-        ) : (
+        {isDesktop ? (
           <InvoicesToolbar
             params={params}
             setParams={setParams}
@@ -164,6 +157,13 @@ export const InvoicesListPage = () => {
             isCountLoading={isCountLoading}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={resetFilters}
+          />
+        ) : (
+          <InvoicesCompactFilters
+            params={params}
+            setParams={setParams}
+            resultCount={total ?? null}
+            isCountLoading={isCountLoading}
           />
         )}
         {renderContent()}

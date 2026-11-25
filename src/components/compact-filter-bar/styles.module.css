@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-bottom: 16px;
 }
 
 .row {
@@ -45,4 +46,17 @@
   font-size: 15px;
   line-height: 1;
   color: inherit;
+}
+
+/* A mouse cannot scroll a row without a scrollbar. */
+@media (min-width: 768px) {
+  .chips {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .root {
+    margin-bottom: 12px;
+  }
 }

@@ -2,14 +2,14 @@ import type { ServiceCategoryType } from '@shared/types';
 import { useState } from 'react';
 
 import type { ActiveFilterChipInterface } from '@/components';
-import { FilterChips, FilterField, FilterSheet, MobileFilterBar } from '@/components';
+import { CompactFilterBar, FilterChips, FilterField, FilterSheet } from '@/components';
 import { SERVICE_CATEGORY_LABELS } from '@/constants';
 
-import { CATEGORY_OPTIONS } from '../../constants';
-import styles from './styles.module.css';
-import type { CatalogMobileFiltersPropsInterface } from './types';
+import { CATEGORY_OPTIONS, SEARCH_DESCRIPTION } from '../../constants';
+import type { CatalogCompactFiltersPropsInterface } from './types';
 
-export const CatalogMobileFilters = (props: CatalogMobileFiltersPropsInterface) => {
+/** Phones and tablets: every filter is behind the Filters button. */
+export const CatalogCompactFilters = (props: CatalogCompactFiltersPropsInterface) => {
   const { params, setParams, resultCount, isCountLoading } = props;
   const [isSheetOpen, setIsSheetOpen] = useState(false);
 
@@ -44,11 +44,12 @@ export const CatalogMobileFilters = (props: CatalogMobileFiltersPropsInterface) 
     : [];
 
   return (
-    <div className={styles.root}>
-      <MobileFilterBar
+    <>
+      <CompactFilterBar
         search={params.search}
         onSearch={handleSearch}
         searchLabel="Search services"
+        searchDescription={SEARCH_DESCRIPTION}
         chips={chips}
         onOpenFilters={handleOpenSheet}
       />
@@ -68,6 +69,6 @@ export const CatalogMobileFilters = (props: CatalogMobileFiltersPropsInterface) 
           />
         </FilterField>
       </FilterSheet>
-    </div>
+    </>
   );
 };

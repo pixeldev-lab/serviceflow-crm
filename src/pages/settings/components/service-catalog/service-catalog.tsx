@@ -10,7 +10,7 @@ import { useFormFactor, useListQueryParams } from '@/hooks';
 
 import { ADD_SERVICE_BUTTON_ID, AddServiceButton } from '../add-service-button';
 import {
-  CatalogMobileFilters,
+  CatalogCompactFilters,
   CatalogToolbar,
   ServiceCatalogCards,
   ServiceCatalogTable,
@@ -23,7 +23,7 @@ import type { ServiceCatalogPropsInterface } from './types';
 
 export const ServiceCatalog = (props: ServiceCatalogPropsInterface) => {
   const { isAdding, onAddingChange } = props;
-  const { isMobile } = useFormFactor();
+  const { isMobile, isDesktop } = useFormFactor();
   const { params, setParams, setPage, resetFilters, hasActiveFilters } = useListQueryParams(
     SERVICE_CATALOG_PARAMS_SCHEMA,
   );
@@ -120,19 +120,19 @@ export const ServiceCatalog = (props: ServiceCatalogPropsInterface) => {
         </div>
       )}
       <Card className={styles.card}>
-        {isMobile ? (
-          <CatalogMobileFilters
-            params={params}
-            setParams={setParams}
-            resultCount={filteredServices?.length ?? null}
-            isCountLoading={servicesQuery.isPending}
-          />
-        ) : (
+        {isDesktop ? (
           <CatalogToolbar
             params={params}
             setParams={setParams}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={resetFilters}
+          />
+        ) : (
+          <CatalogCompactFilters
+            params={params}
+            setParams={setParams}
+            resultCount={filteredServices?.length ?? null}
+            isCountLoading={servicesQuery.isPending}
           />
         )}
         {renderContent()}

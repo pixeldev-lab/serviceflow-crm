@@ -1,22 +1,28 @@
 import { useState } from 'react';
 
-import { FilterChips, FilterField, FilterSheet, MobileFilterBar } from '@/components';
+import { CompactFilterBar, FilterChips, FilterField, FilterSheet } from '@/components';
+import { useFormFactor } from '@/hooks';
 
-import { SORT_OPTIONS } from '../../constants';
+import { BOARD_FILTERS, LIST_FILTERS, SEARCH_DESCRIPTION, SORT_OPTIONS } from '../../constants';
+import { getResetPatch } from '../../helpers';
 import { JobsFilterFields } from '../jobs-filter-fields';
-import { SHEET_FILTERS } from './constants';
+import { PHONE_FILTERS } from './constants';
 import { getActiveChips, getSortKey } from './helpers';
-import type { JobsMobileFiltersPropsInterface } from './types';
+import type { JobsCompactFiltersPropsInterface } from './types';
 
 const SORT_CHIP_OPTIONS = SORT_OPTIONS.map((option) => ({
   value: option.key,
   label: option.label,
 }));
 
-export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
-  const { params, setParams, team, resultCount, isCountLoading } = props;
+/** Phones and tablets: every filter is behind the Filters button. */
+export const JobsCompactFilters = (props: JobsCompactFiltersPropsInterface) => {
+  const { params, setParams, team, isStatusHidden, resultCount, isCountLoading } = props;
+  const { isMobile } = useFormFactor();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const chips = getActiveChips(params, setParams, team);
+  const tabletFilters = isStatusHidden ? BOARD_FILTERS : LIST_FILTERS;
+  const filters = isMobile ? PHONE_FILTERS : tabletFilters;
+  const chips = getActiveChips(params, setParams, team, filters);
 
   const handleSearch = (search: string) => {
     setParams({ search }, { replace: true });
@@ -31,10 +37,7 @@ export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
   };
 
   const handleReset = () => {
-    setParams(
-      { crewId: [], priority: [], dateFrom: undefined, dateTo: undefined },
-      { replace: true },
-    );
+    setParams(getResetPatch(filters), { replace: true });
   };
 
   const handleOpenSheet = () => {
@@ -47,10 +50,11 @@ export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
 
   return (
     <>
-      <MobileFilterBar
+      <CompactFilterBar
         search={params.search}
         onSearch={handleSearch}
         searchLabel="Search jobs"
+        searchDescription={SEARCH_DESCRIPTION}
         chips={chips}
         onOpenFilters={handleOpenSheet}
       />
@@ -66,16 +70,20 @@ export const JobsMobileFilters = (props: JobsMobileFiltersPropsInterface) => {
           params={params}
           setParams={setParams}
           team={team}
-          filters={SHEET_FILTERS}
+          filters={filters}
+          hasDateRange={!isMobile}
         />
-        <FilterField label="Sort by">
-          <FilterChips<string>
-            options={SORT_CHIP_OPTIONS}
-            value={getSortKey(params)}
-            onChange={handleSortChange}
-            isRequired
-          />
-        </FilterField>
+        {/* The table sorts by its headers. */}
+        {isMobile && (
+          <FilterField label="Sort by">
+            <FilterChips<string>
+              options={SORT_CHIP_OPTIONS}
+              value={getSortKey(params)}
+              onChange={handleSortChange}
+              isRequired
+            />
+          </FilterField>
+        )}
       </FilterSheet>
     </>
   );

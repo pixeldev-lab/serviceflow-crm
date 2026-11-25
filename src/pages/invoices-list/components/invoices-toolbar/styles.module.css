@@ -30,10 +30,3 @@
 .clear[data-hidden] {
   visibility: hidden;
 }
-
-/* Phone in landscape: 16px field text (global.css) needs more room for both dates. */
-@media (max-width: 991px) and (max-height: 500px) and (pointer: coarse) {
-  .dates {
-    width: 284px;
-  }
-}

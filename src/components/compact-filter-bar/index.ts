@@ -1,2 +1,2 @@
-export { MobileFilterBar } from './mobile-filter-bar';
+export { CompactFilterBar } from './compact-filter-bar';
 export type { ActiveFilterChipInterface } from './types';

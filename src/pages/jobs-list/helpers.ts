@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import type { JobsBoardFiltersType, JobsFiltersType } from '@/api';
 
 import { DATE_PRESETS, UNASSIGNED_LABEL } from './constants';
-import type { DatePresetInterface, DateRangeInterface } from './types';
+import type { DatePresetInterface, DateRangeInterface, JobsFilterKeyType } from './types';
 
 const DATE_FORMAT = 'YYYY-MM-DD';
 
@@ -64,3 +64,10 @@ export const getActivePreset = (params: JobsListQueryType): DatePresetInterface 
 
     return range.dateFrom === params.dateFrom && range.dateTo === params.dateTo;
   });
+
+export const getResetPatch = (filters: JobsFilterKeyType[]): Partial<JobsListQueryType> => ({
+  ...(filters.includes('status') && { status: [] }),
+  ...(filters.includes('crew') && { crewId: [] }),
+  ...(filters.includes('priority') && { priority: [] }),
+  ...(filters.includes('dates') && { dateFrom: undefined, dateTo: undefined }),
+});

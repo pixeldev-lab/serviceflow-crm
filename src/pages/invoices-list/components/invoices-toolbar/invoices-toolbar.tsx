@@ -7,7 +7,7 @@ import { FiltersButton, FilterSheet, MultiSelectFilter, SearchInput } from '@/co
 import { fromDateValue, getInlineFilterCount, toDateValue } from '@/helpers';
 import { useElementWidth } from '@/hooks';
 
-import { NO_PAID_DATES, STATUS_OPTIONS } from '../../constants';
+import { NO_PAID_DATES, SEARCH_DESCRIPTION, STATUS_OPTIONS } from '../../constants';
 import { toPaidDatesPatch, toStatusPatch } from '../../helpers';
 import { PaidDatesField } from '../paid-dates-field';
 import { FILTER_STEPS } from './constants';
@@ -61,7 +61,7 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
         value={params.search}
         onSearch={handleSearch}
         label="Search invoices"
-        description="Search by invoice number, client or job number"
+        description={SEARCH_DESCRIPTION}
       />
       <MultiSelectFilter
         className={styles.select}
@@ -100,7 +100,6 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
         resultCount={resultCount}
         isCountLoading={isCountLoading}
         hasActiveFilters={hasDates}
-        placement="right"
       >
         <PaidDatesField params={params} setParams={setParams} hasDateRange />
       </FilterSheet>

@@ -2,8 +2,10 @@ import { expect, test } from '@playwright/test';
 
 import { openApp } from './helpers';
 
-/** Tablet, narrow desktop with the sidebar open, desktop. */
-const WIDTHS = [768, 834, 992, 1024, 1180, 1280, 1366, 1440];
+const TABLET_WIDTHS = [768, 834, 991];
+
+/** Narrow desktop with the sidebar open, desktop. */
+const WIDTHS = [992, 1024, 1180, 1280, 1366, 1440];
 
 /** Room for the icon, the clear button and a few words. */
 const MIN_SEARCH_WIDTH = 140;
@@ -14,6 +16,7 @@ const LISTS = [
   '/jobs/board?priority=high&search=a',
   '/invoices?status=overdue,draft&search=a',
   '/clients?type=residential&search=a',
+  '/settings/services?category=lawn_care&search=a',
 ];
 
 test('list filters stay on one line at every width', async ({ page }) => {
@@ -56,8 +59,46 @@ test('list filters stay on one line at every width', async ({ page }) => {
   }
 });
 
+test('tablets have the search and the Filters button, with every filter in the panel', async ({
+  page,
+}) => {
+  await openApp(page, '/jobs');
+
+  for (const list of LISTS) {
+    await page.goto(list);
+
+    for (const width of TABLET_WIDTHS) {
+      await page.setViewportSize({ width, height: 1024 });
+
+      const main = page.getByRole('main');
+      const search = main.getByRole('textbox', { name: /^Search/ }).locator('xpath=..');
+      const button = main.getByRole('button', { name: /^Filters \(/ });
+
+      await expect(main.getByRole('button', { name: 'Clear filters' })).toHaveCount(0);
+      await expect
+        .poll(
+          async () => {
+            const [searchBox, buttonBox] = await Promise.all([
+              search.boundingBox(),
+              button.boundingBox(),
+            ]);
+
+            return searchBox && buttonBox
+              ? {
+                  isOneLine: Math.abs(searchBox.y - buttonBox.y) <= 1,
+                  isSideBySide: buttonBox.x - (searchBox.x + searchBox.width) === 8,
+                }
+              : 'not shown';
+          },
+          { message: `${list} at ${width}` },
+        )
+        .toEqual({ isOneLine: true, isSideBySide: true });
+    }
+  }
+});
+
 test('a long tag keeps its filter in place and shows whole in the list', async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.setViewportSize({ width: 992, height: 1024 });
   await openApp(page, '/clients');
 
   const field = page

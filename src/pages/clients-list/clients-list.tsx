@@ -9,14 +9,14 @@ import { EmptyState, ErrorState, ExportCsvButton, ListSkeleton, PageHeader } fro
 import { useFormFactor, useListQueryParams, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
-import { ClientsCards, ClientsMobileFilters, ClientsTable, ClientsToolbar } from './components';
+import { ClientsCards, ClientsCompactFilters, ClientsTable, ClientsToolbar } from './components';
 import { toClientsFilters } from './helpers';
 import styles from './styles.module.css';
 
 export const ClientsListPage = () => {
   const navigate = useNavigate();
   const originState = useOriginState('Clients');
-  const { isMobile } = useFormFactor();
+  const { isMobile, isDesktop } = useFormFactor();
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
     useListQueryParams(clientsListQuerySchema);
   const tagsQuery = useClientTagsQuery();
@@ -124,21 +124,21 @@ export const ClientsListPage = () => {
         }
       />
       <Card className={styles.card}>
-        {isMobile ? (
-          <ClientsMobileFilters
-            params={params}
-            setParams={setParams}
-            tags={tags}
-            resultCount={total ?? null}
-            isCountLoading={isCountLoading}
-          />
-        ) : (
+        {isDesktop ? (
           <ClientsToolbar
             params={params}
             setParams={setParams}
             tags={tags}
             hasActiveFilters={hasActiveFilters}
             onResetFilters={resetFilters}
+          />
+        ) : (
+          <ClientsCompactFilters
+            params={params}
+            setParams={setParams}
+            tags={tags}
+            resultCount={total ?? null}
+            isCountLoading={isCountLoading}
           />
         )}
         {renderContent()}

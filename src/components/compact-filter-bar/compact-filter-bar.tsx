@@ -1,13 +1,16 @@
 import { Tag } from 'antd';
 
+import { useFormFactor } from '@/hooks';
+
 import { FiltersButton } from '../filters-button';
 import { SearchInput } from '../search-input';
 import styles from './styles.module.css';
-import type { MobileFilterBarPropsInterface } from './types';
+import type { CompactFilterBarPropsInterface } from './types';
 
-/** Mobile list toolbar: search, a filters button with a counter and removable filter chips. */
-export const MobileFilterBar = (props: MobileFilterBarPropsInterface) => {
-  const { search, onSearch, searchLabel, chips, onOpenFilters } = props;
+/** List toolbar of phones and tablets: search, a filters button with a counter and removable chips. */
+export const CompactFilterBar = (props: CompactFilterBarPropsInterface) => {
+  const { search, onSearch, searchLabel, searchDescription, chips, onOpenFilters } = props;
+  const { isMobile } = useFormFactor();
 
   return (
     <div className={styles.root}>
@@ -17,8 +20,9 @@ export const MobileFilterBar = (props: MobileFilterBarPropsInterface) => {
           value={search}
           onSearch={onSearch}
           label={searchLabel}
+          description={isMobile ? undefined : searchDescription}
         />
-        <FiltersButton isIconOnly count={chips.length} onClick={onOpenFilters} />
+        <FiltersButton isIconOnly={isMobile} count={chips.length} onClick={onOpenFilters} />
       </div>
       {chips.length > 0 && (
         <div className={styles.chips}>

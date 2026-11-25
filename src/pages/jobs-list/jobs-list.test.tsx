@@ -284,7 +284,48 @@ describe('JobsListPage filters on a phone', () => {
   });
 });
 
-describe('JobsListPage toolbar on a tablet', () => {
+describe('JobsListPage filters on a tablet', () => {
+  beforeEach(() => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue({ xs: true, sm: true, md: true, lg: false });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('has every filter of the list behind the button', async () => {
+    const { user, router } = renderJobs('/jobs?priority=high&status=new');
+
+    await user.click(await screen.findByRole('button', { name: 'Filters (2 active)' }));
+    const panel = await screen.findByRole('dialog');
+
+    expect(screen.queryByRole('combobox', { name: 'Status' })).not.toBeInTheDocument();
+
+    for (const name of ['Status', 'Crew', 'Priority', 'Date']) {
+      expect(within(panel).getByRole('group', { name })).toBeInTheDocument();
+    }
+
+    // The table sorts by its headers.
+    expect(within(panel).queryByRole('group', { name: 'Sort by' })).not.toBeInTheDocument();
+
+    await user.click(within(panel).getByRole('button', { name: 'Reset' }));
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('keeps the status of the list while the board resets its filters', async () => {
+    const { user, router } = renderJobs('/jobs/board?priority=high&status=new');
+
+    await user.click(await screen.findByRole('button', { name: 'Filters (1 active)' }));
+    const panel = await screen.findByRole('dialog');
+
+    expect(within(panel).queryByRole('group', { name: 'Status' })).not.toBeInTheDocument();
+
+    await user.click(within(panel).getByRole('button', { name: 'Reset' }));
+    expect(router.state.location.search).toBe('?status=new');
+  });
+});
+
+describe('JobsListPage toolbar on a short line', () => {
   const setToolbarWidth = (width: number) => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
   };

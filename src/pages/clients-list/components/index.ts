@@ -1,4 +1,4 @@
 export { ClientsCards } from './clients-cards';
-export { ClientsMobileFilters } from './clients-mobile-filters';
+export { ClientsCompactFilters } from './clients-compact-filters';
 export { ClientsTable } from './clients-table';
 export { ClientsToolbar } from './clients-toolbar';

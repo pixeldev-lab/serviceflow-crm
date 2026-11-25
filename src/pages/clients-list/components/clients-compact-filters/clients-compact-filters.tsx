@@ -2,21 +2,23 @@ import type { ClientTypeType } from '@shared/types';
 import { useState } from 'react';
 
 import type { ActiveFilterChipInterface } from '@/components';
-import { FilterChips, FilterField, FilterSheet, MobileFilterBar } from '@/components';
+import { CompactFilterBar, FilterChips, FilterField, FilterSheet } from '@/components';
 import { CLIENT_TYPE_LABELS } from '@/constants';
+import { useFormFactor } from '@/hooks';
 
-import { CLIENT_TYPE_OPTIONS, SORT_OPTIONS } from '../../constants';
+import { CLIENT_TYPE_OPTIONS, SEARCH_DESCRIPTION, SORT_OPTIONS } from '../../constants';
 import { getSortKey } from './helpers';
-import styles from './styles.module.css';
-import type { ClientsMobileFiltersPropsInterface } from './types';
+import type { ClientsCompactFiltersPropsInterface } from './types';
 
 const SORT_TAG_OPTIONS = SORT_OPTIONS.map((option) => ({
   value: option.key,
   label: option.label,
 }));
 
-export const ClientsMobileFilters = (props: ClientsMobileFiltersPropsInterface) => {
+/** Phones and tablets: every filter is behind the Filters button. */
+export const ClientsCompactFilters = (props: ClientsCompactFiltersPropsInterface) => {
   const { params, setParams, tags, resultCount, isCountLoading } = props;
+  const { isMobile } = useFormFactor();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const tagOptions = tags.map((tag) => ({ value: tag, label: tag }));
 
@@ -68,11 +70,12 @@ export const ClientsMobileFilters = (props: ClientsMobileFiltersPropsInterface) 
   ];
 
   return (
-    <div className={styles.root}>
-      <MobileFilterBar
+    <>
+      <CompactFilterBar
         search={params.search}
         onSearch={handleSearch}
         searchLabel="Search clients"
+        searchDescription={SEARCH_DESCRIPTION}
         chips={chips}
         onOpenFilters={handleOpenSheet}
       />
@@ -100,15 +103,18 @@ export const ClientsMobileFilters = (props: ClientsMobileFiltersPropsInterface) 
             />
           </FilterField>
         )}
-        <FilterField label="Sort by">
-          <FilterChips<string>
-            options={SORT_TAG_OPTIONS}
-            value={getSortKey(params)}
-            onChange={handleSortChange}
-            isRequired
-          />
-        </FilterField>
+        {/* The table sorts by its headers. */}
+        {isMobile && (
+          <FilterField label="Sort by">
+            <FilterChips<string>
+              options={SORT_TAG_OPTIONS}
+              value={getSortKey(params)}
+              onChange={handleSortChange}
+              isRequired
+            />
+          </FilterField>
+        )}
       </FilterSheet>
-    </div>
+    </>
   );
 };

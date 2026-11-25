@@ -1,11 +1,11 @@
-import type { JobPriorityType } from '@shared/types';
+import type { JobPriorityType, JobStatusType } from '@shared/types';
 import { DatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
 
 import { FilterChips, FilterField } from '@/components';
 import { fromDateValue, toDateValue } from '@/helpers';
 
-import { DATE_PRESETS, PRIORITY_OPTIONS } from '../../constants';
+import { DATE_PRESETS, PRIORITY_OPTIONS, STATUS_OPTIONS } from '../../constants';
 import { getActivePreset, getCrewOptions, toPresetRange } from '../../helpers';
 import type { JobsFilterFieldsPropsInterface } from './types';
 
@@ -17,6 +17,10 @@ const DATE_CHIP_OPTIONS = DATE_PRESETS.map((preset) => ({
 /** Fields of the filter sheet (phones) and of the filter panel next to the toolbar. */
 export const JobsFilterFields = (props: JobsFilterFieldsPropsInterface) => {
   const { params, setParams, team, filters, hasDateRange = false } = props;
+
+  const handleStatusChange = (status: JobStatusType[]) => {
+    setParams({ status }, { replace: true });
+  };
 
   const handleCrewChange = (crewId: string[]) => {
     setParams({ crewId }, { replace: true });
@@ -43,6 +47,16 @@ export const JobsFilterFields = (props: JobsFilterFieldsPropsInterface) => {
 
   return (
     <>
+      {filters.includes('status') && (
+        <FilterField label="Status">
+          <FilterChips<JobStatusType>
+            isMultiple
+            options={STATUS_OPTIONS}
+            value={params.status}
+            onChange={handleStatusChange}
+          />
+        </FilterField>
+      )}
       {filters.includes('crew') && (
         <FilterField label="Crew">
           <FilterChips<string>

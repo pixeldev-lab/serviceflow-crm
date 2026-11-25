@@ -3,7 +3,7 @@ import { Button, Select } from 'antd';
 
 import { SearchInput } from '@/components';
 
-import { CLIENT_TYPE_OPTIONS } from '../../constants';
+import { CLIENT_TYPE_OPTIONS, SEARCH_DESCRIPTION } from '../../constants';
 import styles from './styles.module.css';
 import type { ClientsToolbarPropsInterface } from './types';
 
@@ -30,7 +30,7 @@ export const ClientsToolbar = (props: ClientsToolbarPropsInterface) => {
         value={params.search}
         onSearch={handleSearch}
         label="Search clients"
-        description="Search by name, contact person, email, phone or city"
+        description={SEARCH_DESCRIPTION}
       />
       <Select
         className={styles.select}

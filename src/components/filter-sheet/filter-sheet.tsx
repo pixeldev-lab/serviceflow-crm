@@ -1,25 +1,21 @@
 import { Button, Drawer } from 'antd';
 import { useRef } from 'react';
 
+import { useFormFactor } from '@/hooks';
+
 import { ResultsLabel } from './components';
 import { SIDE_PANEL_WIDTH } from './constants';
 import styles from './styles.module.css';
 import type { FilterSheetPropsInterface } from './types';
 
-/** List filters in a bottom sheet (its height follows the content) or in a panel on the right. */
+/**
+ * List filters: a bottom sheet on phones (its height follows the content), elsewhere a panel on the
+ * right, next to the list.
+ */
 export const FilterSheet = (props: FilterSheetPropsInterface) => {
-  const {
-    open,
-    onClose,
-    children,
-    onReset,
-    resultCount,
-    isCountLoading,
-    hasActiveFilters,
-    placement = 'bottom',
-  } = props;
+  const { open, onClose, children, onReset, resultCount, isCountLoading, hasActiveFilters } = props;
+  const { isMobile } = useFormFactor();
   const showButtonRef = useRef<HTMLButtonElement>(null);
-  const isBottom = placement === 'bottom';
 
   // Reset becomes disabled with the click, which would drop the focus out of the dialog.
   const handleReset = () => {
@@ -31,12 +27,12 @@ export const FilterSheet = (props: FilterSheetPropsInterface) => {
     <Drawer
       open={open}
       onClose={onClose}
-      placement={placement}
-      size={isBottom ? undefined : SIDE_PANEL_WIDTH}
+      placement={isMobile ? 'bottom' : 'right'}
+      size={isMobile ? undefined : SIDE_PANEL_WIDTH}
       title="Filters"
       classNames={{
-        wrapper: isBottom ? styles.wrapper : undefined,
-        section: isBottom ? styles.section : undefined,
+        wrapper: isMobile ? styles.wrapper : undefined,
+        section: isMobile ? styles.section : undefined,
         body: styles.body,
       }}
       footer={

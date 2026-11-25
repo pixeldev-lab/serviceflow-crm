@@ -1,22 +1,24 @@
 import type { InvoiceStatusType } from '@shared/types';
 import { useState } from 'react';
 
-import { FilterChips, FilterField, FilterSheet, MobileFilterBar } from '@/components';
+import { CompactFilterBar, FilterChips, FilterField, FilterSheet } from '@/components';
+import { useFormFactor } from '@/hooks';
 
-import { SORT_OPTIONS, STATUS_OPTIONS } from '../../constants';
+import { SEARCH_DESCRIPTION, SORT_OPTIONS, STATUS_OPTIONS } from '../../constants';
 import { toStatusPatch } from '../../helpers';
 import { PaidDatesField } from '../paid-dates-field';
 import { getActiveChips, getSortKey } from './helpers';
-import styles from './styles.module.css';
-import type { InvoicesMobileFiltersPropsInterface } from './types';
+import type { InvoicesCompactFiltersPropsInterface } from './types';
 
 const SORT_TAG_OPTIONS = SORT_OPTIONS.map((option) => ({
   value: option.key,
   label: option.label,
 }));
 
-export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface) => {
+/** Phones and tablets: every filter is behind the Filters button. */
+export const InvoicesCompactFilters = (props: InvoicesCompactFiltersPropsInterface) => {
   const { params, setParams, resultCount, isCountLoading } = props;
+  const { isMobile } = useFormFactor();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const chips = getActiveChips(params, setParams);
 
@@ -49,11 +51,12 @@ export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface
   };
 
   return (
-    <div className={styles.root}>
-      <MobileFilterBar
+    <>
+      <CompactFilterBar
         search={params.search}
         onSearch={handleSearch}
         searchLabel="Search invoices"
+        searchDescription={SEARCH_DESCRIPTION}
         chips={chips}
         onOpenFilters={handleOpenSheet}
       />
@@ -73,16 +76,19 @@ export const InvoicesMobileFilters = (props: InvoicesMobileFiltersPropsInterface
             onChange={handleStatusChange}
           />
         </FilterField>
-        <PaidDatesField params={params} setParams={setParams} />
-        <FilterField label="Sort by">
-          <FilterChips<string>
-            options={SORT_TAG_OPTIONS}
-            value={getSortKey(params)}
-            onChange={handleSortChange}
-            isRequired
-          />
-        </FilterField>
+        <PaidDatesField params={params} setParams={setParams} hasDateRange={!isMobile} />
+        {/* The table sorts by its headers. */}
+        {isMobile && (
+          <FilterField label="Sort by">
+            <FilterChips<string>
+              options={SORT_TAG_OPTIONS}
+              value={getSortKey(params)}
+              onChange={handleSortChange}
+              isRequired
+            />
+          </FilterField>
+        )}
       </FilterSheet>
-    </div>
+    </>
   );
 };

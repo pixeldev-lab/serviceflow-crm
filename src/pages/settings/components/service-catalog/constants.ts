@@ -17,3 +17,6 @@ export const CATEGORY_OPTIONS = SERVICE_CATEGORIES.map((category) => ({
 
 /** Cards added per scroll on mobile. */
 export const MOBILE_BATCH_SIZE = 8;
+
+/** Must match `filterServices`. */
+export const SEARCH_DESCRIPTION = 'Search by service name or description';

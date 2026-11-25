@@ -1,6 +1,6 @@
 import type { InvoicesFiltersPropsInterface } from '../../types';
 
-export interface InvoicesMobileFiltersPropsInterface extends InvoicesFiltersPropsInterface {
+export interface InvoicesCompactFiltersPropsInterface extends InvoicesFiltersPropsInterface {
   resultCount: number | null;
   isCountLoading: boolean;
 }

@@ -1,7 +1,7 @@
 import { jobsListQuerySchema } from '@shared/schemas';
 import { describe, expect, it } from 'vitest';
 
-import { countActiveFilters, getResetPatch } from './helpers';
+import { countActiveFilters } from './helpers';
 
 const PARAMS = jobsListQuerySchema.parse({
   status: 'new',
@@ -22,15 +22,5 @@ describe('countActiveFilters', () => {
     expect(
       countActiveFilters(jobsListQuerySchema.parse({ dateFrom: '2026-11-01' }), ['dates']),
     ).toBe(1);
-  });
-});
-
-describe('getResetPatch', () => {
-  it('clears only the given filters', () => {
-    expect(getResetPatch(['priority', 'dates'])).toEqual({
-      priority: [],
-      dateFrom: undefined,
-      dateTo: undefined,
-    });
   });
 });

@@ -41,3 +41,6 @@ export const PAID_PRESETS: PaidPresetInterface[] = [
     getDates: (today) => ({ paidFrom: addDays(today, 1 - PAID_RECENTLY_DAYS), paidTo: today }),
   },
 ];
+
+/** Must match the fields the API searches. */
+export const SEARCH_DESCRIPTION = 'Search by invoice number, client or job number';

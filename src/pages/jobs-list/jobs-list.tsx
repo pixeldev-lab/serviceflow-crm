@@ -24,7 +24,7 @@ import {
   JobsBoardSkeleton,
   JobsBulkBar,
   JobsCards,
-  JobsMobileFilters,
+  JobsCompactFilters,
   JobsSelectionBar,
   JobsStatusChips,
   JobsTable,
@@ -42,7 +42,7 @@ export const JobsListPage = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const originState = useOriginState('Jobs');
-  const { isMobile } = useFormFactor();
+  const { isMobile, isDesktop } = useFormFactor();
   // Phones show the list at both addresses: the status chips and cards do the board's job there.
   const isBoard = pathname === ROUTE_PATHS.jobsBoard && !isMobile;
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
@@ -57,6 +57,8 @@ export const JobsListPage = () => {
   const total = isMobile ? infiniteQuery.data?.pages[0]?.total : pagedQuery.data?.total;
   // The table keeps the previous page while the next one loads, the cards do not.
   const isCountLoading = !isBoard && (activeQuery.isPending || activeQuery.isPlaceholderData);
+  // The board's columns load apart.
+  const resultCount = isBoard ? null : (total ?? null);
   const filtersKey = getFiltersKey(params);
   const [selection, setSelection] = useState<JobsSelectionInterface>({ key: '', ids: [] });
   const [isSelecting, setIsSelecting] = useState(false);
@@ -246,39 +248,34 @@ export const JobsListPage = () => {
         }
       />
       <Card className={styles.card}>
-        {isMobile ? (
-          <>
-            <JobsMobileFilters
-              params={params}
-              setParams={setParams}
-              team={teamQuery.data}
-              resultCount={total ?? null}
-              isCountLoading={isCountLoading}
-            />
-            <div className={styles.statusRow}>
-              <JobsStatusChips value={params.status} onChange={handleStatusChipsChange} />
-            </div>
-          </>
+        {isDesktop ? (
+          <JobsToolbar
+            params={params}
+            setParams={setParams}
+            team={teamQuery.data}
+            isStatusHidden={isBoard}
+            resultCount={resultCount}
+            isCountLoading={isCountLoading}
+            hasActiveFilters={hasShownFilters}
+            onResetFilters={resetFilters}
+          />
         ) : (
-          <>
-            <JobsToolbar
-              params={params}
-              setParams={setParams}
-              team={teamQuery.data}
-              isStatusHidden={isBoard}
-              resultCount={isBoard ? null : (total ?? null)}
-              isCountLoading={isCountLoading}
-              hasActiveFilters={hasShownFilters}
-              onResetFilters={resetFilters}
-            />
-            {!isBoard && selectedIds.length > 0 && (
-              <JobsBulkBar
-                selectedIds={selectedIds}
-                team={teamQuery.data}
-                onClear={clearSelection}
-              />
-            )}
-          </>
+          <JobsCompactFilters
+            params={params}
+            setParams={setParams}
+            team={teamQuery.data}
+            isStatusHidden={isBoard}
+            resultCount={resultCount}
+            isCountLoading={isCountLoading}
+          />
+        )}
+        {isMobile && (
+          <div className={styles.statusRow}>
+            <JobsStatusChips value={params.status} onChange={handleStatusChipsChange} />
+          </div>
+        )}
+        {!isMobile && !isBoard && selectedIds.length > 0 && (
+          <JobsBulkBar selectedIds={selectedIds} team={teamQuery.data} onClear={clearSelection} />
         )}
         {renderContent()}
       </Card>

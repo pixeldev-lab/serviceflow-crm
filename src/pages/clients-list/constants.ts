@@ -15,3 +15,6 @@ export const SORT_OPTIONS: SortOptionInterface[] = [
   { key: 'lifetimeValue-desc', label: 'Highest value', sortBy: 'lifetimeValue', sortOrder: 'desc' },
   { key: 'createdAt-desc', label: 'Newest clients', sortBy: 'createdAt', sortOrder: 'desc' },
 ];
+
+/** Must match the fields the API searches. */
+export const SEARCH_DESCRIPTION = 'Search by name, contact person, email, phone or city';

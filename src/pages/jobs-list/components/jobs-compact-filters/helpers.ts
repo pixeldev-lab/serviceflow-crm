@@ -2,12 +2,13 @@ import type { JobsListQueryType } from '@shared/schemas';
 import type { TeamInterface } from '@shared/types';
 
 import type { ActiveFilterChipInterface } from '@/components';
-import { JOB_PRIORITY_LABELS } from '@/constants';
+import { JOB_PRIORITY_LABELS, JOB_STATUS_LABELS } from '@/constants';
 import { formatDateRange } from '@/helpers';
 import type { SetListParamsType } from '@/hooks';
 
 import { SORT_OPTIONS } from '../../constants';
 import { getCrewLabel } from '../../helpers';
+import type { JobsFilterKeyType } from '../../types';
 
 /** Null when the list is sorted by a column that only the table offers. */
 export const getSortKey = (params: JobsListQueryType): string | null =>
@@ -18,15 +19,23 @@ export const getSortKey = (params: JobsListQueryType): string | null =>
       (option.sortBy === 'openFirst' || option.sortOrder === params.sortOrder),
   )?.key ?? null;
 
-/** Chips for the sheet filters; status has its own chip row above the list. */
+/** Chips of the filters that are behind the Filters button. */
 export const getActiveChips = (
   params: JobsListQueryType,
   setParams: SetListParamsType<JobsListQueryType>,
   team: TeamInterface | undefined,
+  filters: JobsFilterKeyType[],
 ): ActiveFilterChipInterface[] => {
   const dateLabel = formatDateRange(params.dateFrom, params.dateTo);
+  const statuses = filters.includes('status') ? params.status : [];
 
   return [
+    ...statuses.map((status) => ({
+      key: `status-${status}`,
+      label: JOB_STATUS_LABELS[status],
+      onRemove: () =>
+        setParams({ status: params.status.filter((item) => item !== status) }, { replace: true }),
+    })),
     ...params.crewId.map((crewId) => ({
       key: `crew-${crewId}`,
       label: getCrewLabel(team, crewId),

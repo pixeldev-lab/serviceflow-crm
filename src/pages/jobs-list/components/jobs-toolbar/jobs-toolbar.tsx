@@ -7,11 +7,17 @@ import { FiltersButton, FilterSheet, MultiSelectFilter, SearchInput } from '@/co
 import { fromDateValue, getInlineFilterCount, toDateValue } from '@/helpers';
 import { useElementWidth } from '@/hooks';
 
-import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '../../constants';
-import { getCrewOptions } from '../../helpers';
+import {
+  BOARD_FILTERS,
+  LIST_FILTERS,
+  PRIORITY_OPTIONS,
+  SEARCH_DESCRIPTION,
+  STATUS_OPTIONS,
+} from '../../constants';
+import { getCrewOptions, getResetPatch } from '../../helpers';
 import { JobsFilterFields } from '../jobs-filter-fields';
-import { BOARD_FILTER_STEPS, BOARD_FILTERS, LIST_FILTER_STEPS, LIST_FILTERS } from './constants';
-import { countActiveFilters, getResetPatch } from './helpers';
+import { BOARD_FILTER_STEPS, LIST_FILTER_STEPS } from './constants';
+import { countActiveFilters } from './helpers';
 import styles from './styles.module.css';
 import type { JobsToolbarPropsInterface } from './types';
 
@@ -35,7 +41,7 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
     isStatusHidden ? BOARD_FILTER_STEPS : LIST_FILTER_STEPS,
   );
   const inlineFilters = filters.slice(0, inlineCount);
-  const panelFilters = filters.slice(inlineCount).filter((filter) => filter !== 'status');
+  const panelFilters = filters.slice(inlineCount);
   const panelCount = countActiveFilters(params, panelFilters);
 
   // The toolbar became wide enough for everything (a turned tablet).
@@ -82,7 +88,7 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
         value={params.search}
         onSearch={handleSearch}
         label="Search jobs"
-        description="Search by job number, title, client or city"
+        description={SEARCH_DESCRIPTION}
       />
       {inlineFilters.includes('status') && (
         <MultiSelectFilter
@@ -141,7 +147,6 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
         resultCount={resultCount}
         isCountLoading={isCountLoading}
         hasActiveFilters={panelCount > 0}
-        placement="right"
       >
         <JobsFilterFields
           params={params}

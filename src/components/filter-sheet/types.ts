@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-export type FilterSheetPlacementType = 'bottom' | 'right';
-
 export interface FilterSheetPropsInterface {
   open: boolean;
   onClose: () => void;
@@ -13,6 +11,4 @@ export interface FilterSheetPropsInterface {
   /** A new number is on its way: the button keeps the last one until then. */
   isCountLoading: boolean;
   hasActiveFilters: boolean;
-  /** From the bottom on phones (default), from the right next to a table or the board. */
-  placement?: FilterSheetPlacementType;
 }

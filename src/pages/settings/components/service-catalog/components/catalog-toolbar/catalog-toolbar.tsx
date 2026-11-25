@@ -3,7 +3,7 @@ import { Button, Select } from 'antd';
 
 import { SearchInput } from '@/components';
 
-import { CATEGORY_OPTIONS } from '../../constants';
+import { CATEGORY_OPTIONS, SEARCH_DESCRIPTION } from '../../constants';
 import styles from './styles.module.css';
 import type { CatalogToolbarPropsInterface } from './types';
 
@@ -25,7 +25,7 @@ export const CatalogToolbar = (props: CatalogToolbarPropsInterface) => {
         value={params.search}
         onSearch={handleSearch}
         label="Search services"
-        description="Search by service name or description"
+        description={SEARCH_DESCRIPTION}
       />
       <Select
         className={styles.category}
