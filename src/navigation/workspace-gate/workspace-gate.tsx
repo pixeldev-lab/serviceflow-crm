@@ -1,6 +1,11 @@
 import { Spin, Typography } from 'antd';
 
-import { useExpiredWorkspaceError, useWorkspaceQuery, useWorkspaceSync } from '@/api';
+import {
+  useAddedPhotosSync,
+  useExpiredWorkspaceError,
+  useWorkspaceQuery,
+  useWorkspaceSync,
+} from '@/api';
 import { ErrorState } from '@/components';
 
 import { FullScreenState } from '../full-screen-state';
@@ -17,6 +22,7 @@ export const WorkspaceGate = (props: WorkspaceGatePropsInterface) => {
   const expiredError = useExpiredWorkspaceError();
 
   useWorkspaceSync();
+  useAddedPhotosSync();
 
   const handleRetry = () => {
     void refetch();

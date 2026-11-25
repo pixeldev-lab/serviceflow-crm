@@ -4,8 +4,8 @@ export const JOB_PHOTO_GROUPS = ['before', 'after'] as const;
 export const JOB_PHOTO_LIMITS = {
   /** Photos per job, before and after together (demo photos count too). */
   perJob: 6,
-  /** Uploaded photos per workspace (demo photos do not count). */
-  perWorkspace: 30,
+  /** Added photos per workspace (demo photos do not count). */
+  perWorkspace: 12,
   /** Largest stored file; the browser resizes before upload, so real files are 0.2–0.4 MB. */
   maxPhotoBytes: 1024 * 1024,
   maxThumbBytes: 100 * 1024,

@@ -25,7 +25,7 @@ export interface JobPhotosInterface {
 }
 
 /** Why a photo cannot be added to a job's group. */
-export type JobPhotoAddErrorType = 'cancelled' | 'not_started' | 'job_full';
+export type JobPhotoAddErrorType = 'cancelled' | 'not_started' | 'job_full' | 'workspace_full';
 
 /** Why a job cannot be moved on the schedule. */
 export type JobMoveErrorType = 'locked' | 'needs_crew';

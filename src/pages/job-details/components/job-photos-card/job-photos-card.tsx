@@ -5,43 +5,56 @@ import {
   JOB_PHOTO_GROUPS,
   JOB_PHOTO_LIMITS,
 } from '@shared/constants';
-import { getJobPhotoAddError } from '@shared/helpers';
+import { getJobPhotoAddError, isUploadedPhoto } from '@shared/helpers';
 import type { JobPhotoGroupType, JobPhotoInterface } from '@shared/types';
 
-import { useAddJobPhotoMutation, useDeleteJobPhotoMutation } from '@/api';
+import {
+  useAddPhotoMutation,
+  useDeleteAddedPhotoMutation,
+  useDeleteJobPhotoMutation,
+  useJobPhotos,
+} from '@/api';
 import { EmptyState } from '@/components';
 import { focusPageHeading, pluralize } from '@/helpers';
 import { useToast } from '@/hooks';
 
 import { AddPhotoTile, EmptyGroupTile, PhotoTile } from './components';
 import { EMPTY_PENDING, PHOTO_GROUP_LABELS } from './constants';
-import { getPhotoAlt, PhotoPrepareError, preparePhoto } from './helpers';
+import { getPhotoAlt, preparePhoto, toErrorToast } from './helpers';
 import styles from './styles.module.css';
-import type { JobPhotosCardPropsInterface, PendingUploadsType } from './types';
+import type { JobPhotosCardPropsInterface, PendingPhotosType } from './types';
 
 export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
   const { job } = props;
-  const { photos } = job;
+  const { photos, addedCount } = useJobPhotos(job);
   const { modal } = App.useApp();
   const toast = useToast();
-  const { mutateAsync: addPhoto } = useAddJobPhotoMutation(job.id);
-  const { mutateAsync: deletePhoto } = useDeleteJobPhotoMutation();
-  const [pending, setPending] = useState<PendingUploadsType>(EMPTY_PENDING);
-  // Uploads run one after another: the server refuses a change made from stale photos.
+  const { mutateAsync: addPhoto } = useAddPhotoMutation();
+  const { mutateAsync: deleteAddedPhoto } = useDeleteAddedPhotoMutation();
+  const { mutateAsync: deleteDemoPhoto } = useDeleteJobPhotoMutation();
+  const [pending, setPending] = useState<PendingPhotosType>(EMPTY_PENDING);
+  // One after another: a phone photo takes a lot of memory while it is resized.
   const queueRef = useRef<Promise<void>>(Promise.resolve());
   const addButtonRefs = useRef<Partial<Record<JobPhotoGroupType, HTMLButtonElement | null>>>({});
 
   const pendingCount = pending.before + pending.after;
   const photoCount = photos.before.length + photos.after.length;
-  const roomLeft = JOB_PHOTO_LIMITS.perJob - photoCount - pendingCount;
+  const jobRoom = JOB_PHOTO_LIMITS.perJob - photoCount - pendingCount;
+  const workspaceRoom = JOB_PHOTO_LIMITS.perWorkspace - addedCount - pendingCount;
+  const roomLeft = Math.min(jobRoom, workspaceRoom);
 
-  const uploadOne = async (group: JobPhotoGroupType, file: File): Promise<boolean> => {
+  const addOne = async (group: JobPhotoGroupType, file: File): Promise<boolean> => {
     try {
-      await addPhoto({ group, ...(await preparePhoto(file)) });
+      await addPhoto({
+        jobId: job.id,
+        group,
+        jobLimit: JOB_PHOTO_LIMITS.perJob - job.photos.before.length - job.photos.after.length,
+        ...(await preparePhoto(file)),
+      });
 
       return true;
     } catch (error) {
-      toast.error(error instanceof PhotoPrepareError ? error.message : error);
+      toast.error(toErrorToast(error));
 
       return false;
     } finally {
@@ -54,7 +67,9 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
 
     if (accepted.length < files.length) {
       toast.info(
-        `Only ${pluralize(accepted.length, 'more photo')} fit this job (up to ${JOB_PHOTO_LIMITS.perJob}).`,
+        jobRoom <= workspaceRoom
+          ? `This job has room for ${pluralize(accepted.length, 'more photo')} (up to ${JOB_PHOTO_LIMITS.perJob}).`
+          : `This demo has room for ${pluralize(accepted.length, 'more photo')} (up to ${JOB_PHOTO_LIMITS.perWorkspace} added photos).`,
       );
     }
 
@@ -64,14 +79,14 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
 
     setPending((current) => ({ ...current, [group]: current[group] + accepted.length }));
     queueRef.current = queueRef.current.then(async () => {
-      let addedCount = 0;
+      let savedCount = 0;
 
       for (const file of accepted) {
-        addedCount += (await uploadOne(group, file)) ? 1 : 0;
+        savedCount += (await addOne(group, file)) ? 1 : 0;
       }
 
-      if (addedCount > 0) {
-        toast.success(addedCount === 1 ? 'Photo added.' : `${addedCount} photos added.`);
+      if (savedCount > 0) {
+        toast.success(savedCount === 1 ? 'Photo added.' : `${savedCount} photos added.`);
       }
     });
   };
@@ -85,9 +100,13 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
       cancelText: 'Cancel',
       onOk: async () => {
         try {
-          await deletePhoto({ jobId: job.id, photoId: photo.id });
+          if (isUploadedPhoto(photo)) {
+            await deleteAddedPhoto(photo.id);
+          } else {
+            await deleteDemoPhoto({ jobId: job.id, photoId: photo.id });
+          }
         } catch (error) {
-          toast.error(error);
+          toast.error(toErrorToast(error));
 
           return;
         }
@@ -123,11 +142,8 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
   }
 
   const isFull = roomLeft <= 0 && pendingCount === 0;
-  const note = isCancelled
-    ? JOB_PHOTO_ADD_ERROR_MESSAGES.cancelled
-    : isFull
-      ? JOB_PHOTO_ADD_ERROR_MESSAGES.job_full
-      : null;
+  const fullNote = JOB_PHOTO_ADD_ERROR_MESSAGES[jobRoom <= 0 ? 'job_full' : 'workspace_full'];
+  const note = isCancelled ? JOB_PHOTO_ADD_ERROR_MESSAGES.cancelled : isFull ? fullNote : null;
 
   return (
     <Card
@@ -176,7 +192,7 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
                   {Array.from({ length: pending[group] }, (_, index) => (
                     <div key={index} className={styles.pendingTile} role="status">
                       <Spin size="small" />
-                      <span>Uploading…</span>
+                      <span>Adding…</span>
                     </div>
                   ))}
                   {canAdd && (

@@ -1,10 +1,5 @@
 import type { JobInputType, JobsListQueryType } from '@shared/schemas';
-import type {
-  CrewInterface,
-  JobListItemInterface,
-  JobPhotoGroupType,
-  JobStatusType,
-} from '@shared/types';
+import type { CrewInterface, JobListItemInterface, JobStatusType } from '@shared/types';
 
 /** List filters without pagination, for the infinite (mobile) list. */
 export type JobsFiltersType = Omit<JobsListQueryType, 'page' | 'pageSize'>;
@@ -30,13 +25,6 @@ export interface MoveJobVariablesInterface {
   crew: CrewInterface | null;
   /** Move even if the crew has other jobs at this time (the user confirmed it). */
   allowOverlap?: boolean;
-}
-
-/** Files prepared in the browser for `POST /api/jobs/:id/photos`. */
-export interface JobPhotoUploadInterface {
-  group: JobPhotoGroupType;
-  photo: Blob;
-  thumb: Blob;
 }
 
 export interface DeleteJobPhotoVariablesInterface {

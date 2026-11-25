@@ -35,7 +35,6 @@ export {
   type JobsBoardFiltersType,
   type JobsFiltersType,
   type MoveJobVariablesInterface,
-  useAddJobPhotoMutation,
   useBulkJobsMutation,
   useChangeJobStatusMutation,
   useDeleteJobPhotoMutation,
@@ -48,6 +47,13 @@ export {
   useMoveJobMutation,
   useSaveJobMutation,
 } from './jobs';
+export {
+  PhotoStoreError,
+  useAddedPhotosSync,
+  useAddPhotoMutation,
+  useDeleteAddedPhotoMutation,
+  useJobPhotos,
+} from './job-photos';
 export { QueryProvider } from './query-provider';
 export { getCachedSchedule, useScheduleQuery } from './schedule';
 export { useSearchQuery } from './search';

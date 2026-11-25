@@ -23,5 +23,5 @@ export type EncodeImageType = (
   quality: number,
 ) => Promise<Blob | null>;
 
-/** Files being uploaded per group (a spinner tile each). */
-export type PendingUploadsType = Record<JobPhotoGroupType, number>;
+/** Files being prepared and saved per group (a spinner tile each). */
+export type PendingPhotosType = Record<JobPhotoGroupType, number>;

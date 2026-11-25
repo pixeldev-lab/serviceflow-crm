@@ -56,7 +56,7 @@ describe('encodeWithinLimit', () => {
     const encode = vi.fn<EncodeImageType>(async (_size, type) => blobOf(type, 5000));
 
     await expect(encodeWithinLimit(encode, size, 1000)).rejects.toThrow(
-      'This image could not be prepared for upload. Try another one.',
+      'This image could not be prepared. Try another one.',
     );
   });
 });

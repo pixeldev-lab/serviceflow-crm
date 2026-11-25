@@ -6,7 +6,7 @@ export { useChangeJobStatusMutation } from './use-change-job-status-mutation';
 export { useInfiniteJobsQuery } from './use-infinite-jobs-query';
 export { useIsJobMoving } from './use-is-job-moving';
 export { useIsJobStatusChanging } from './use-is-job-status-changing';
-export { useAddJobPhotoMutation, useDeleteJobPhotoMutation } from './use-job-photo-mutations';
+export { useDeleteJobPhotoMutation } from './use-delete-job-photo-mutation';
 export { useJobQuery } from './use-job-query';
 export { useJobsBoardQuery } from './use-jobs-board-query';
 export { useJobsQuery } from './use-jobs-query';

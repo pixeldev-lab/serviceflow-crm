@@ -187,7 +187,7 @@ describe('addJobPhoto', () => {
 
     await expect(
       addJobPhoto({ db, bucket }, createUploadRequest('before'), 'ws_1', 'job_1'),
-    ).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringContaining('30 uploaded') });
+    ).rejects.toMatchObject({ code: 'CONFLICT', message: expect.stringContaining('12 uploaded') });
     expect(keys.size).toBe(0);
   });
 

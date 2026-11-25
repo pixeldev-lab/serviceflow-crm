@@ -1,5 +1,7 @@
 import { JOB_PHOTO_LIMITS } from '@shared/constants';
 
+import { PhotoStoreError } from '@/api';
+
 import {
   ACCEPTED_PHOTO_TYPES,
   ENCODE_QUALITIES,
@@ -13,13 +15,17 @@ import type { EncodeImageType, PreparedPhotoInterface, ScaledSizeInterface } fro
 export const getPhotoAlt = (label: string, index: number, count: number) =>
   count > 1 ? `${label} photo ${index + 1} of ${count}` : `${label} photo`;
 
-/** A message for the user (the file is refused before anything is sent). */
+/** A message for the user (the file is refused before anything is saved). */
 export class PhotoPrepareError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'PhotoPrepareError';
   }
 }
+
+/** What a failed photo shows: messages about the photo itself as they are. */
+export const toErrorToast = (error: unknown) =>
+  error instanceof PhotoPrepareError || error instanceof PhotoStoreError ? error.message : error;
 
 /** Fits the longest side into `maxSide`; smaller images keep their size. */
 export const getScaledSize = (
