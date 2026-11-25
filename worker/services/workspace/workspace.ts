@@ -21,11 +21,8 @@ const createWorkspace = async (db: D1Database, request: Request): Promise<Worksp
   const now = toIsoSeconds(new Date());
 
   // A batch runs as one transaction: the workspace appears complete or not at all.
-  // last_seen_at is no longer read; its column goes in a later migration.
   await db.batch([
-    db
-      .prepare('INSERT INTO workspaces (id, created_at, last_seen_at) VALUES (?1, ?2, ?2)')
-      .bind(id, now),
+    db.prepare('INSERT INTO workspaces (id, created_at) VALUES (?1, ?2)').bind(id, now),
     ...buildCloneStatements(db, id),
   ]);
 

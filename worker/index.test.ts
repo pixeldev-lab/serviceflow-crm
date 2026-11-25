@@ -14,9 +14,7 @@ const ALIVE_AT = '2026-11-23T10:00:00Z';
 let d1 = createSqliteD1();
 
 const addWorkspace = (id: string, createdAt: string) => {
-  d1.sqlite
-    .prepare('INSERT INTO workspaces (id, created_at, last_seen_at) VALUES (?1, ?2, ?2)')
-    .run(id, createdAt);
+  d1.sqlite.prepare('INSERT INTO workspaces (id, created_at) VALUES (?1, ?2)').run(id, createdAt);
   d1.sqlite
     .prepare("INSERT INTO crews (workspace_id, id, name, color) VALUES (?1, 'crew', 'Oak', '#000')")
     .run(id);

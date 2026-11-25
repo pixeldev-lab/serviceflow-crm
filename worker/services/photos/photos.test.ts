@@ -19,9 +19,7 @@ let d1 = createSqliteD1();
 
 const addJob = (workspaceId: string, photos: string) => {
   d1.sqlite
-    .prepare(
-      "INSERT INTO workspaces (id, created_at, last_seen_at) VALUES (?1, '2026-11-24', '2026-11-24')",
-    )
+    .prepare("INSERT INTO workspaces (id, created_at) VALUES (?1, '2026-11-24')")
     .run(workspaceId);
   d1.sqlite
     .prepare(
