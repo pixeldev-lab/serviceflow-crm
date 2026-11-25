@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { startWorkspaceSession } from '../client';
+import { openWorkspace } from './open-workspace';
 import { workspaceQueryKeys } from './query-keys';
 import type { OpenFirstPageType } from './types';
 import { fetchWorkspace } from './workspace-api';
@@ -13,13 +14,14 @@ export const useRestartWorkspaceMutation = (openFirstPage: OpenFirstPageType) =>
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async () => {
-      const workspace = await fetchWorkspace();
+    mutationFn: () =>
+      openWorkspace(async () => {
+        const workspace = await fetchWorkspace();
 
-      await openFirstPage();
+        await openFirstPage();
 
-      return workspace;
-    },
+        return workspace;
+      }),
     onSuccess: (workspace) => {
       queryClient.removeQueries({
         predicate: (query) => query.queryKey[0] !== workspaceQueryKeys.all[0],

@@ -10,7 +10,7 @@ export const toWorkspaceKey = (workspace: WorkspaceInterface | undefined): strin
   workspace ? `${workspace.id}:${workspace.createdAt}` : null;
 
 /** The same workspace, started again later than the one known here. */
-const isLaterStart = (workspace: WorkspaceInterface, known: WorkspaceInterface): boolean =>
+export const isLaterStart = (workspace: WorkspaceInterface, known: WorkspaceInterface): boolean =>
   workspace.id === known.id && workspace.createdAt > known.createdAt;
 
 /**

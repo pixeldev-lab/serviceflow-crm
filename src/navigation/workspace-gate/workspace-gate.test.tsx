@@ -56,10 +56,11 @@ const Page = () => {
 
 const renderGate = () => {
   const user = userEvent.setup();
+  const queryClient = createTestQueryClient();
 
   render(
     <App>
-      <QueryClientProvider client={createTestQueryClient()}>
+      <QueryClientProvider client={queryClient}>
         <WorkspaceGate>
           <Page />
         </WorkspaceGate>
@@ -67,12 +68,12 @@ const renderGate = () => {
     </App>,
   );
 
-  return user;
+  return { user, queryClient };
 };
 
 const expired = () => apiErrorResponse(410, 'WORKSPACE_EXPIRED', 'Your demo data has expired.');
 
-const getWorkspace = vi.fn<() => WorkspaceInterface | Response>();
+const getWorkspace = vi.fn<() => WorkspaceInterface | Response | Promise<WorkspaceInterface>>();
 const getTeam = vi.fn<() => string | Response>();
 let api = stubApi({});
 
@@ -90,13 +91,30 @@ beforeEach(() => {
 });
 
 const expire = async () => {
-  const user = renderGate();
+  const view = renderGate();
 
   await screen.findByText('First copy');
-  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await view.user.click(screen.getByRole('button', { name: 'Save' }));
   await screen.findByText('Your demo data has expired');
 
-  return user;
+  return view;
+};
+
+/** Announces a reset as another tab does; resolves once the tabs have got it. */
+const announceReset = async (workspace: WorkspaceInterface) => {
+  const sender = new BroadcastChannel(CHANNEL_NAME);
+  // Opened after the app's channel, so it is told after it.
+  const witness = new BroadcastChannel(CHANNEL_NAME);
+  const isDelivered = new Promise((resolve) => {
+    witness.onmessage = resolve;
+  });
+
+  sender.postMessage(workspace);
+  await act(async () => {
+    await isDelivered;
+  });
+  sender.close();
+  witness.close();
 };
 
 describe('WorkspaceGate', () => {
@@ -126,7 +144,7 @@ describe('WorkspaceGate', () => {
   });
 
   it('starts again on the dashboard with fresh data', async () => {
-    const user = await expire();
+    const { user } = await expire();
     getWorkspace.mockReturnValue(toWorkspace('ws_2'));
     getTeam.mockReturnValue('Second copy');
 
@@ -141,7 +159,7 @@ describe('WorkspaceGate', () => {
   });
 
   it('says why a new copy could not be made and lets the visitor try again', async () => {
-    const user = await expire();
+    const { user } = await expire();
     getWorkspace.mockReturnValue(apiErrorResponse(429, 'RATE_LIMITED', 'Too many requests.'));
 
     await user.click(screen.getByRole('button', { name: 'Start again' }));
@@ -159,7 +177,7 @@ describe('WorkspaceGate', () => {
     getTeam.mockImplementationOnce(
       () => new Promise<Response>((resolve) => (answer = resolve)) as unknown as Response,
     );
-    const user = renderGate();
+    const { user } = renderGate();
     await user.click(await screen.findByRole('button', { name: 'Save' }));
     await screen.findByText('Your demo data has expired');
     getWorkspace.mockReturnValue(toWorkspace('ws_2'));
@@ -185,8 +203,42 @@ describe('WorkspaceGate', () => {
     otherTab.close();
   });
 
+  it('follows a reset made while the workspace was loading', async () => {
+    let answer: (workspace: WorkspaceInterface) => void = () => undefined;
+    getWorkspace.mockReturnValueOnce(
+      new Promise<WorkspaceInterface>((resolve) => (answer = resolve)),
+    );
+    const { queryClient } = renderGate();
+    const reset = toWorkspace('ws_1', '2026-11-24T20:00:00Z');
+
+    await announceReset(reset);
+    await announceReset(toWorkspace('ws_other', '2026-11-24T21:00:00Z'));
+    await act(async () => answer(toWorkspace('ws_1')));
+
+    expect(await screen.findByText('First copy')).toBeInTheDocument();
+    expect(queryClient.getQueryData(['workspace'])).toEqual(reset);
+  });
+
+  it('follows a reset made while it starts again', async () => {
+    const { user, queryClient } = await expire();
+    const reset = toWorkspace('ws_2', '2026-11-24T20:00:00Z');
+    let open: VoidFunction = () => undefined;
+    vi.mocked(openDashboard).mockReturnValueOnce(new Promise<void>((resolve) => (open = resolve)));
+    getWorkspace.mockReturnValue(toWorkspace('ws_2'));
+
+    await user.click(screen.getByRole('button', { name: 'Start again' }));
+    await waitFor(() => {
+      expect(openDashboard).toHaveBeenCalledOnce();
+    });
+    await announceReset(reset);
+    await act(async () => open());
+
+    expect(await screen.findByRole('heading', { name: 'Page' })).toBeInTheDocument();
+    expect(queryClient.getQueryData(['workspace'])).toEqual(reset);
+  });
+
   it('tells other tabs about a reset', async () => {
-    const user = renderGate();
+    const { user } = renderGate();
     await screen.findByText('First copy');
     const otherTab = new BroadcastChannel(CHANNEL_NAME);
     const received = new Promise((resolve) => {
