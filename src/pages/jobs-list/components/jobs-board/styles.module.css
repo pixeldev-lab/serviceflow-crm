@@ -1,6 +1,32 @@
-/* Columns share the width and scroll sideways together when they do not fit. */
+.root {
+  container-type: inline-size;
+}
+
+/* Columns share the width and scroll sideways together when they do not fit. Then the last one is
+   cut in half, so it is clear that there are more. */
 .columns {
+  --board-column-basis: 196px;
+
   display: flex;
   gap: 8px;
   overflow-x: auto;
+}
+
+/* Half a column needs the others to be at least 196px: 4.5, 3.5 or 2.5 columns. */
+@container (max-width: 1011px) {
+  .columns {
+    --board-column-basis: calc((100cqw - 4 * 8px) / 4.5);
+  }
+}
+
+@container (max-width: 913px) {
+  .columns {
+    --board-column-basis: calc((100cqw - 3 * 8px) / 3.5);
+  }
+}
+
+@container (max-width: 709px) {
+  .columns {
+    --board-column-basis: calc((100cqw - 2 * 8px) / 2.5);
+  }
 }

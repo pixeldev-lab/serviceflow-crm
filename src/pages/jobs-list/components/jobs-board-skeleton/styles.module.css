@@ -1,13 +1,37 @@
 /* Same column widths as the board. */
 .root {
+  container-type: inline-size;
+}
+
+.columns {
+  --board-column-basis: 196px;
+
   display: flex;
   gap: 8px;
   overflow: hidden;
 }
 
+@container (max-width: 1011px) {
+  .columns {
+    --board-column-basis: calc((100cqw - 4 * 8px) / 4.5);
+  }
+}
+
+@container (max-width: 913px) {
+  .columns {
+    --board-column-basis: calc((100cqw - 3 * 8px) / 3.5);
+  }
+}
+
+@container (max-width: 709px) {
+  .columns {
+    --board-column-basis: calc((100cqw - 2 * 8px) / 2.5);
+  }
+}
+
 .column {
   display: flex;
-  flex: 1 0 196px;
+  flex: 1 0 var(--board-column-basis);
   flex-direction: column;
   gap: 8px;
   min-width: 0;

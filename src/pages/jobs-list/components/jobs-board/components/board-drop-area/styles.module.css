@@ -2,8 +2,9 @@
   /* Keeps the visually hidden count text inside, or it would widen the page. */
   position: relative;
   display: flex;
-  /* Narrower cards break their number, title and amount lines. Five fit from ~1366 px. */
-  flex: 1 0 196px;
+  /* At least 196px: narrower cards break their number, title and amount lines. Five fit from
+     ~1366 px. */
+  flex: 1 0 var(--board-column-basis);
   flex-direction: column;
   min-width: 0;
   overflow: hidden;

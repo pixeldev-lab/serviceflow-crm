@@ -141,7 +141,9 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
 
   return (
     <BoardDndContext onDragEnd={handleDragEnd}>
-      <div ref={rootRef}>{content}</div>
+      <div ref={rootRef} className={styles.root}>
+        {content}
+      </div>
       <BoardDragOverlay />
       <ScheduleJobModal
         scheduleJob={scheduleJob}

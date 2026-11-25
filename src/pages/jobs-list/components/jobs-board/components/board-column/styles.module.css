@@ -30,7 +30,8 @@
   min-height: 0;
   padding: 2px 6px 6px;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* Sideways the gesture goes on to the board. */
+  overscroll-behavior-y: contain;
   transition: opacity 0.2s;
 }
 

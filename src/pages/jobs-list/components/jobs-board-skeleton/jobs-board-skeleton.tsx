@@ -13,23 +13,19 @@ export const JobsBoardSkeleton = () => {
   const height = useFitHeight(rootRef, MIN_BOARD_HEIGHT);
 
   return (
-    <div
-      ref={rootRef}
-      className={styles.root}
-      style={{ height }}
-      aria-busy="true"
-      aria-label="Loading board"
-    >
-      {Array.from({ length: SKELETON_COLUMNS }, (_, column) => (
-        <div key={column} className={styles.column}>
-          <Skeleton.Button active size="small" />
-          {Array.from({ length: SKELETON_CARDS }, (_item, card) => (
-            <div key={card} className={styles.card}>
-              <Skeleton active title={{ width: '55%' }} paragraph={{ rows: 2 }} />
-            </div>
-          ))}
-        </div>
-      ))}
+    <div ref={rootRef} className={styles.root} aria-busy="true" aria-label="Loading board">
+      <div className={styles.columns} style={{ height }}>
+        {Array.from({ length: SKELETON_COLUMNS }, (_, column) => (
+          <div key={column} className={styles.column}>
+            <Skeleton.Button active size="small" />
+            {Array.from({ length: SKELETON_CARDS }, (_item, card) => (
+              <div key={card} className={styles.card}>
+                <Skeleton active title={{ width: '55%' }} paragraph={{ rows: 2 }} />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
