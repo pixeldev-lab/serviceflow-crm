@@ -1,4 +1,4 @@
-import { ReloadOutlined } from '@ant-design/icons';
+import { InfoCircleFilled, ReloadOutlined } from '@ant-design/icons';
 import { Button, Result } from 'antd';
 import { Fragment } from 'react';
 
@@ -15,6 +15,8 @@ export const ErrorState = (props: ErrorStatePropsInterface) => {
     <div className={isCompact ? styles.compact : styles.root} role="alert">
       <Result
         status={tone}
+        // antd shows an exclamation mark for info, which reads as an error.
+        icon={tone === 'info' ? <InfoCircleFilled /> : undefined}
         title={title}
         subTitle={description}
         extra={[

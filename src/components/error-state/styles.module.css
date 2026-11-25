@@ -4,6 +4,12 @@
   padding: 48px 16px;
 }
 
+/* No single word on the last line. */
+.root :global(.ant-result-title),
+.root :global(.ant-result-subtitle) {
+  text-wrap: balance;
+}
+
 .root :global(.ant-result-subtitle),
 .compact :global(.ant-result-subtitle) {
   max-width: 440px;
