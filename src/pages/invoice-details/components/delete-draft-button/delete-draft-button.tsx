@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router';
 
 import { useDeleteInvoiceMutation } from '@/api';
 import { useToast } from '@/hooks';
+import { buildPath } from '@/navigation/route-paths';
 
-import { getJobRedirect } from './helpers';
 import styles from './styles.module.css';
 import type { DeleteDraftButtonPropsInterface } from './types';
 
@@ -18,6 +18,24 @@ export const DeleteDraftButton = (props: DeleteDraftButtonPropsInterface) => {
   const navigate = useNavigate();
   const { mutateAsync } = useDeleteInvoiceMutation();
 
+  const openJob = async () => {
+    const jobPath = buildPath.jobDetails(job.id);
+    // Opened from its job → that job with its own origin; otherwise the job gets the invoice's
+    // origin, so its back link leads where the invoice was opened from.
+    const isOpenedFromJob = backLink.path === jobPath;
+
+    // Replace: neither Back nor Forward may land on the deleted invoice.
+    await navigate(jobPath, {
+      state: isOpenedFromJob ? backLink.state : backLink.routeState,
+      replace: true,
+    });
+
+    if (isOpenedFromJob) {
+      // The previous entry is the same job: without this, the first Back seems to do nothing.
+      await navigate(-1);
+    }
+  };
+
   const handleDelete = async () => {
     try {
       await mutateAsync(invoice.id);
@@ -27,11 +45,9 @@ export const DeleteDraftButton = (props: DeleteDraftButtonPropsInterface) => {
       return;
     }
 
-    const redirect = getJobRedirect(job.id, backLink);
-
     toast.success(`Draft ${invoice.number} deleted.`);
-    // Replace: going back must not land on the deleted invoice.
-    void navigate(redirect.path, { state: redirect.state, replace: true });
+    // Not awaited: the confirm would stay open meanwhile and take the focus from the job's heading.
+    void openJob();
   };
 
   const handleClick = () => {
