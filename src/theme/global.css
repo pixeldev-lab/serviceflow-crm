@@ -7,6 +7,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Inherited: taps on links and buttons do not flash the browser's own highlight. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -48,6 +50,28 @@ img,
 svg {
   display: block;
   max-width: 100%;
+}
+
+/* Controls and icons are not text: a double click or a drag over them selects nothing. */
+button,
+summary,
+[role='button'],
+[role='tab'],
+[role='menuitem'],
+[role='option'],
+[role='checkbox'],
+[role='switch'],
+.ant-btn,
+.ant-menu-item,
+.ant-segmented-item,
+.ant-tag-checkable,
+.ant-checkbox-wrapper,
+.ant-radio-wrapper,
+.ant-table-column-has-sorters,
+.anticon,
+svg {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 :focus-visible {
