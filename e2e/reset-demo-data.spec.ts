@@ -37,3 +37,34 @@ test('resetting demo data brings back the original workspace', async ({ page }) 
   await page.reload();
   await expect(companyName).toHaveValue(DEMO_COMPANY);
 });
+
+test('Enter held on the reset button does not answer the question it opens', async ({ page }) => {
+  await openApp(page, '/settings/preferences');
+
+  const resets: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') {
+      resets.push(request.url());
+    }
+  });
+
+  const dialog = page.getByRole('dialog', { name: 'Reset demo data?' });
+  const confirmButton = dialog.getByRole('button', { name: 'Reset data' });
+
+  await page.getByRole('button', { name: /Reset demo data/ }).focus();
+  await page.keyboard.down('Enter');
+  await expect(confirmButton).toBeFocused();
+
+  // Playwright sends every further `down` as a repeat of the held key.
+  for (let press = 0; press < 10; press += 1) {
+    await page.keyboard.down('Enter');
+  }
+
+  await page.keyboard.up('Enter');
+  await expect(confirmButton).toBeVisible();
+  expect(resets).toEqual([]);
+
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  expect(resets).toHaveLength(1);
+});
