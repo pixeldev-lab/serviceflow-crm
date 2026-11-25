@@ -4,7 +4,7 @@ import { fetchAddedPhotos } from './job-photos-api';
 import { jobPhotosQueryKeys } from './query-keys';
 import { useWorkspaceKey } from './use-workspace-key';
 
-/** Every photo the visitor added in this workspace (a dozen at most). */
+/** Every photo the visitor added in this workspace (two dozen at most). */
 export const useAddedPhotosQuery = () => {
   const workspaceKey = useWorkspaceKey();
 

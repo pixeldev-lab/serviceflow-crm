@@ -82,7 +82,7 @@ test('added photos stay in this browser until a reset', async ({ page, context }
   await expect.poll(() => countStoredPhotos(page)).toBe(0);
 });
 
-test('two tabs together cannot pass the limit of a job', async ({ page, context }) => {
+test('two tabs together cannot pass the limit of a group', async ({ page, context }) => {
   await openApp(page);
   await openFirstJob(page);
   const otherTab = await context.newPage();
@@ -93,9 +93,10 @@ test('two tabs together cannot pass the limit of a job', async ({ page, context 
   const files = Array.from({ length: 6 }, () => PHOTO_FILE);
   await Promise.all([addPhotos(page, 'Before', files), addPhotos(otherTab, 'Before', files)]);
 
-  const note = 'A job can have up to 6 photos. Delete one to add another.';
+  const note = 'Up to 6 before photos. Delete one to add another.';
   await expect(page.locator('.ant-card').getByText(note)).toBeVisible();
   await expect(otherTab.locator('.ant-card').getByText(note)).toBeVisible();
   await expect(page.getByText('6 of 6')).toBeVisible();
   await expect(otherTab.getByText('6 of 6')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add after photo' })).toBeVisible();
 });

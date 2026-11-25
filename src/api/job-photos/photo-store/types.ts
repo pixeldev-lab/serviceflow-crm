@@ -22,13 +22,13 @@ export interface NewPhotoInterface {
   group: JobPhotoGroupType;
   photo: Blob;
   thumb: Blob;
-  /** Added photos the job has room for (its demo photos take room too). */
-  jobLimit: number;
+  /** Added photos the group has room for (its demo photos take room too). */
+  groupLimit: number;
   /** Added photos the whole workspace can hold. */
   workspaceLimit: number;
 }
 
-export type PhotoStoreErrorType = 'unavailable' | 'quota' | 'job_full' | 'workspace_full';
+export type PhotoStoreErrorType = 'unavailable' | 'quota' | 'group_full' | 'workspace_full';
 
 export type StoreActionType<ResultType> = (
   store: IDBObjectStore,

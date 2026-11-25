@@ -4,10 +4,10 @@ import type { JobPhotoAddErrorType, PendingPhotosType } from './types';
 
 /** Limits of photos (they live in the visitor's browser, so storage stays small). */
 export const JOB_PHOTO_LIMITS = {
-  /** Photos per job, before and after together (demo photos count too). */
-  perJob: 6,
+  /** Photos per group (before, after) of a job; demo photos count too. */
+  perGroup: 6,
   /** Added photos per workspace (demo photos do not count). */
-  perWorkspace: 12,
+  perWorkspace: 24,
   /** Largest stored file; photos are resized first, so real files are 0.2–0.4 MB. */
   maxPhotoBytes: 1024 * 1024,
   maxThumbBytes: 100 * 1024,
@@ -16,21 +16,25 @@ export const JOB_PHOTO_LIMITS = {
   thumbMaxSide: 320,
 } as const;
 
-/** Why a photo cannot be added. */
-export const JOB_PHOTO_ADD_ERROR_MESSAGES: Record<JobPhotoAddErrorType, string> = {
+/** Why a photo cannot be added (a full group: `getGroupFullMessage`). */
+export const JOB_PHOTO_ADD_ERROR_MESSAGES: Record<
+  Exclude<JobPhotoAddErrorType, 'group_full'>,
+  string
+> = {
   cancelled: 'Photos cannot be added to a cancelled job.',
   not_started: 'After photos can be added once the job is in progress.',
-  job_full: `A job can have up to ${JOB_PHOTO_LIMITS.perJob} photos. Delete one to add another.`,
   workspace_full: `This demo can hold up to ${JOB_PHOTO_LIMITS.perWorkspace} added photos. Delete an added photo to add another.`,
 };
 
-/** Why the browser did not keep a photo. */
-export const PHOTO_STORE_ERROR_MESSAGES: Record<PhotoStoreErrorType, string> = {
+/** Why the browser did not keep a photo (a full group: `getGroupFullMessage`). */
+export const PHOTO_STORE_ERROR_MESSAGES: Record<
+  Exclude<PhotoStoreErrorType, 'group_full'>,
+  string
+> = {
   unavailable:
     'The photo was not saved: this browser blocks storage. Try a regular (not private) window.',
   quota:
     'The photo was not saved: this browser is out of storage space. Free some space and try again.',
-  job_full: JOB_PHOTO_ADD_ERROR_MESSAGES.job_full,
   workspace_full: JOB_PHOTO_ADD_ERROR_MESSAGES.workspace_full,
 };
 

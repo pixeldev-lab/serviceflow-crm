@@ -22,6 +22,7 @@ import {
   PHOTO_GROUP_LABELS,
 } from './constants';
 import {
+  getGroupFullMessage,
   getJobPhotoAddError,
   getPhotoAlt,
   preparePhoto,
@@ -46,23 +47,24 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
 
   const pendingCount = pending.before + pending.after;
   const photoCount = photos.before.length + photos.after.length;
-  const jobRoom = JOB_PHOTO_LIMITS.perJob - photoCount - pendingCount;
   const workspaceRoom = JOB_PHOTO_LIMITS.perWorkspace - addedCount - pendingCount;
-  const roomLeft = Math.min(jobRoom, workspaceRoom);
+
+  const getGroupRoom = (group: JobPhotoGroupType) =>
+    JOB_PHOTO_LIMITS.perGroup - photos[group].length - pending[group];
 
   const addOne = async (group: JobPhotoGroupType, file: File): Promise<boolean> => {
     try {
       await addPhoto({
         jobId: job.id,
         group,
-        jobLimit: JOB_PHOTO_LIMITS.perJob - job.photos.before.length - job.photos.after.length,
+        groupLimit: JOB_PHOTO_LIMITS.perGroup - job.photos[group].length,
         workspaceLimit: JOB_PHOTO_LIMITS.perWorkspace,
         ...(await preparePhoto(file)),
       });
 
       return true;
     } catch (error) {
-      toast.error(toAddErrorToast(error));
+      toast.error(toAddErrorToast(error, group));
 
       return false;
     } finally {
@@ -71,12 +73,13 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
   };
 
   const handleFiles = (group: JobPhotoGroupType, files: File[]) => {
-    const accepted = files.slice(0, Math.max(0, roomLeft));
+    const groupRoom = getGroupRoom(group);
+    const accepted = files.slice(0, Math.max(0, Math.min(groupRoom, workspaceRoom)));
 
     if (accepted.length < files.length) {
       toast.info(
-        jobRoom <= workspaceRoom
-          ? `This job has room for ${pluralize(accepted.length, 'more photo')} (up to ${JOB_PHOTO_LIMITS.perJob}).`
+        groupRoom <= workspaceRoom
+          ? `There is room for ${pluralize(accepted.length, `more ${group} photo`)} (up to ${JOB_PHOTO_LIMITS.perGroup}).`
           : `This demo has room for ${pluralize(accepted.length, 'more photo')} (up to ${JOB_PHOTO_LIMITS.perWorkspace} added photos).`,
       );
     }
@@ -149,21 +152,17 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
     );
   }
 
-  const isFull = roomLeft <= 0 && pendingCount === 0;
-  const fullNote = JOB_PHOTO_ADD_ERROR_MESSAGES[jobRoom <= 0 ? 'job_full' : 'workspace_full'];
-  const note = isCancelled ? JOB_PHOTO_ADD_ERROR_MESSAGES.cancelled : isFull ? fullNote : null;
+  // Said only where it is the reason: a group that is full or locked has its own note.
+  const isWorkspaceFull =
+    workspaceRoom <= 0 &&
+    pendingCount === 0 &&
+    JOB_PHOTO_GROUPS.some((group) => getJobPhotoAddError(job.status, group, photos) === null);
+  const note = isCancelled
+    ? JOB_PHOTO_ADD_ERROR_MESSAGES.cancelled
+    : isWorkspaceFull && JOB_PHOTO_ADD_ERROR_MESSAGES.workspace_full;
 
   return (
-    <Card
-      title="Photos"
-      className={styles.card}
-      extra={
-        <Typography.Text type="secondary">
-          {photoCount} of {JOB_PHOTO_LIMITS.perJob}
-          <span className="visually-hidden"> photos</span>
-        </Typography.Text>
-      }
-    >
+    <Card title="Photos" className={styles.card}>
       {/* One preview group, so the full-screen view moves from "before" to "after". */}
       <Image.PreviewGroup>
         <div className={styles.groups}>
@@ -173,18 +172,17 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
             const addError = getJobPhotoAddError(job.status, group, photos);
             const isEmpty = items.length === 0 && pending[group] === 0;
             const isLocked = addError === 'not_started';
-            const canAdd = roomLeft > 0 && (addError === null || addError === 'job_full');
+            const isGroupFull = addError === 'group_full' && pending[group] === 0;
+            const canAdd = addError === null && Math.min(getGroupRoom(group), workspaceRoom) > 0;
 
             return (
               <section key={group} className={styles.group} aria-label={`${label} photos`}>
                 <div className={styles.groupHeader}>
                   <Typography.Text strong>{label}</Typography.Text>
-                  {items.length > 0 && (
+                  {(addError === null || items.length > 0) && (
                     <Typography.Text type="secondary" className={styles.count}>
-                      {items.length}
-                      <span className="visually-hidden">
-                        {items.length === 1 ? ' photo' : ' photos'}
-                      </span>
+                      {items.length} of {JOB_PHOTO_LIMITS.perGroup}
+                      <span className="visually-hidden"> photos</span>
                     </Typography.Text>
                   )}
                 </div>
@@ -227,6 +225,11 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
                 {isLocked && !isEmpty && (
                   <Typography.Text type="secondary" className={styles.groupNote}>
                     {JOB_PHOTO_ADD_ERROR_MESSAGES.not_started}
+                  </Typography.Text>
+                )}
+                {isGroupFull && (
+                  <Typography.Text type="secondary" className={styles.groupNote}>
+                    {getGroupFullMessage(group)}
                   </Typography.Text>
                 )}
               </section>

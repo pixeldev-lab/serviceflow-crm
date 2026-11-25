@@ -102,8 +102,8 @@ describe('JobPhotosCard', () => {
       workspaceKey: WORKSPACE_KEY,
       jobId: 'job_0001',
       group: 'after',
-      jobLimit: 5,
-      workspaceLimit: 12,
+      groupLimit: 6,
+      workspaceLimit: 24,
       photo: expect.any(Blob) as Blob,
       thumb: expect.any(Blob) as Blob,
     });
@@ -112,7 +112,7 @@ describe('JobPhotosCard', () => {
       'src',
       'blob:photo',
     );
-    expect(screen.getByText('2 of 6', { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByText('1 of 6', { exact: false })).toHaveLength(2);
   });
 
   it('shows the demo photos first, then the added ones of this job', async () => {
@@ -129,21 +129,23 @@ describe('JobPhotosCard', () => {
     );
   });
 
-  it('adds several files one after another, only as many as fit the job', async () => {
+  it('adds several files one after another, only as many as fit the group', async () => {
     const { user } = renderCard({
       photos: {
-        before: [toPhoto('1'), toPhoto('2'), toPhoto('3')],
-        after: [toPhoto('4')],
+        before: ['1', '2', '3', '4'].map((id) => toPhoto(id)),
+        after: [toPhoto('5')],
       },
     });
 
     await user.upload(getFileInput('Before'), [toFile('a.jpg'), toFile('b.jpg'), toFile('c.jpg')]);
 
     expect(
-      await screen.findByText('This job has room for 2 more photos (up to 6).'),
+      await screen.findByText('There is room for 2 more before photos (up to 6).'),
     ).toBeInTheDocument();
     expect(await screen.findByText('2 photos added.')).toBeInTheDocument();
     expect(addStoredPhoto).toHaveBeenCalledTimes(2);
+    // Demo photos take room of their group.
+    expect(addStoredPhoto).toHaveBeenLastCalledWith(expect.objectContaining({ groupLimit: 2 }));
   });
 
   it('adds only as many as fit the demo, then says that it is full', async () => {
@@ -156,11 +158,11 @@ describe('JobPhotosCard', () => {
     await user.upload(getFileInput('Before'), [toFile('a.jpg'), toFile('b.jpg')]);
 
     expect(
-      await screen.findByText('This demo has room for 1 more photo (up to 12 added photos).'),
+      await screen.findByText('This demo has room for 1 more photo (up to 24 added photos).'),
     ).toBeInTheDocument();
     expect(
       await screen.findByText(
-        'This demo can hold up to 12 added photos. Delete an added photo to add another.',
+        'This demo can hold up to 24 added photos. Delete an added photo to add another.',
       ),
     ).toBeInTheDocument();
     expect(addStoredPhoto).toHaveBeenCalledOnce();
@@ -168,14 +170,21 @@ describe('JobPhotosCard', () => {
     expect(screen.getByText('No after photos')).toBeInTheDocument();
   });
 
-  it('names the job limit when both limits are reached', async () => {
+  it('names the group limit only, when the demo is full too but no group is open', async () => {
     stored = Array.from({ length: JOB_PHOTO_LIMITS.perWorkspace }, (_, index) =>
-      toStoredPhoto(`pho_${index}`, index < 6 ? 'job_0001' : 'job_0002'),
+      toStoredPhoto(
+        `pho_${index}`,
+        index < 12 ? 'job_0001' : 'job_0002',
+        index % 2 ? 'before' : 'after',
+      ),
     );
     renderCard();
 
     expect(
-      await screen.findByText('A job can have up to 6 photos. Delete one to add another.'),
+      await screen.findByText('Up to 6 before photos. Delete one to add another.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Up to 6 after photos. Delete one to add another.'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/This demo can hold/)).not.toBeInTheDocument();
   });
@@ -273,14 +282,16 @@ describe('JobPhotosCard', () => {
     expect(screen.queryByRole('button', { name: 'Add after photo' })).not.toBeInTheDocument();
   });
 
-  it('offers no add tile when the job is full', () => {
+  it('closes a full group and leaves the other one open', () => {
     const photos = ['1', '2', '3', '4', '5', '6'].map((id) => toPhoto(id));
-    renderCard({ photos: { before: photos.slice(0, 3), after: photos.slice(3) } });
+    renderCard({ photos: { before: photos, after: [] } });
 
-    expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add before photo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add after photo' })).toBeInTheDocument();
     expect(
-      screen.getByText('A job can have up to 6 photos. Delete one to add another.'),
+      screen.getByText('Up to 6 before photos. Delete one to add another.'),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Up to 6 after photos/)).not.toBeInTheDocument();
   });
 
   it('says which group of a cancelled job has no photos', () => {

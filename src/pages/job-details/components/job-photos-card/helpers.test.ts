@@ -34,9 +34,9 @@ describe('getJobPhotoAddError', () => {
     expect(getJobPhotoAddError('completed', 'after', toPhotos(0, 0))).toBeNull();
   });
 
-  it('counts before and after photos together against the job limit', () => {
-    expect(getJobPhotoAddError('completed', 'after', toPhotos(3, 2))).toBeNull();
-    expect(getJobPhotoAddError('completed', 'before', toPhotos(3, 3))).toBe('job_full');
+  it('counts every group against its own limit', () => {
+    expect(getJobPhotoAddError('completed', 'after', toPhotos(6, 5))).toBeNull();
+    expect(getJobPhotoAddError('completed', 'before', toPhotos(6, 5))).toBe('group_full');
   });
 });
 

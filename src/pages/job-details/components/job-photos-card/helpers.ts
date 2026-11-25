@@ -24,7 +24,7 @@ export const getPhotoAlt = (label: string, index: number, count: number) =>
 
 /**
  * Why a photo cannot be added to the group of this job, or null when it can: "before" fits any job
- * except a cancelled one, "after" only a job in progress or completed; a job holds a limited number.
+ * except a cancelled one, "after" only a job in progress or completed; a group holds a limited number.
  */
 export const getJobPhotoAddError = (
   status: JobStatusType,
@@ -39,8 +39,12 @@ export const getJobPhotoAddError = (
     return 'not_started';
   }
 
-  return photos.before.length + photos.after.length >= JOB_PHOTO_LIMITS.perJob ? 'job_full' : null;
+  return photos[group].length >= JOB_PHOTO_LIMITS.perGroup ? 'group_full' : null;
 };
+
+/** "Up to 6 before photos. Delete one to add another." */
+export const getGroupFullMessage = (group: JobPhotoGroupType) =>
+  `Up to ${JOB_PHOTO_LIMITS.perGroup} ${group} photos. Delete one to add another.`;
 
 /** A message for the user (the file is refused before anything is saved). */
 export class PhotoPrepareError extends Error {
@@ -51,9 +55,11 @@ export class PhotoPrepareError extends Error {
 }
 
 /** What a toast says when a photo was not added. */
-export const toAddErrorToast = (error: unknown) => {
+export const toAddErrorToast = (error: unknown, group: JobPhotoGroupType) => {
   if (error instanceof PhotoStoreError) {
-    return PHOTO_STORE_ERROR_MESSAGES[error.code];
+    return error.code === 'group_full'
+      ? getGroupFullMessage(group)
+      : PHOTO_STORE_ERROR_MESSAGES[error.code];
   }
 
   return error instanceof PhotoPrepareError ? error.message : error;
