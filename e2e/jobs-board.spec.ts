@@ -99,6 +99,8 @@ test('cards on the board change their status where it is allowed', async ({ page
   await expect(page.getByRole('menuitem', { name: 'Mark as Completed' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(confirm.getByRole('button', { name: 'Complete job' })).toBeFocused();
+  // While the menu is still closing, antd may give Escape to it instead of the dialog.
+  await expect(page.getByRole('menuitem', { name: 'Mark as Completed' })).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(confirm).toBeHidden();
   await expect(status).toBeFocused();
