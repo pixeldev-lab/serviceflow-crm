@@ -26,7 +26,7 @@ export const BoardDropArea = (props: BoardDropAreaPropsInterface) => {
       return `${styles.blocked} ${isOver ? styles.blockedOver : ''}`;
     }
 
-    return `${styles.allowed} ${isOver ? styles.dropTarget : ''}`;
+    return isOver ? styles.dropTarget : '';
   })();
 
   return (
