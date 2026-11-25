@@ -15,7 +15,7 @@ const createFakeEnv = () => {
   const prepare = (sql: string) => {
     let params: unknown[] = [];
     const getRows = () => {
-      if (sql.startsWith('SELECT id FROM workspaces WHERE last_seen_at')) {
+      if (sql.startsWith('SELECT id FROM workspaces WHERE created_at')) {
         return Array.from({ length: EXPIRED_COUNT }, (_, index) => ({ id: `ws_${index}` })).slice(
           0,
           Number(params[1]),

@@ -39,6 +39,7 @@ export { getTeam, getTeamWorkload } from './team';
 export {
   deleteExpiredWorkspaces,
   isWorkspaceId,
+  openWorkspace,
+  requireWorkspace,
   resetWorkspace,
-  resolveWorkspace,
 } from './workspace';

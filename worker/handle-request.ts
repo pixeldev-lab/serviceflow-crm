@@ -1,8 +1,7 @@
-import { WORKSPACE_COOKIE_MAX_AGE_SECONDS, WORKSPACE_COOKIE_NAME } from './constants';
-import { ApiError, errorResponse, isD1CapacityError, readCookie, serializeCookie } from './helpers';
+import { ApiError, errorResponse, isD1CapacityError } from './helpers';
 import { createRouter } from './router';
 import { ROUTES } from './routes';
-import { resolveWorkspace } from './services';
+import { requireWorkspace } from './services';
 
 const matchRoute = createRouter(ROUTES);
 
@@ -37,24 +36,9 @@ export const handleRequest = async (request: Request, env: Env): Promise<Respons
       return await route.handler(context);
     }
 
-    const workspace = await resolveWorkspace(
-      env.DB,
-      request,
-      readCookie(request, WORKSPACE_COOKIE_NAME),
-    );
-    const response = await route.handler({ ...context, workspace });
+    const workspace = await requireWorkspace(env.DB, request);
 
-    if (workspace.isNew) {
-      const headers = new Headers(response.headers);
-      headers.append(
-        'Set-Cookie',
-        serializeCookie(WORKSPACE_COOKIE_NAME, workspace.id, WORKSPACE_COOKIE_MAX_AGE_SECONDS),
-      );
-
-      return new Response(response.body, { status: response.status, headers });
-    }
-
-    return response;
+    return await route.handler({ ...context, workspace });
   } catch (error) {
     return errorResponse(toApiError(error));
   }
