@@ -36,7 +36,11 @@ export const ThemeProvider = (props: ThemeProviderPropsInterface) => {
 
   return (
     <ThemeContext value={contextValue}>
-      <ConfigProvider theme={themeMode === 'dark' ? DARK_THEME : LIGHT_THEME}>
+      <ConfigProvider
+        theme={themeMode === 'dark' ? DARK_THEME : LIGHT_THEME}
+        // Lists of options are as wide as their longest option (see global.css).
+        popupMatchSelectWidth={false}
+      >
         {children}
       </ConfigProvider>
     </ThemeContext>

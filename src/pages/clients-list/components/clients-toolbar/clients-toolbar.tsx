@@ -47,7 +47,6 @@ export const ClientsToolbar = (props: ClientsToolbarPropsInterface) => {
         onChange={handleTagChange}
         options={tagOptions}
         placeholder="All tags"
-        popupMatchSelectWidth={false}
         allowClear
         showSearch
         aria-label="Tag"

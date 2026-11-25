@@ -256,6 +256,25 @@ svg {
   }
 }
 
+/* Options of a select are never cut: the list is at least as wide as its field and grows to the
+   longest option (`popupMatchSelectWidth` in the theme provider), then the text wraps. Phones have
+   no room to grow: there the list keeps the width of the field. */
+.ant-select-dropdown {
+  width: max-content;
+  max-width: min(480px, 100vw - 32px);
+}
+
+.ant-select-dropdown .ant-select-item-option-content {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 767px) {
+  .ant-select-dropdown {
+    width: min-content;
+  }
+}
+
 /* Photo preview (job photos): a dark, nearly opaque backdrop in both themes, like a photo
    viewer, so the page behind does not compete with the photo; controls sit on solid round
    backgrounds, so they stay visible over light photos too. antd's rules are `.ant-image-preview
