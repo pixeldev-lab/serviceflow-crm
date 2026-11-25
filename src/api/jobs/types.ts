@@ -1,5 +1,10 @@
 import type { JobInputType, JobsListQueryType } from '@shared/schemas';
-import type { CrewInterface, JobListItemInterface, JobStatusType } from '@shared/types';
+import type {
+  CrewInterface,
+  JobDetailsInterface,
+  JobListItemInterface,
+  JobStatusType,
+} from '@shared/types';
 
 /** List filters without pagination, for the infinite (mobile) list. */
 export type JobsFiltersType = Omit<JobsListQueryType, 'page' | 'pageSize'>;
@@ -30,4 +35,12 @@ export interface MoveJobVariablesInterface {
 export interface DeleteJobPhotoVariablesInterface {
   jobId: string;
   photoId: string;
+}
+
+/** One job as each kind of cached view shows it; a view without the job has none. */
+export interface JobSnapshotInterface {
+  details: JobDetailsInterface | undefined;
+  listItem: JobListItemInterface | undefined;
+  scheduleItem: JobListItemInterface | undefined;
+  todayItem: JobListItemInterface | undefined;
 }

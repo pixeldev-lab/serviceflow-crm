@@ -95,6 +95,74 @@ describe('useMoveJobMutation', () => {
     expect(getCrewJobIds(CEDAR.id)).toEqual([]);
   });
 
+  it('puts back only the refused card while another move is still running', async () => {
+    const other = createJobListItem({ id: 'job_2', number: 1182 });
+    const week = createWeek();
+    queryClient.setQueryData(WEEK_KEY, {
+      ...week,
+      crews: week.crews.map((crew) => ({
+        ...crew,
+        jobs: crew.id === OAK.id ? [job, other] : crew.jobs,
+      })),
+    });
+    const answers = new Map<string, VoidFunction>();
+    vi.stubGlobal(
+      'fetch',
+      (path: string) =>
+        new Promise<Response>((resolve) => {
+          answers.set(path, () =>
+            resolve(
+              Response.json({ error: { code: 'CONFLICT', message: 'No.' } }, { status: 409 }),
+            ),
+          );
+        }),
+    );
+    const { result } = renderHook(
+      () => ({ first: useMoveJobMutation(), second: useMoveJobMutation() }),
+      { wrapper: Wrapper },
+    );
+
+    act(() => {
+      result.current.first.mutate({ job, scheduledDate: job.scheduledDate, crew: CEDAR });
+    });
+    await waitFor(() => expect(answers.size).toBe(1));
+    act(() => {
+      result.current.second.mutate({ job: other, scheduledDate: other.scheduledDate, crew: CEDAR });
+    });
+    await waitFor(() => expect(getCrewJobIds(CEDAR.id)).toEqual(['job_1', 'job_2']));
+
+    answers.get('/api/jobs/job_1/schedule')?.();
+    await waitFor(() => expect(result.current.first.isError).toBe(true));
+
+    expect(getCrewJobIds(OAK.id)).toEqual(['job_1']);
+    expect(getCrewJobIds(CEDAR.id)).toEqual(['job_2']);
+
+    answers.get('/api/jobs/job_2/schedule')?.();
+    await waitFor(() => expect(result.current.second.isError).toBe(true));
+
+    // Not back where the first move had put it either.
+    expect(getCrewJobIds(OAK.id)).toEqual(['job_1', 'job_2']);
+    expect(getCrewJobIds(CEDAR.id)).toEqual([]);
+  });
+
+  it('takes a refused job out of a cached week it came to from another one', async () => {
+    const { release } = deferFetch(
+      Response.json({ error: { code: 'CONFLICT', message: 'No.' } }, { status: 409 }),
+    );
+    const { result } = renderHook(useMoveJobMutation, { wrapper: Wrapper });
+    const laterJob = createJobListItem({ id: 'job_3', scheduledDate: '2026-12-01' });
+
+    act(() => {
+      result.current.mutate({ job: laterJob, scheduledDate: '2026-11-19', crew: CEDAR });
+    });
+    await waitFor(() => expect(getCrewJobIds(CEDAR.id)).toEqual(['job_3']));
+
+    release();
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(getCrewJobIds(CEDAR.id)).toEqual([]);
+  });
+
   it('keeps the move and refetches the schedule after success', async () => {
     const movedJob = { ...job, scheduledDate: '2026-11-19', crewId: CEDAR.id };
     const { release } = deferFetch(Response.json({ job: movedJob, crew: CEDAR }));

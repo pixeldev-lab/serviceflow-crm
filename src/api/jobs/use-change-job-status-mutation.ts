@@ -4,7 +4,9 @@ import { dashboardQueryKeys } from '../dashboard';
 import { scheduleQueryKeys } from '../schedule';
 import { CHANGE_JOB_STATUS_MUTATION_KEY } from './constants';
 import {
+  getJobSnapshot,
   invalidateAfterJobChange,
+  restoreJob,
   setStatusInDashboard,
   setStatusInDetails,
   setStatusInLists,
@@ -17,7 +19,7 @@ import type { ChangeJobStatusVariablesInterface } from './types';
 /**
  * Optimistic status change: the new status shows right away in details, lists, the schedule and
  * the dashboard's today list,
- * and every cached view rolls back if the server refuses it.
+ * and this job rolls back in every cached view if the server refuses it.
  */
 export const useChangeJobStatusMutation = () => {
   const queryClient = useQueryClient();
@@ -32,11 +34,7 @@ export const useChangeJobStatusMutation = () => {
         queryClient.cancelQueries({ queryKey: scheduleQueryKeys.all }),
         queryClient.cancelQueries({ queryKey: dashboardQueryKeys.all }),
       ]);
-      const snapshot = [
-        ...queryClient.getQueriesData({ queryKey: jobsQueryKeys.all }),
-        ...queryClient.getQueriesData({ queryKey: scheduleQueryKeys.all }),
-        ...queryClient.getQueriesData({ queryKey: dashboardQueryKeys.all }),
-      ];
+      const snapshot = getJobSnapshot(queryClient, jobId);
 
       setStatusInDetails(queryClient, jobId, status);
       setStatusInLists(queryClient, jobId, status);
@@ -45,10 +43,10 @@ export const useChangeJobStatusMutation = () => {
 
       return { snapshot };
     },
-    onError: (_error, _variables, context) => {
-      context?.snapshot.forEach(([queryKey, data]) => {
-        queryClient.setQueryData(queryKey, data);
-      });
+    onError: (_error, { jobId }, context) => {
+      if (context) {
+        restoreJob(queryClient, jobId, context.snapshot);
+      }
     },
     onSuccess: (details) => {
       queryClient.setQueryData(jobsQueryKeys.detail(details.job.id), details);

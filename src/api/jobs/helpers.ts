@@ -16,7 +16,7 @@ import { scheduleQueryKeys } from '../schedule';
 import { teamQueryKeys } from '../team';
 import { BOARD_SORT_ORDERS, CHANGE_JOB_MUTATION_KEY } from './constants';
 import { jobsQueryKeys } from './query-keys';
-import type { JobsBoardFiltersType } from './types';
+import type { JobsBoardFiltersType, JobSnapshotInterface } from './types';
 
 type JobsPageType = PaginatedResponseInterface<JobListItemInterface>;
 type JobsListDataType = JobsPageType | InfiniteData<JobsPageType>;
@@ -301,6 +301,67 @@ export const setStatusInDetails = (
         }
       : details,
   );
+};
+
+/** The job before an optimistic change, for `restoreJob`. */
+export const getJobSnapshot = (queryClient: QueryClient, jobId: string): JobSnapshotInterface => {
+  const isJob = (item: JobListItemInterface) => item.id === jobId;
+
+  return {
+    details: queryClient.getQueryData<JobDetailsInterface>(jobsQueryKeys.detail(jobId)),
+    listItem: getCachedJobs(queryClient, [jobId])[0],
+    scheduleItem: queryClient
+      .getQueriesData<ScheduleInterface>({ queryKey: scheduleQueryKeys.all })
+      .flatMap(([, week]) =>
+        week ? [...week.crews.flatMap((crew) => crew.jobs), ...week.unassignedJobs] : [],
+      )
+      .find(isJob),
+    todayItem: queryClient
+      .getQueryData<DashboardInterface>(dashboardQueryKeys.all)
+      ?.todayJobs.find(isJob),
+  };
+};
+
+/** Today's jobs on the dashboard: a job that has left comes back to its place. */
+const restoreJobInDashboard = (queryClient: QueryClient, job: JobListItemInterface) => {
+  queryClient.setQueryData<DashboardInterface>(dashboardQueryKeys.all, (data) =>
+    data
+      ? {
+          ...data,
+          todayJobs: [...data.todayJobs.filter((item) => item.id !== job.id), job].sort(
+            byDateAndTime,
+          ),
+        }
+      : data,
+  );
+};
+
+/**
+ * Takes back a refused change of one job in every cached view. Other jobs stay as they are: their
+ * own changes may still be running or already saved.
+ */
+export const restoreJob = (
+  queryClient: QueryClient,
+  jobId: string,
+  snapshot: JobSnapshotInterface,
+) => {
+  const { details, listItem, scheduleItem, todayItem } = snapshot;
+
+  if (details) {
+    queryClient.setQueryData(jobsQueryKeys.detail(jobId), details);
+  }
+
+  if (listItem) {
+    patchJobInLists(queryClient, jobId, listItem);
+  }
+
+  if (scheduleItem) {
+    moveJobInSchedule(queryClient, scheduleItem);
+  }
+
+  if (todayItem) {
+    restoreJobInDashboard(queryClient, todayItem);
+  }
 };
 
 /** Jobs appear in job lists, client details (job history), the schedule, the dashboard and team workload. */
