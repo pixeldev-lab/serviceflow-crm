@@ -123,8 +123,6 @@ export const jobsBulkInputSchema = z.discriminatedUnion('action', [
   }),
 ]);
 
-export type LineItemInputType = z.infer<typeof lineItemInputSchema>;
 export type JobInputType = z.infer<typeof jobInputSchema>;
-export type JobStatusInputType = z.infer<typeof jobStatusInputSchema>;
 export type JobScheduleInputType = z.infer<typeof jobScheduleInputSchema>;
 export type JobsBulkInputType = z.infer<typeof jobsBulkInputSchema>;

@@ -12,12 +12,6 @@ const SHORT_DAY_FORMAT = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
 const toDate = (value: string): Date =>
   new Date(value.length === 10 ? `${value}T00:00:00Z` : value);
 
@@ -26,9 +20,6 @@ export const formatDate = (value: string): string => DATE_FORMAT.format(toDate(v
 
 /** "2026-11-20" → "Thu, Nov 20", for short confirmations. */
 export const formatShortDay = (value: string): string => SHORT_DAY_FORMAT.format(toDate(value));
-
-/** → "Nov 2026". */
-export const formatMonthYear = (value: string): string => MONTH_YEAR_FORMAT.format(toDate(value));
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat('en-US', {
   month: 'short',

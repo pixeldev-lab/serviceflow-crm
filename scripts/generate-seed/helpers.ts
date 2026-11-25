@@ -86,12 +86,6 @@ export const getStartOfTodayUtc = (): Date => {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 };
 
-export const parseTime = (time: string): number => {
-  const [hours = 0, minutes = 0] = time.split(':').map(Number);
-
-  return hours * 60 + minutes;
-};
-
 export const formatTime = (minutesOfDay: number): string =>
   `${padNumber(Math.floor(minutesOfDay / 60), 2)}:${padNumber(minutesOfDay % 60, 2)}`;
 

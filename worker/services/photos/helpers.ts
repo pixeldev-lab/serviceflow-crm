@@ -32,9 +32,6 @@ export const toPhotoFileName = (photoId: string, contentType: ImageContentType, 
 export const toPhotoKey = (workspaceId: string, fileName: string) =>
   `${PHOTO_KEY_PREFIX}/${workspaceId}/${fileName}`;
 
-export const toWorkspacePhotosPrefix = (workspaceId: string) =>
-  `${PHOTO_KEY_PREFIX}/${workspaceId}/`;
-
 export const toPhotoUrl = (fileName: string) => `${PHOTO_URL_PREFIX}${fileName}`;
 
 /** File name of an upload's URL, or null for a demo photo (a static file). */

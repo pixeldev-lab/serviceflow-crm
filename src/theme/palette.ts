@@ -12,7 +12,6 @@ export const PALETTE = {
   sand300: '#ddd3c3',
   stone900: '#1f2620',
   stone800: '#404640',
-  stone700: '#4a524a',
   night950: '#0f120e',
   night900: '#151913',
   night850: '#1b2019',
@@ -20,13 +19,10 @@ export const PALETTE = {
   night700: '#2e352b',
   night600: '#3d4539',
   clay500: '#b5523b',
-  clay400: '#d0705a',
   ochre500: '#c18a2c',
   ochre400: '#d9a548',
   moss500: '#5d8a34',
-  moss400: '#7ba653',
   lake500: '#3b7a8a',
-  lake400: '#5a9cad',
 
   /* Light theme: text-safe shades (≥ 4.5:1 on sand surfaces) and their tints. */
   stone600: '#535a52',

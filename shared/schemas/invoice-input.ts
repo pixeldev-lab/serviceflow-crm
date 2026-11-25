@@ -31,6 +31,5 @@ export const invoiceUpdateInputBaseSchema = z.object({
 
 export const invoiceUpdateInputSchema = invoiceUpdateInputBaseSchema;
 
-export type InvoiceCreateInputType = z.infer<typeof invoiceCreateInputSchema>;
 export type InvoicePaymentInputType = z.infer<typeof invoicePaymentInputSchema>;
 export type InvoiceUpdateInputType = z.infer<typeof invoiceUpdateInputSchema>;

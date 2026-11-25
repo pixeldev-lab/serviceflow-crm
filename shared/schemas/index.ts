@@ -16,7 +16,6 @@ export {
 } from './clients-list-query.ts';
 export {
   INVOICE_LIMITS,
-  type InvoiceCreateInputType,
   invoiceCreateInputSchema,
   type InvoicePaymentInputType,
   invoicePaymentInputSchema,
@@ -46,9 +45,7 @@ export {
   jobsBulkInputSchema,
   jobScheduleInputSchema,
   type JobScheduleInputType,
-  type JobStatusInputType,
   jobStatusInputSchema,
-  type LineItemInputType,
   lineItemInputSchema,
 } from './job-input.ts';
 export { type ScheduleQueryType, scheduleQuerySchema } from './schedule-query.ts';
