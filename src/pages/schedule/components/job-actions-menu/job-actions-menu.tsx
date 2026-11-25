@@ -17,7 +17,7 @@ export const JobActionsMenu = (props: JobActionsMenuPropsInterface) => {
   const { job, onMoveRequest, isCompact = false, className } = props;
   const navigate = useNavigate();
   const originState = useOriginState('Schedule');
-  const { autoFocus, onTriggerClick } = useMenuAutoFocus();
+  const { autoFocus, onTriggerClick, onMenuKeyDown } = useMenuAutoFocus();
 
   // Finished jobs cannot be moved or edited, so they have no actions.
   if (JOB_LOCKED_STATUSES.includes(job.status)) {
@@ -40,7 +40,7 @@ export const JobActionsMenu = (props: JobActionsMenuPropsInterface) => {
 
   return (
     <Dropdown
-      menu={{ items: JOB_ACTION_ITEMS, onClick: handleMenuClick }}
+      menu={{ items: JOB_ACTION_ITEMS, onClick: handleMenuClick, onKeyDown: onMenuKeyDown }}
       trigger={['click']}
       placement="bottomRight"
       // Opened from the keyboard, focus moves into the menu, so arrow keys and Enter work.

@@ -109,7 +109,11 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
   return (
     <div className={styles.actions}>
       <Dropdown
-        menu={{ items: crewItems, onClick: handleAssignCrew }}
+        menu={{
+          items: crewItems,
+          onClick: handleAssignCrew,
+          onKeyDown: crewMenuFocus.onMenuKeyDown,
+        }}
         trigger={['click']}
         autoFocus={crewMenuFocus.autoFocus}
       >
@@ -124,7 +128,11 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
         </Button>
       </Dropdown>
       <Dropdown
-        menu={{ items: statusItems, onClick: (info) => void handleChangeStatus(info) }}
+        menu={{
+          items: statusItems,
+          onClick: (info) => void handleChangeStatus(info),
+          onKeyDown: statusMenuFocus.onMenuKeyDown,
+        }}
         trigger={['click']}
         autoFocus={statusMenuFocus.autoFocus}
       >
