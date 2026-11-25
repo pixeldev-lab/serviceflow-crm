@@ -1,19 +1,18 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { workspaceQueryKeys } from './query-keys';
+import { applyWorkspaceReset } from './helpers';
 import { resetWorkspace } from './workspace-api';
+import { announceWorkspaceReset } from './workspace-channel';
 
-/** Resets demo data and refetches everything, since every resource may have changed. */
+/** Resets demo data, here and in the visitor's other tabs. */
 export const useResetWorkspaceMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: resetWorkspace,
     onSuccess: async (workspace) => {
-      queryClient.setQueryData(workspaceQueryKeys.all, workspace);
-      await queryClient.invalidateQueries({
-        predicate: (query) => query.queryKey[0] !== workspaceQueryKeys.all[0],
-      });
+      announceWorkspaceReset(workspace);
+      await applyWorkspaceReset(queryClient, workspace);
     },
   });
 };

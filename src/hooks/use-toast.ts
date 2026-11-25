@@ -1,6 +1,7 @@
 import { App } from 'antd';
 import { useMemo } from 'react';
 
+import { isWorkspaceExpiredError } from '@/api';
 import { getErrorMessage } from '@/helpers';
 
 /** Consistent toasts: success messages and API errors in one place. */
@@ -16,7 +17,10 @@ export const useToast = () => {
         void message.info(content);
       },
       error: (error: unknown) => {
-        void message.error(getErrorMessage(error));
+        // The whole app gives way to one screen then.
+        if (!isWorkspaceExpiredError(error)) {
+          void message.error(getErrorMessage(error));
+        }
       },
     }),
     [message],

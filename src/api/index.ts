@@ -14,6 +14,8 @@ export {
   ApiRequestError,
   isApiRequestError,
   isScheduleOverlapError,
+  isWorkspaceExpiredError,
+  useExpiredWorkspaceError,
 } from './client';
 export {
   type InvoicesFiltersType,
@@ -51,4 +53,9 @@ export { getCachedSchedule, useScheduleQuery } from './schedule';
 export { useSearchQuery } from './search';
 export { useSaveServiceMutation, useServicesQuery } from './services';
 export { useTeamQuery, useTeamWorkloadQuery } from './team';
-export { useResetWorkspaceMutation, useWorkspaceQuery } from './workspace';
+export {
+  useResetWorkspaceMutation,
+  useRestartWorkspaceMutation,
+  useWorkspaceQuery,
+  useWorkspaceSync,
+} from './workspace';

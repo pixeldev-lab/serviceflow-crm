@@ -1,9 +1,10 @@
 import { Spin, Typography } from 'antd';
 
-import { useWorkspaceQuery } from '@/api';
+import { useExpiredWorkspaceError, useWorkspaceQuery, useWorkspaceSync } from '@/api';
 import { ErrorState } from '@/components';
 
 import { FullScreenState } from '../full-screen-state';
+import { WorkspaceExpired } from './components';
 import type { WorkspaceGatePropsInterface } from './types';
 
 /**
@@ -13,10 +14,17 @@ import type { WorkspaceGatePropsInterface } from './types';
 export const WorkspaceGate = (props: WorkspaceGatePropsInterface) => {
   const { children } = props;
   const { isPending, isError, error, refetch, isRefetching } = useWorkspaceQuery();
+  const expiredError = useExpiredWorkspaceError();
+
+  useWorkspaceSync();
 
   const handleRetry = () => {
     void refetch();
   };
+
+  if (expiredError) {
+    return <WorkspaceExpired error={expiredError} />;
+  }
 
   if (isPending) {
     return (

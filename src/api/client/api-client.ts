@@ -1,7 +1,10 @@
+import { WORKSPACE_ID_HEADER } from '@shared/constants';
+
 import { ApiRequestError } from './api-request-error';
 import { DEFAULT_DOWNLOAD_FILE_NAME, NETWORK_ERROR_MESSAGE } from './constants';
 import { buildQueryString, fillPath, getAttachmentFileName, toResponseError } from './helpers';
 import type { ApiRequestOptionsInterface, DownloadedFileInterface } from './types';
+import { getSessionWorkspaceId, reportRequestError } from './workspace-session';
 
 /** Sends the request; throws ApiRequestError on network failures and error responses. */
 const sendRequest = async (
@@ -11,6 +14,7 @@ const sendRequest = async (
   const { method = 'GET', pathParams, query, body, signal } = options;
   const url = `${fillPath(path, pathParams)}${buildQueryString(query)}`;
   const isJson = body !== undefined && !(body instanceof FormData);
+  const workspaceId = getSessionWorkspaceId();
   let response: Response;
 
   try {
@@ -18,7 +22,10 @@ const sendRequest = async (
       method,
       signal,
       credentials: 'same-origin',
-      headers: isJson ? { 'Content-Type': 'application/json' } : undefined,
+      headers: {
+        ...(isJson ? { 'Content-Type': 'application/json' } : {}),
+        ...(workspaceId ? { [WORKSPACE_ID_HEADER]: workspaceId } : {}),
+      },
       body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
     });
   } catch (error) {
@@ -31,7 +38,10 @@ const sendRequest = async (
   }
 
   if (!response.ok) {
-    throw await toResponseError(response);
+    const error = await toResponseError(response);
+
+    reportRequestError(error, workspaceId);
+    throw error;
   }
 
   return response;

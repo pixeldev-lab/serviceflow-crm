@@ -23,6 +23,10 @@ export class ApiRequestError extends Error {
 export const isApiRequestError = (error: unknown): error is ApiRequestError =>
   error instanceof ApiRequestError;
 
+/** The visitor's workspace is gone; the app shows one screen for it (see workspace-session). */
+export const isWorkspaceExpiredError = (error: unknown): error is ApiRequestError =>
+  isApiRequestError(error) && error.code === 'WORKSPACE_EXPIRED';
+
 /** The crew already has jobs at this time; the request may be sent again with `allowOverlap`. */
 export const isScheduleOverlapError = (error: unknown): error is ApiRequestError =>
   isApiRequestError(error) && error.code === 'SCHEDULE_OVERLAP';

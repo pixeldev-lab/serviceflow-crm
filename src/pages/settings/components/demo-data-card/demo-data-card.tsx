@@ -1,5 +1,6 @@
 import { ReloadOutlined } from '@ant-design/icons';
 import { Button, Card, Typography } from 'antd';
+import { WORKSPACE_TTL_HOURS } from '@shared/constants';
 
 import { useResetDemoData } from '@/hooks';
 
@@ -13,7 +14,7 @@ export const DemoDataCard = () => {
     <Card title="Demo data" className={styles.card}>
       <div className={styles.body}>
         <Typography.Text type="secondary">
-          Your changes are private to this browser and are removed after 48 hours without a visit.
+          Your changes are private to this browser and are kept for {WORKSPACE_TTL_HOURS} hours.
           Reset to start again with fresh clients, jobs and invoices.
         </Typography.Text>
         <Button danger icon={<ReloadOutlined />} onClick={handleReset}>

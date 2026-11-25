@@ -55,7 +55,7 @@ describe('apiRequest', () => {
       method: 'POST',
       signal: undefined,
       credentials: 'same-origin',
-      headers: undefined,
+      headers: {},
       body: form,
     });
   });

@@ -1,57 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Spin } from 'antd';
 import { useEffect } from 'react';
-import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
-import { FullScreenState } from '../full-screen-state';
-import { AppLayout } from '../layouts';
-import { RouteError } from '../route-error';
-import { ROUTE_PATHS } from '../route-paths';
-import { PAGE_LOADERS } from './constants';
+import { browserRouter } from './browser-router';
 import { schedulePagePrefetch } from './helpers';
-
-const router = createBrowserRouter([
-  {
-    element: <AppLayout />,
-    // Shown only while the first page's chunk loads (it starts with the app, in
-    // parallel with the workspace request, so it is rarely visible).
-    hydrateFallbackElement: (
-      <FullScreenState isBusy>
-        <Spin size="large" />
-      </FullScreenState>
-    ),
-    children: [
-      {
-        errorElement: <RouteError />,
-        children: [
-          { path: ROUTE_PATHS.dashboard, lazy: { Component: PAGE_LOADERS.dashboard } },
-          { path: ROUTE_PATHS.jobs, lazy: { Component: PAGE_LOADERS.jobsList } },
-          { path: ROUTE_PATHS.jobsBoard, lazy: { Component: PAGE_LOADERS.jobsList } },
-          { path: ROUTE_PATHS.jobNew, lazy: { Component: PAGE_LOADERS.jobForm } },
-          { path: ROUTE_PATHS.jobDetails, lazy: { Component: PAGE_LOADERS.jobDetails } },
-          { path: ROUTE_PATHS.jobEdit, lazy: { Component: PAGE_LOADERS.jobForm } },
-          { path: ROUTE_PATHS.schedule, lazy: { Component: PAGE_LOADERS.schedule } },
-          { path: ROUTE_PATHS.clients, lazy: { Component: PAGE_LOADERS.clientsList } },
-          { path: ROUTE_PATHS.clientNew, lazy: { Component: PAGE_LOADERS.clientForm } },
-          { path: ROUTE_PATHS.clientDetails, lazy: { Component: PAGE_LOADERS.clientDetails } },
-          { path: ROUTE_PATHS.clientEdit, lazy: { Component: PAGE_LOADERS.clientForm } },
-          { path: ROUTE_PATHS.invoices, lazy: { Component: PAGE_LOADERS.invoicesList } },
-          { path: ROUTE_PATHS.invoiceDetails, lazy: { Component: PAGE_LOADERS.invoiceDetails } },
-          { path: ROUTE_PATHS.team, lazy: { Component: PAGE_LOADERS.team } },
-          { path: ROUTE_PATHS.settings, lazy: { Component: PAGE_LOADERS.settings } },
-          { path: ROUTE_PATHS.settingsSection, lazy: { Component: PAGE_LOADERS.settings } },
-          { path: '*', lazy: { Component: PAGE_LOADERS.notFound } },
-        ],
-      },
-    ],
-  },
-]);
 
 export const AppRouter = () => {
   const queryClient = useQueryClient();
 
-  useEffect(() => schedulePagePrefetch({ router, queryClient }), [queryClient]);
+  useEffect(() => schedulePagePrefetch({ router: browserRouter, queryClient }), [queryClient]);
 
-  return <RouterProvider router={router} />;
+  return <RouterProvider router={browserRouter} />;
 };

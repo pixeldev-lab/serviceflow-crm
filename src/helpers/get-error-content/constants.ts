@@ -1,3 +1,5 @@
+import { WORKSPACE_TTL_HOURS } from '@shared/constants';
+
 import type { ApiRequestErrorCodeType } from '@/api';
 
 import type { ErrorContentInterface } from './types';
@@ -26,6 +28,11 @@ export const ERROR_CONTENT_BY_CODE: Partial<
     title: 'Too many requests',
     description: 'Please wait a little and try again.',
     tone: 'warning',
+  },
+  WORKSPACE_EXPIRED: {
+    title: 'Your demo data has expired',
+    description: `Demo data is kept for ${WORKSPACE_TTL_HOURS} hours. Start again with fresh clients, jobs and invoices.`,
+    tone: 'info',
   },
   NOT_FOUND: {
     title: 'Not found',
