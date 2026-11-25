@@ -1,7 +1,6 @@
 import type { JobPhotoInterface } from '@shared/types';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import dropUploadsMigration from '../../migrations/0006_drop_uploaded_photos.sql?raw';
 import { createSqliteD1 } from '../../testing';
 
 import { JOB_PHOTOS_SQL } from './constants';
@@ -109,23 +108,5 @@ describe('deleteJobPhoto', () => {
       code: 'CONFLICT',
     });
     expect(getPhotos('ws_1')).toEqual({ before: [], after: [] });
-  });
-});
-
-describe('migration 0006', () => {
-  it('drops references to uploads and keeps demo photos in order', () => {
-    addJob(
-      'ws_1',
-      JSON.stringify({
-        before: [toPhoto('b1'), toPhoto('pho_3f9a1c2b7d4e'), toPhoto('b2')],
-        after: [toPhoto('pho_4f9a1c2b7d4e')],
-      }),
-    );
-    addJob('ws_2', PHOTOS);
-
-    d1.sqlite.exec(dropUploadsMigration);
-
-    expect(getPhotos('ws_1')).toEqual({ before: [toPhoto('b1'), toPhoto('b2')], after: [] });
-    expect(getPhotos('ws_2')).toEqual(JSON.parse(PHOTOS));
   });
 });

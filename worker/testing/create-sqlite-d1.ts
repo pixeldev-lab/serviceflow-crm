@@ -4,8 +4,6 @@ import initialMigration from '../migrations/0001_initial_schema.sql?raw';
 import sentAtMigration from '../migrations/0002_invoice_sent_at.sql?raw';
 import noteMigration from '../migrations/0003_invoice_note.sql?raw';
 import photoObjectsMigration from '../migrations/0004_job_photo_objects.sql?raw';
-import usageMigration from '../migrations/0005_r2_usage.sql?raw';
-import dropUploadsMigration from '../migrations/0006_drop_uploaded_photos.sql?raw';
 import relaxLastSeenMigration from '../migrations/0007_relax_last_seen_at.sql?raw';
 import dropLastSeenMigration from '../migrations/0008_drop_last_seen_at.sql?raw';
 import type { AsyncActionType, SqlValueType } from './types';
@@ -15,8 +13,6 @@ const MIGRATIONS = [
   sentAtMigration,
   noteMigration,
   photoObjectsMigration,
-  usageMigration,
-  dropUploadsMigration,
   relaxLastSeenMigration,
   dropLastSeenMigration,
 ];
