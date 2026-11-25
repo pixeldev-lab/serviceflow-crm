@@ -19,10 +19,11 @@ export const useAddedPhotosSync = () => {
 
   useEffect(() => {
     if (workspaceKey) {
+      queryClient.removeQueries({ queryKey: jobPhotosQueryKeys.all, type: 'inactive' });
       // A browser that keeps nothing has nothing to remove.
       deleteOtherStoredPhotos(workspaceKey).catch(() => undefined);
     }
-  }, [workspaceKey]);
+  }, [queryClient, workspaceKey]);
 
   useEffect(
     () =>

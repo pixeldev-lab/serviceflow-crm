@@ -13,6 +13,7 @@ export const useAddedPhotosQuery = () => {
     queryFn: workspaceKey ? () => fetchAddedPhotos(workspaceKey) : skipToken,
     // Not the network: works offline, changes only through the mutations and other tabs.
     networkMode: 'always',
+    meta: { isLocal: true },
     staleTime: Infinity,
     gcTime: Infinity,
     retry: false,
