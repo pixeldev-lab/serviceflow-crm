@@ -60,14 +60,17 @@ export const DASHBOARD_REVENUE_BY_MONTH_SQL = `SELECT SUBSTR(i.paid_at, 1, 7) AS
 /**
  * Line items of invoices paid since ?2 by service category. Each line gets its share of the
  * invoice total (tax included), so the categories add up to the monthly revenue.
+ * `CROSS JOIN` keeps the join order: each line looks its service up by the primary key. With a
+ * plain join SQLite read the whole catalog for every invoice.
  */
 export const DASHBOARD_REVENUE_BY_CATEGORY_SQL = `SELECT s.category,
     ROUND(SUM(
       json_extract(li.value, '$.quantity') * json_extract(li.value, '$.unitPriceCents')
         * i.total_cents * 1.0 / i.subtotal_cents
     )) AS amount_cents
-  FROM invoices AS i, json_each(i.line_items) AS li
-  JOIN services AS s
+  FROM invoices AS i
+  CROSS JOIN json_each(i.line_items) AS li
+  CROSS JOIN services AS s
     ON s.workspace_id = i.workspace_id AND s.id = json_extract(li.value, '$.serviceId')
   WHERE i.workspace_id = ?1 AND i.status = 'paid' AND i.paid_at >= ?2 AND i.subtotal_cents > 0
   GROUP BY s.category`;
