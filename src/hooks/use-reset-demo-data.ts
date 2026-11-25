@@ -14,7 +14,8 @@ export const useResetDemoData = () => {
   return useCallback(() => {
     void modal.confirm({
       title: 'Reset demo data?',
-      content: 'All your changes will be replaced with fresh demo data. This cannot be undone.',
+      content:
+        'All your changes and added photos will be replaced with fresh demo data. This cannot be undone.',
       okText: 'Reset data',
       okButtonProps: { danger: true },
       cancelText: 'Cancel',
