@@ -12,6 +12,11 @@
   border-bottom: 1px solid var(--sf-color-border-secondary);
 }
 
+/* antd's smallest width is wider than a column of a tablet. */
+.row :global(.ant-skeleton-element .ant-skeleton-input) {
+  min-width: 0;
+}
+
 .card {
   padding: 16px;
   margin-bottom: 12px;
