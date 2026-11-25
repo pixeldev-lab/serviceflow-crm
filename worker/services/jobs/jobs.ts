@@ -573,9 +573,10 @@ export const bulkUpdateJobs = async (
   const { results } = await db
     .prepare(
       `SELECT ${JOB_COLUMNS_SQL} FROM jobs AS j
-       WHERE j.workspace_id = ?1 AND j.id IN (${toPlaceholders(input.jobIds.length, 2)})`,
+       WHERE j.workspace_id = ?1 AND j.id IN (SELECT value FROM json_each(?2))`,
     )
-    .bind(workspaceId, ...input.jobIds)
+    // One parameter: D1 takes at most 100, and up to 100 jobs may be selected.
+    .bind(workspaceId, JSON.stringify(input.jobIds))
     .all<JobRowInterface>();
   const skipped: BulkJobsSkippedInterface[] = [];
   const statements: D1PreparedStatement[] = [];

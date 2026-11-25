@@ -1,6 +1,6 @@
 import { jobsListQuerySchema, type JobInputType } from '@shared/schemas';
 import type { JobStatusType } from '@shared/types';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { bulkUpdateJobs, createJob, exportJobsCsv, moveJob, updateJob } from './jobs';
 import type {
@@ -112,6 +112,19 @@ describe('bulkUpdateJobs: assign crew', () => {
 
     expect(result).toEqual({ updatedCount: 1, scheduledCount: 0, skipped: [] });
     expect(batches[0].map((item) => item.sql)).toEqual([expect.stringContaining('SET crew_id =')]);
+  });
+});
+
+describe('bulkUpdateJobs: many jobs', () => {
+  it('reads the most jobs that may be selected within the parameters D1 takes', async () => {
+    const { db } = createFakeDb([]);
+    const prepare = vi.spyOn(db, 'prepare');
+    const jobIds = Array.from({ length: 100 }, (_, index) => `job_${index}`);
+
+    await bulkUpdateJobs(db, 'ws_1', { action: 'change_status', jobIds, status: 'cancelled' });
+
+    // D1 refuses a statement with more than 100 parameters.
+    expect(prepare.mock.calls[0]?.[0].match(/\?\d+/g)?.length).toBeLessThanOrEqual(100);
   });
 });
 
