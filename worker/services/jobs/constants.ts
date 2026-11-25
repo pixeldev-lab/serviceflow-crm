@@ -51,6 +51,18 @@ export const CREW_DAY_JOBS_SQL = `SELECT j.id, j.number, j.crew_id, j.scheduled_
   WHERE j.workspace_id = ?1 AND j.crew_id = ?2 AND j.scheduled_date = ?3 AND j.id != ?4
     AND j.status != 'cancelled'`;
 
+/**
+ * For a bulk crew change: jobs of the crew (`?2`) on the days (`?3`, JSON) and the changed jobs
+ * themselves (`?4`, JSON).
+ */
+export const BULK_CREW_JOBS_SQL = `SELECT j.id, j.number, j.crew_id, j.scheduled_date, j.start_time,
+    j.duration_minutes, j.status, j.title, c.name AS client_name
+  FROM jobs AS j
+  JOIN clients AS c ON c.workspace_id = j.workspace_id AND c.id = j.client_id
+  WHERE j.workspace_id = ?1 AND j.status != 'cancelled'
+    AND ((j.crew_id = ?2 AND j.scheduled_date IN (SELECT value FROM json_each(?3)))
+      OR j.id IN (SELECT value FROM json_each(?4)))`;
+
 export const NOW_SQL = "strftime('%Y-%m-%dT%H:%M:%SZ', 'now')";
 
 /** Columns of `GET /api/jobs/export`, in the order of the jobs table. */

@@ -37,6 +37,7 @@ import {
 } from '../../helpers';
 import { buildActivityStatement } from '../activity';
 import {
+  BULK_CREW_JOBS_SQL,
   CREW_DAY_JOBS_SQL,
   JOB_CSV_COLUMNS,
   JOB_COLUMNS_SQL,
@@ -47,6 +48,7 @@ import {
 import {
   buildJobsOrderBy,
   buildJobsWhere,
+  findBulkOverlaps,
   getTotalCents,
   toJob,
   toJobListItem,
@@ -565,6 +567,37 @@ export const moveJob = async (
  * Applies the action to every job it fits; the rest are reported as skipped. A new job that gets a
  * crew is scheduled, as in the job form and on the schedule.
  */
+/** The same check for a bulk crew change; the conflicts are the changed jobs that overlap. */
+const assertNoBulkOverlap = async (
+  db: D1Database,
+  workspaceId: string,
+  crewId: string,
+  changedRows: JobRowInterface[],
+) => {
+  if (changedRows.length === 0) {
+    return;
+  }
+
+  const ids = changedRows.map((row) => row.id);
+  const dates = [...new Set(changedRows.map((row) => row.scheduled_date))];
+  const { results } = await db
+    .prepare(BULK_CREW_JOBS_SQL)
+    .bind(workspaceId, crewId, JSON.stringify(dates), JSON.stringify(ids))
+    .all<CrewDayJobRowInterface>();
+  const conflicts = findBulkOverlaps(results, new Set(ids), crewId);
+
+  if (conflicts.length > 0) {
+    const numbers = conflicts.map((job) => `#${job.number}`).join(', ');
+
+    throw new ApiError(
+      'SCHEDULE_OVERLAP',
+      `Jobs of the crew would overlap: ${numbers}.`,
+      undefined,
+      conflicts,
+    );
+  }
+};
+
 export const bulkUpdateJobs = async (
   db: D1Database,
   workspaceId: string,
@@ -580,6 +613,7 @@ export const bulkUpdateJobs = async (
     .all<JobRowInterface>();
   const skipped: BulkJobsSkippedInterface[] = [];
   const statements: D1PreparedStatement[] = [];
+  const crewChangedRows: JobRowInterface[] = [];
   let scheduledCount = 0;
 
   if (input.action === 'assign_crew' && input.crewId) {
@@ -602,6 +636,8 @@ export const bulkUpdateJobs = async (
       } else if (!input.crewId && JOB_STATUSES_WITH_CREW.includes(row.status)) {
         skip('A scheduled job needs a crew');
       } else if (row.crew_id !== input.crewId) {
+        crewChangedRows.push(row);
+
         const status = getMovedJobStatus(row.status, input.crewId);
 
         statements.push(
@@ -634,6 +670,10 @@ export const bulkUpdateJobs = async (
       statements.push(...buildStatusUpdate(db, workspaceId, row, input.status));
     }
   });
+
+  if (input.action === 'assign_crew' && input.crewId && !input.allowOverlap) {
+    await assertNoBulkOverlap(db, workspaceId, input.crewId, crewChangedRows);
+  }
 
   if (statements.length > 0) {
     await db.batch(statements);

@@ -12,7 +12,10 @@ export interface ApiErrorBodyInterface {
   code: ApiErrorCodeType;
   message: string;
   fields?: ApiErrorFieldInterface[];
-  /** Jobs of the crew that overlap, with `SCHEDULE_OVERLAP`. */
+  /**
+   * With `SCHEDULE_OVERLAP`: jobs of the crew that overlap, or for a bulk change the selected jobs
+   * that would (`BulkScheduleConflictInterface`).
+   */
   conflicts?: ScheduleConflictInterface[];
 }
 

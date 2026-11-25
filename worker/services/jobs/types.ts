@@ -77,7 +77,8 @@ export interface CatalogServiceRowInterface {
 export interface CrewDayJobRowInterface {
   id: string;
   number: number;
-  crew_id: string;
+  /** Null only for a job of a bulk change that has no crew yet. */
+  crew_id: string | null;
   scheduled_date: string;
   start_time: string;
   duration_minutes: number;

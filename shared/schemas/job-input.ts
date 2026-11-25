@@ -115,7 +115,13 @@ const jobIdsSchema = z
   .transform((ids) => [...new Set(ids)]);
 
 export const jobsBulkInputSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('assign_crew'), jobIds: jobIdsSchema, crewId: idSchema.nullable() }),
+  z.object({
+    action: z.literal('assign_crew'),
+    jobIds: jobIdsSchema,
+    crewId: idSchema.nullable(),
+    /** Assign even if jobs of the crew will overlap (the user confirmed it). */
+    allowOverlap: z.boolean().optional(),
+  }),
   z.object({
     action: z.literal('change_status'),
     jobIds: jobIdsSchema,

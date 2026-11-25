@@ -55,7 +55,17 @@ test('filtered jobs survive a shared link and take a bulk crew assignment', asyn
   await expect(bulkActions).toContainText('2 jobs selected');
   await bulkActions.getByRole('button', { name: /Assign crew/ }).click();
   await page.getByRole('menuitem', { name: 'Oak Crew' }).click();
-  await expect(page.locator('.ant-message')).toContainText('2 jobs updated, 2 scheduled.');
+
+  // Demo jobs are relative to today: the crew may already be booked at their time.
+  const updated = page.locator('.ant-message').getByText('2 jobs updated, 2 scheduled.');
+  const assignAnyway = page.getByRole('button', { name: 'Assign anyway' });
+  await expect(updated.or(assignAnyway)).toBeVisible();
+
+  if (await assignAnyway.isVisible()) {
+    await assignAnyway.click();
+  }
+
+  await expect(updated).toBeVisible();
 
   for (const number of selected) {
     await expect(jobRow(page, number)).toHaveCount(0);

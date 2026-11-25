@@ -2,6 +2,7 @@ import { jobsListQuerySchema, type JobInputType } from '@shared/schemas';
 import type { JobStatusType } from '@shared/types';
 import { describe, expect, it, vi } from 'vitest';
 
+import { createSqliteD1 } from '../../testing';
 import { bulkUpdateJobs, createJob, exportJobsCsv, moveJob, updateJob } from './jobs';
 import type {
   CatalogServiceRowInterface,
@@ -74,7 +75,7 @@ describe('bulkUpdateJobs: assign crew', () => {
   it('schedules new jobs that get a crew, with status history and activity', async () => {
     const { db, batches } = createFakeDb([
       createJobRow('job_1', 1001, 'new', null),
-      createJobRow('job_2', 1002, 'scheduled', 'crew_cedar'),
+      { ...createJobRow('job_2', 1002, 'scheduled', 'crew_cedar'), start_time: '09:00' },
     ]);
 
     const result = await bulkUpdateJobs(db, 'ws_1', {
@@ -112,6 +113,153 @@ describe('bulkUpdateJobs: assign crew', () => {
 
     expect(result).toEqual({ updatedCount: 1, scheduledCount: 0, skipped: [] });
     expect(batches[0].map((item) => item.sql)).toEqual([expect.stringContaining('SET crew_id =')]);
+  });
+});
+
+interface BulkJobInterface {
+  number: number;
+  crewId: string | null;
+  startTime: string;
+  scheduledDate?: string;
+  status?: JobStatusType;
+  workspaceId?: string;
+}
+
+/** Real SQLite with the app's migrations; every job takes an hour on Nov 20 unless it says otherwise. */
+const createBulkDb = (jobs: BulkJobInterface[]) => {
+  const d1 = createSqliteD1();
+
+  ['ws_1', 'ws_2'].forEach((workspaceId) => {
+    d1.sqlite
+      .prepare("INSERT INTO workspaces (id, created_at) VALUES (?1, '2026-11-01')")
+      .run(workspaceId);
+    d1.sqlite
+      .prepare(
+        `INSERT INTO clients (workspace_id, id, name, type, contact_name, email, phone, tags, notes, created_at)
+         VALUES (?1, 'cli', 'Ann', 'residential', 'Ann', 'a@example.com', '1', '[]', '', '2026-11-01')`,
+      )
+      .run(workspaceId);
+    d1.sqlite
+      .prepare(
+        `INSERT INTO properties (workspace_id, id, client_id, label, street, city, state, zip, area_sqft, photo)
+         VALUES (?1, 'prp', 'cli', 'Home', 'Oak St', 'Austin', 'TX', '1', 100, NULL)`,
+      )
+      .run(workspaceId);
+    ['crew_oak', 'crew_cedar'].forEach((crewId) => {
+      d1.sqlite
+        .prepare("INSERT INTO crews (workspace_id, id, name, color) VALUES (?1, ?2, ?2, '#000')")
+        .run(workspaceId, crewId);
+    });
+  });
+  jobs.forEach((job) => {
+    d1.sqlite
+      .prepare(
+        `INSERT INTO jobs (workspace_id, id, number, client_id, property_id, crew_id, title,
+           scheduled_date, start_time, duration_minutes, status, priority, line_items, total_cents,
+           notes, photos, status_history, created_at, updated_at)
+         VALUES (?1, ?2, ?3, 'cli', 'prp', ?4, 'Mowing', ?5, ?6, 60, ?7, 'medium', '[]', 0, '',
+           '{}', '[]', '2026-11-01', '2026-11-01')`,
+      )
+      .run(
+        job.workspaceId ?? 'ws_1',
+        `job_${job.number}`,
+        job.number,
+        job.crewId,
+        job.scheduledDate ?? '2026-11-20',
+        job.startTime,
+        job.status ?? 'scheduled',
+      );
+  });
+
+  const getCrewIds = () =>
+    d1.sqlite
+      .prepare("SELECT crew_id FROM jobs WHERE workspace_id = 'ws_1' ORDER BY number")
+      .all()
+      .map((row) => (row as { crew_id: string | null }).crew_id);
+
+  return { db: d1.db, getCrewIds };
+};
+
+const assignOak = (db: D1Database, numbers: number[], allowOverlap?: boolean) =>
+  bulkUpdateJobs(db, 'ws_1', {
+    action: 'assign_crew',
+    jobIds: numbers.map((number) => `job_${number}`),
+    crewId: 'crew_oak',
+    allowOverlap,
+  });
+
+describe('bulkUpdateJobs: crew overlaps', () => {
+  it('refuses jobs that overlap the crew or each other and names them by time', async () => {
+    const { db, getCrewIds } = createBulkDb([
+      { number: 1, crewId: 'crew_oak', startTime: '08:00' },
+      { number: 2, crewId: 'crew_cedar', startTime: '08:30' },
+      { number: 3, crewId: null, startTime: '09:15', status: 'new' },
+      { number: 4, crewId: 'crew_cedar', startTime: '11:00' },
+    ]);
+
+    await expect(assignOak(db, [4, 3, 2])).rejects.toMatchObject({
+      code: 'SCHEDULE_OVERLAP',
+      message: 'Jobs of the crew would overlap: #2, #3.',
+      conflicts: [
+        {
+          id: 'job_2',
+          number: 2,
+          clientName: 'Ann',
+          title: 'Mowing',
+          scheduledDate: '2026-11-20',
+          startTime: '08:30',
+          durationMinutes: 60,
+          overlapsWith: [1, 3],
+        },
+        expect.objectContaining({ number: 3, overlapsWith: [2] }),
+      ],
+    });
+    // All or nothing: the job without a conflict is not changed either.
+    expect(getCrewIds()).toEqual(['crew_oak', 'crew_cedar', null, 'crew_cedar']);
+  });
+
+  it('assigns them when the user allowed it', async () => {
+    const { db, getCrewIds } = createBulkDb([
+      { number: 1, crewId: 'crew_oak', startTime: '08:00' },
+      { number: 2, crewId: 'crew_cedar', startTime: '08:30' },
+    ]);
+
+    await expect(assignOak(db, [2], true)).resolves.toMatchObject({ updatedCount: 1 });
+    expect(getCrewIds()).toEqual(['crew_oak', 'crew_oak']);
+  });
+
+  it('counts only jobs that change and take the time', async () => {
+    const { db } = createBulkDb([
+      { number: 1, crewId: 'crew_cedar', startTime: '08:00' },
+      // Free: cancelled, touching, another day, another crew, another workspace.
+      { number: 2, crewId: 'crew_oak', startTime: '08:00', status: 'cancelled' },
+      { number: 3, crewId: 'crew_oak', startTime: '09:00' },
+      { number: 4, crewId: 'crew_oak', startTime: '08:00', scheduledDate: '2026-11-21' },
+      { number: 5, crewId: 'crew_cedar', startTime: '08:00' },
+      { number: 6, crewId: 'crew_oak', startTime: '08:00', workspaceId: 'ws_2' },
+      // Selected but not changed: already of the crew (an old overlap) and completed.
+      { number: 7, crewId: 'crew_oak', startTime: '09:30' },
+      { number: 8, crewId: 'crew_cedar', startTime: '08:00', status: 'completed' },
+    ]);
+
+    await expect(assignOak(db, [1, 7, 8])).resolves.toMatchObject({
+      updatedCount: 2,
+      skipped: [expect.objectContaining({ number: 8 })],
+    });
+  });
+
+  it('never asks when the crew is removed', async () => {
+    const { db, getCrewIds } = createBulkDb([
+      { number: 1, crewId: 'crew_oak', startTime: '08:00', status: 'new' },
+      { number: 2, crewId: 'crew_cedar', startTime: '08:00', status: 'new' },
+    ]);
+
+    await bulkUpdateJobs(db, 'ws_1', {
+      action: 'assign_crew',
+      jobIds: ['job_1', 'job_2'],
+      crewId: null,
+    });
+    expect(getCrewIds()).toEqual([null, null]);
   });
 });
 

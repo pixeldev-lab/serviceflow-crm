@@ -1,7 +1,8 @@
 import { UNASSIGNED_CREW_ID } from '@shared/schemas';
 import type { JobsListQueryType } from '@shared/schemas';
-import type { ScheduledJobSlotInterface } from '@shared/helpers';
+import { findScheduleOverlaps, type ScheduledJobSlotInterface } from '@shared/helpers';
 import type {
+  BulkScheduleConflictInterface,
   JobInterface,
   JobListItemInterface,
   JobPhotosInterface,
@@ -132,6 +133,33 @@ export const toScheduledJobSlot = (
   clientName: row.client_name,
   title: row.title,
 });
+
+/**
+ * The changed jobs that would overlap another job of the crew, its own or another changed one, by
+ * date and start time.
+ */
+export const findBulkOverlaps = (
+  rows: CrewDayJobRowInterface[],
+  changedIds: ReadonlySet<string>,
+  crewId: string,
+): BulkScheduleConflictInterface[] => {
+  const jobs = rows.map((row) => ({ ...toScheduledJobSlot(row), crewId }));
+
+  return jobs
+    .filter((job) => changedIds.has(job.id))
+    .map((job) => ({
+      ...toScheduleConflict(job),
+      scheduledDate: job.scheduledDate,
+      overlapsWith: findScheduleOverlaps(job, jobs).map((other) => other.number),
+    }))
+    .filter((conflict) => conflict.overlapsWith.length > 0)
+    .sort(
+      (first, second) =>
+        first.scheduledDate.localeCompare(second.scheduledDate) ||
+        first.startTime.localeCompare(second.startTime) ||
+        first.number - second.number,
+    );
+};
 
 export const toScheduleConflict = (job: ScheduleConflictInterface): ScheduleConflictInterface => ({
   id: job.id,

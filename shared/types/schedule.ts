@@ -32,3 +32,10 @@ export interface ScheduleConflictInterface {
   startTime: string;
   durationMinutes: number;
 }
+
+/** A job of a bulk crew change that would overlap other jobs of the crew. */
+export interface BulkScheduleConflictInterface extends ScheduleConflictInterface {
+  scheduledDate: string;
+  /** Numbers of the overlapping jobs, by start time; they may be in the same change. */
+  overlapsWith: number[];
+}

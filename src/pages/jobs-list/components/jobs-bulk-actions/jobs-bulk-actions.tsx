@@ -6,16 +6,22 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { MenuProps } from 'antd';
 import { App, Button, Dropdown } from 'antd';
 
-import { getCachedJobs, useBulkJobsMutation } from '@/api';
+import { getCachedJobs, isScheduleOverlapError, useBulkJobsMutation } from '@/api';
 import { JobStatusOption } from '@/components';
 import { focusElementIfLost, pluralize } from '@/helpers';
-import { useConfirmCompletion, useConfirmEarlyStart, useMenuAutoFocus, useToast } from '@/hooks';
+import {
+  useConfirmCompletion,
+  useConfirmEarlyStart,
+  useConfirmScheduleOverlap,
+  useMenuAutoFocus,
+  useToast,
+} from '@/hooks';
 
 import { STATUS_OPTIONS } from '../../constants';
 import { ASSIGN_CREW_ID, CHANGE_STATUS_ID, UNASSIGN_KEY } from './constants';
-import { getResultMessage, getSkippedDescription } from './helpers';
+import { getBulkConflicts, getResultMessage, getSkippedDescription } from './helpers';
 import styles from './styles.module.css';
-import type { JobsBulkActionsPropsInterface } from './types';
+import type { AssignCrewInputType, JobsBulkActionsPropsInterface } from './types';
 
 export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
   const { jobIds, team, onDone, isCompact = false } = props;
@@ -24,6 +30,7 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
   const queryClient = useQueryClient();
   const confirmCompletion = useConfirmCompletion();
   const confirmEarlyStart = useConfirmEarlyStart();
+  const confirmOverlap = useConfirmScheduleOverlap();
   const { mutateAsync, isPending } = useBulkJobsMutation();
   const crewMenuFocus = useMenuAutoFocus();
   const statusMenuFocus = useMenuAutoFocus();
@@ -64,11 +71,36 @@ export const JobsBulkActions = (props: JobsBulkActionsPropsInterface) => {
       .finally(() => focusElementIfLost(triggerId));
   };
 
+  const assignCrew = async (input: AssignCrewInputType) => {
+    try {
+      showResult(await mutateAsync(input));
+    } catch (error) {
+      // The server knows every job of the crew; the list may show only some of them.
+      if (isScheduleOverlapError(error)) {
+        const isConfirmed = await confirmOverlap({
+          crewName: team?.crews.find((crew) => crew.id === input.crewId)?.name ?? null,
+          bulkConflicts: getBulkConflicts(error),
+        });
+
+        if (isConfirmed) {
+          await assignCrew({ ...input, allowOverlap: true });
+
+          return;
+        }
+      } else {
+        toast.error(error);
+      }
+    }
+
+    focusElementIfLost(ASSIGN_CREW_ID);
+  };
+
   const handleAssignCrew: MenuProps['onClick'] = ({ key }) => {
-    run(
-      { action: 'assign_crew', jobIds, crewId: key === UNASSIGN_KEY ? null : key },
-      ASSIGN_CREW_ID,
-    );
+    void assignCrew({
+      action: 'assign_crew',
+      jobIds,
+      crewId: key === UNASSIGN_KEY ? null : key,
+    });
   };
 
   const handleChangeStatus: MenuProps['onClick'] = async ({ key, domEvent }) => {

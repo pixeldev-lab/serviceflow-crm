@@ -1,3 +1,4 @@
+import type { JobsBulkInputType } from '@shared/schemas';
 import type { TeamInterface } from '@shared/types';
 
 export interface JobsBulkActionsPropsInterface {
@@ -8,3 +9,5 @@ export interface JobsBulkActionsPropsInterface {
   /** Compact buttons for the mobile bar. */
   isCompact?: boolean;
 }
+
+export type AssignCrewInputType = Extract<JobsBulkInputType, { action: 'assign_crew' }>;

@@ -64,6 +64,7 @@ export type {
 } from './team.ts';
 export type { WorkspaceInterface } from './workspace.ts';
 export type {
+  BulkScheduleConflictInterface,
   ScheduleConflictInterface,
   ScheduleInterface,
   ScheduleSlotInterface,
