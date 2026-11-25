@@ -1,15 +1,14 @@
-import { PlusOutlined } from '@ant-design/icons';
 import type { ServiceCategoryType } from '@shared/types';
 import { Button, Select } from 'antd';
 
 import { SearchInput } from '@/components';
 
-import { ADD_SERVICE_BUTTON_ID, CATEGORY_OPTIONS } from '../../constants';
+import { CATEGORY_OPTIONS } from '../../constants';
 import styles from './styles.module.css';
 import type { CatalogToolbarPropsInterface } from './types';
 
 export const CatalogToolbar = (props: CatalogToolbarPropsInterface) => {
-  const { params, setParams, hasActiveFilters, onResetFilters, onAdd } = props;
+  const { params, setParams, hasActiveFilters, onResetFilters } = props;
 
   const handleSearch = (search: string) => {
     setParams({ search }, { replace: true });
@@ -37,18 +36,14 @@ export const CatalogToolbar = (props: CatalogToolbarPropsInterface) => {
         allowClear
         aria-label="Category"
       />
-      {hasActiveFilters && (
-        <Button type="link" onClick={onResetFilters}>
-          Clear filters
-        </Button>
-      )}
+      {/* Its place is kept without filters, so the first one does not move the fields. */}
       <Button
-        id={ADD_SERVICE_BUTTON_ID}
-        icon={<PlusOutlined />}
-        className={styles.add}
-        onClick={onAdd}
+        type="link"
+        className={styles.clear}
+        data-hidden={!hasActiveFilters || undefined}
+        onClick={onResetFilters}
       >
-        Add service
+        Clear filters
       </Button>
     </div>
   );

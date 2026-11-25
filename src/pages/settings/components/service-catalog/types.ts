@@ -7,6 +7,8 @@ import type { SERVICE_CATALOG_PARAMS_SCHEMA } from './constants';
 
 export type ServiceCatalogParamsType = z.infer<typeof SERVICE_CATALOG_PARAMS_SCHEMA>;
 
+export type AddingChangeHandlerType = (isAdding: boolean) => void;
+
 export interface ServiceCatalogListPropsInterface {
   services: ServiceInterface[];
   total: number;
@@ -20,5 +22,8 @@ export interface ServiceCatalogFiltersPropsInterface {
   setParams: SetListParamsType<ServiceCatalogParamsType>;
 }
 
-/** `null` = closed; `{ service: null }` = adding a new service. */
-export type ServiceEditorStateType = { service: ServiceInterface | null } | null;
+export interface ServiceCatalogPropsInterface {
+  /** The dialog of a new service; its button is in the page header, on phones above the list. */
+  isAdding: boolean;
+  onAddingChange: AddingChangeHandlerType;
+}

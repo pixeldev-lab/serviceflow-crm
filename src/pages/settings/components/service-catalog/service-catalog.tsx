@@ -1,13 +1,14 @@
 import { PlusOutlined } from '@ant-design/icons';
 import type { ServiceInterface } from '@shared/types';
 import { Button, Card } from 'antd';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 
 import { useServicesQuery } from '@/api';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components';
 import { focusElementIfLost } from '@/helpers';
 import { useFormFactor, useListQueryParams } from '@/hooks';
 
+import { ADD_SERVICE_BUTTON_ID, AddServiceButton } from '../add-service-button';
 import {
   CatalogMobileFilters,
   CatalogToolbar,
@@ -15,37 +16,35 @@ import {
   ServiceCatalogTable,
   ServiceFormModal,
 } from './components';
-import { ADD_SERVICE_BUTTON_ID, SERVICE_CATALOG_PARAMS_SCHEMA } from './constants';
+import { SERVICE_CATALOG_PARAMS_SCHEMA } from './constants';
 import { filterServices, getPageItems, getServiceButtonId } from './helpers';
 import styles from './styles.module.css';
-import type { ServiceEditorStateType } from './types';
+import type { ServiceCatalogPropsInterface } from './types';
 
-export const ServiceCatalog = () => {
+export const ServiceCatalog = (props: ServiceCatalogPropsInterface) => {
+  const { isAdding, onAddingChange } = props;
   const { isMobile } = useFormFactor();
   const { params, setParams, setPage, resetFilters, hasActiveFilters } = useListQueryParams(
     SERVICE_CATALOG_PARAMS_SCHEMA,
   );
   const servicesQuery = useServicesQuery({ includeInactive: true });
   const filteredServices = servicesQuery.data ? filterServices(servicesQuery.data, params) : null;
-  const [editor, setEditor] = useState<ServiceEditorStateType>(null);
+  const [editedService, setEditedService] = useState<ServiceInterface | null>(null);
 
   const handleRetry = () => {
     void servicesQuery.refetch();
   };
 
   const handleAdd = () => {
-    setEditor({ service: null });
+    onAddingChange(true);
   };
 
-  const handleEdit = useCallback((service: ServiceInterface) => {
-    setEditor({ service });
-  }, []);
-
   const handleCloseEditor = () => {
-    setEditor(null);
+    setEditedService(null);
+    onAddingChange(false);
     // The dialog unmounts at once, so it does not return the focus itself.
     focusElementIfLost(
-      editor?.service ? getServiceButtonId(editor.service.id) : ADD_SERVICE_BUTTON_ID,
+      editedService ? getServiceButtonId(editedService.id) : ADD_SERVICE_BUTTON_ID,
     );
   };
 
@@ -96,7 +95,7 @@ export const ServiceCatalog = () => {
         <ServiceCatalogCards
           key={`${params.search}|${params.category ?? ''}`}
           services={filteredServices}
-          onEdit={handleEdit}
+          onEdit={setEditedService}
         />
       );
     }
@@ -108,42 +107,39 @@ export const ServiceCatalog = () => {
         page={params.page}
         pageSize={params.pageSize}
         onPageChange={setPage}
-        onEdit={handleEdit}
+        onEdit={setEditedService}
       />
     );
   };
 
   return (
-    <Card
-      // From 768 px the tab names the page part, and the toolbar has the button.
-      title={isMobile ? 'Service catalog' : undefined}
-      extra={
-        isMobile && (
-          <Button id={ADD_SERVICE_BUTTON_ID} icon={<PlusOutlined />} onClick={handleAdd}>
-            Add
-          </Button>
-        )
-      }
-      className={styles.card}
-    >
-      {isMobile ? (
-        <CatalogMobileFilters
-          params={params}
-          setParams={setParams}
-          resultCount={filteredServices?.length ?? null}
-          isCountLoading={servicesQuery.isPending}
-        />
-      ) : (
-        <CatalogToolbar
-          params={params}
-          setParams={setParams}
-          hasActiveFilters={hasActiveFilters}
-          onResetFilters={resetFilters}
-          onAdd={handleAdd}
-        />
+    <>
+      {isMobile && (
+        <div className={styles.action}>
+          <AddServiceButton isBlock onClick={handleAdd} />
+        </div>
       )}
-      {renderContent()}
-      {editor && <ServiceFormModal service={editor.service} onClose={handleCloseEditor} />}
-    </Card>
+      <Card className={styles.card}>
+        {isMobile ? (
+          <CatalogMobileFilters
+            params={params}
+            setParams={setParams}
+            resultCount={filteredServices?.length ?? null}
+            isCountLoading={servicesQuery.isPending}
+          />
+        ) : (
+          <CatalogToolbar
+            params={params}
+            setParams={setParams}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={resetFilters}
+          />
+        )}
+        {renderContent()}
+      </Card>
+      {(isAdding || editedService) && (
+        <ServiceFormModal service={editedService} onClose={handleCloseEditor} />
+      )}
+    </>
   );
 };

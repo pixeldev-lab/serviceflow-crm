@@ -47,6 +47,11 @@
  * the right.
  */
 @media (min-width: 768px) {
+  /* A title without actions takes the same height, so settings tabs stay in place. */
+  .header {
+    min-height: 36px;
+  }
+
   .text {
     flex: 1 1 320px;
   }

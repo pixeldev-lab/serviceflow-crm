@@ -1,22 +1,27 @@
 .toolbar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
 }
 
-/* The search and the category give way first, so every control fits one line from 768 px. */
 .search {
-  flex: 1 1 136px;
-  max-width: 280px;
+  flex: 1 1 278px;
+  min-width: 0;
+  max-width: 320px;
 }
 
 .category {
-  flex: 1 1 128px;
+  flex: 1 0 140px;
+  min-width: 0;
   max-width: 200px;
 }
 
-.add {
-  margin-left: auto;
+.clear {
+  flex: none;
+  padding-inline: 4px;
+}
+
+.clear[data-hidden] {
+  visibility: hidden;
 }
