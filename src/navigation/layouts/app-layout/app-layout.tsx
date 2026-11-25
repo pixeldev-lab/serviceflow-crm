@@ -2,7 +2,7 @@ import { Drawer, Layout } from 'antd';
 import { useRef, useState } from 'react';
 import { Outlet, ScrollRestoration, useNavigation } from 'react-router';
 
-import { useFormFactor, useResetDemoData } from '@/hooks';
+import { useFormFactor, useHorizontalSlide, useResetDemoData } from '@/hooks';
 
 import { AppHeader, AppNavigation, DemoBanner, SkipLink } from './components';
 import { DRAWER_WIDTH, MAIN_CONTENT_ID, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from './constants';
@@ -25,6 +25,8 @@ export const AppLayout = () => {
   // not, or it would take focus away from the new page's heading.
   const [shouldRestoreFocus, setShouldRestoreFocus] = useState(true);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const prepareMainSlide = useHorizontalSlide(mainRef);
   const drawerNavigationRef = useRef<HTMLDivElement>(null);
   // A page whose chunk has not been prefetched yet keeps the previous page until it loads.
   const isPageLoading = useNavigation().state === 'loading';
@@ -47,6 +49,7 @@ export const AppLayout = () => {
   };
 
   const handleSiderToggle = () => {
+    prepareMainSlide();
     storeSiderCollapsed(!isSiderCollapsed);
     setIsSiderCollapsed(!isSiderCollapsed);
   };
@@ -87,12 +90,13 @@ export const AppLayout = () => {
           trigger={null}
         >
           <AppNavigation
+            isSidebar
             isCollapsed={isNavigationCollapsed}
             onToggleCollapse={isDesktop ? handleSiderToggle : undefined}
           />
         </Layout.Sider>
       )}
-      <Layout className={styles.main}>
+      <Layout ref={mainRef} className={styles.main}>
         {!isDesktop && <DemoBanner onReset={handleReset} />}
         <AppHeader
           isMobile={isMobile}

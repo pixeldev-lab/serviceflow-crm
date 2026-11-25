@@ -7,7 +7,7 @@ import styles from './styles.module.css';
 import type { AppLogoPropsInterface } from './types';
 
 export const AppLogo = (props: AppLogoPropsInterface) => {
-  const { isCompact = false } = props;
+  const { isCompact = false, isTextHidden = false } = props;
   const { data: company, isPending } = useCompanyQuery();
 
   return (
@@ -20,7 +20,7 @@ export const AppLogo = (props: AppLogoPropsInterface) => {
         />
       </svg>
       {!isCompact && (
-        <span className={styles.text}>
+        <span className={`${styles.text} ${isTextHidden ? styles.textHidden : ''}`}>
           <span className={styles.name}>ServiceFlow</span>
           {isPending && <span className={styles.companySkeleton} aria-hidden="true" />}
           {company && (

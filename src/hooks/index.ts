@@ -19,6 +19,7 @@ export { useElementWidth } from './use-element-width';
 export { useFitHeight } from './use-fit-height';
 export { useFormChanges } from './use-form-changes';
 export { useFormFactor } from './use-form-factor';
+export { useHorizontalSlide } from './use-horizontal-slide';
 export { type SetListParamsType, useListQueryParams } from './use-list-query-params';
 export { useMenuAutoFocus } from './use-menu-auto-focus';
 export { usePageHeadingFocus } from './use-page-heading-focus';

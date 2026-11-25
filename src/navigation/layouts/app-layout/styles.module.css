@@ -3,17 +3,40 @@
   min-height: 100dvh;
 }
 
+/* The sidebar's place in the layout: takes its new width at once, so the page is laid out once. The
+   navigation inside narrows by itself, and the page slides over it (`useHorizontalSlide`). */
 .sider {
   position: sticky !important;
   top: 0;
+  z-index: 0;
   height: 100vh;
   height: 100dvh;
-  overflow: hidden auto;
-  border-inline-end: 1px solid var(--sf-color-border-secondary);
+  transition: none !important;
 }
 
+/* What the sliding page uncovers (`SIDER_WIDTH`); at rest the page hides it. */
+.sider::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 264px;
+  background: inherit;
+  content: '';
+}
+
+/* Over the sidebar; its own background is opaque. The line is the sidebar's edge: as a part of the
+   page it moves with it. */
 .main {
+  position: relative;
+  z-index: 1;
   min-width: 0;
+  box-shadow: -1px 0 var(--sf-color-border-secondary);
+}
+
+/* Forced colours drop the box-shadow. */
+@media (forced-colors: active) and (min-width: 768px) {
+  .main {
+    border-inline-start: 1px solid;
+  }
 }
 
 .content {

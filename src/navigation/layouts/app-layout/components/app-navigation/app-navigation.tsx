@@ -14,18 +14,32 @@ const MAIN_MENU_ITEMS = toMenuItems(MAIN_NAVIGATION_ITEMS);
 const SECONDARY_MENU_ITEMS = toMenuItems(SECONDARY_NAVIGATION_ITEMS);
 
 export const AppNavigation = (props: AppNavigationPropsInterface) => {
-  const { isCollapsed = false, onNavigate, onToggleCollapse } = props;
+  const { isSidebar = false, isCollapsed = false, onNavigate, onToggleCollapse } = props;
   const { pathname } = useLocation();
   const canHover = useCanHover();
   const selectedKeys = getSelectedKeys(pathname);
   // A collapsed menu brings its own tooltips; on touch screens a tap would leave one open.
   const tooltip = canHover ? undefined : CLOSED_TOOLTIP;
 
+  const className = [
+    styles.navigation,
+    isSidebar && styles.sidebar,
+    isCollapsed && styles.collapsed,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <nav className={styles.navigation} aria-label="Main navigation">
-      <div className={isCollapsed ? styles.headerCollapsed : styles.header}>
-        <AppLogo isCompact={isCollapsed} />
-        {onToggleCollapse && <SiderToggle isCollapsed={isCollapsed} onToggle={onToggleCollapse} />}
+    <nav className={className} aria-label="Main navigation">
+      <div className={styles.header}>
+        <div className={styles.logo}>
+          <AppLogo isTextHidden={isCollapsed} />
+        </div>
+        {onToggleCollapse && (
+          <div className={styles.toggle}>
+            <SiderToggle isCollapsed={isCollapsed} onToggle={onToggleCollapse} />
+          </div>
+        )}
       </div>
       {/* Each item is a link and takes its own Tab stop; the list itself must not take one. */}
       <Menu

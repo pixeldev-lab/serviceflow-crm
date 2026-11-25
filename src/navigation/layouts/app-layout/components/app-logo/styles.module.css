@@ -32,6 +32,15 @@
   /* While the sidebar's width animates, the name is cut instead of running under the toggle. */
   overflow: hidden;
   line-height: 1.2;
+  /* Fades with the sidebar's motion. */
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+
+.text-hidden {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .name {
@@ -67,6 +76,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .text {
+    transition: none;
+  }
+
   .company-skeleton {
     animation: none;
   }

@@ -8,6 +8,8 @@ export interface NavigationItemInterface {
 }
 
 export interface AppNavigationPropsInterface {
+  /** In the sidebar of a tablet or a desktop, not in the phone's drawer. */
+  isSidebar?: boolean;
   isCollapsed?: boolean;
   onNavigate?: () => void;
   /** Shows the collapse / expand button (desktop only). */

@@ -1,12 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import { mockCanHover, renderPage, stubApi } from '@/testing';
+import { mockCanHover, mockReducedMotion, renderPage, stubApi } from '@/testing';
 import { ThemeProvider } from '@/theme';
 
 import { AppLayout } from './app-layout';
-import { SIDER_COLLAPSED_STORAGE_KEY } from './constants';
+import { SIDER_COLLAPSED_STORAGE_KEY, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH } from './constants';
 
 const DESKTOP_SCREENS = { xs: true, sm: true, md: true, lg: true };
 const TABLET_SCREENS = { xs: true, sm: true, md: true, lg: false };
@@ -19,6 +19,19 @@ const renderLayout = () =>
     </ThemeProvider>,
     { path: '/', url: '/' },
   );
+
+/** jsdom has no animations. */
+const stubAnimate = () => {
+  const animate = vi.fn<Element['animate']>();
+  const cancel = vi.fn();
+  animate.mockReturnValue({ cancel } as Partial<Animation> as Animation);
+  Object.assign(Element.prototype, { animate });
+  onTestFinished(() => {
+    Reflect.deleteProperty(Element.prototype, 'animate');
+  });
+
+  return { animate, cancel };
+};
 
 describe('AppLayout sidebar', () => {
   beforeEach(() => {
@@ -64,6 +77,38 @@ describe('AppLayout sidebar', () => {
 
     await user.tab();
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveFocus();
+  });
+
+  it('slides the page along the edge of the sidebar, not on load and not with reduced motion', async () => {
+    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue(DESKTOP_SCREENS);
+    const { animate, cancel } = stubAnimate();
+    // The page starts where the sidebar ends; jsdom has no layout.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(() => {
+      const isCollapsed = document.querySelector('.ant-layout-sider-collapsed');
+
+      return new DOMRect(isCollapsed ? SIDER_COLLAPSED_WIDTH : SIDER_WIDTH);
+    });
+    const { user } = renderLayout();
+    expect(animate).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(animate).toHaveBeenLastCalledWith(
+      { transform: ['translateX(192px)', 'translateX(0)'] },
+      expect.anything(),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    // A toggle in the middle of the motion replaces it.
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(animate).toHaveBeenLastCalledWith(
+      { transform: ['translateX(-192px)', 'translateX(0)'] },
+      expect.anything(),
+    );
+
+    animate.mockClear();
+    mockReducedMotion();
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(animate).not.toHaveBeenCalled();
   });
 
   it('keeps the compact sidebar on a tablet without a toggle', () => {

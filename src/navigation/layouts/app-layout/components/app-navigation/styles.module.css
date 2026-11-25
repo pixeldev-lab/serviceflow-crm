@@ -9,33 +9,13 @@
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   height: 64px;
   padding: 0 24px;
 }
 
-/* Level with the app header. */
-@media (min-width: 768px) {
-  .header {
-    height: 56px;
-  }
-}
-
-/* The toggle ends level with the menu items (12px from the edge). */
-.header:has(> button) {
-  padding-inline-end: 12px;
-}
-
-/* The mark stays where it is in the wide sidebar's row; the toggle goes under it. */
-.header-collapsed {
+.logo {
   display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-height: 56px;
-  padding-top: 12px;
+  min-width: 0;
 }
 
 .menu {
@@ -65,4 +45,87 @@
 /* The global ring is the primary green, below 3:1 on the dark sidebar in both themes. */
 .navigation :focus-visible {
   outline-color: #f5f1ea !important;
+}
+
+/* Tablet and desktop. Collapsing only moves the right edge: the mark and the icons stay where they
+   are, the labels fade. Same duration and easing as the page that slides along the edge
+   (`useHorizontalSlide`); its own layout is contained, so the page is not laid out. The widths are
+   `SIDER_WIDTH` and `SIDER_COLLAPSED_WIDTH`. */
+.sidebar {
+  --sidebar-motion: 0.2s cubic-bezier(0.2, 0, 0, 1);
+
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 264px;
+  height: auto;
+  overflow: hidden auto;
+  background: inherit;
+  contain: content;
+  transition: width var(--sidebar-motion);
+}
+
+.sidebar.collapsed {
+  width: 72px;
+}
+
+/* Level with the app header. */
+.sidebar .header {
+  position: relative;
+  align-items: flex-start;
+  height: 56px;
+  padding: 0 20px;
+  transition: height var(--sidebar-motion);
+}
+
+.sidebar .header:has(> .toggle) {
+  padding-inline-end: 52px;
+}
+
+/* Room for the toggle under the mark. */
+.sidebar.collapsed .header:has(> .toggle) {
+  height: 84px;
+}
+
+.sidebar .logo {
+  align-items: center;
+  min-width: 32px;
+  height: 56px;
+}
+
+/* Keeps its distance from the edge: level with the menu items (12px), then with the mark. */
+.toggle {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  transition:
+    top var(--sidebar-motion),
+    right var(--sidebar-motion);
+}
+
+.collapsed .toggle {
+  top: 52px;
+  right: 20px;
+}
+
+/* antd lays out a collapsed menu differently (centred icons, labels of zero width), so the icons
+   would jump; here both states are the same and the edge cuts the labels. */
+.sidebar .menu :global(.ant-menu-item),
+.sidebar .secondary-menu :global(.ant-menu-item) {
+  padding-inline: 16px !important;
+  text-overflow: clip;
+}
+
+.sidebar :global(.ant-menu-item .ant-menu-item-icon + .ant-menu-title-content) {
+  flex: none !important;
+  width: auto !important;
+  margin-inline-start: 13px !important;
+  overflow: visible !important;
+  transition:
+    opacity var(--sidebar-motion),
+    color 0.3s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    --sidebar-motion: 0s;
+  }
 }
