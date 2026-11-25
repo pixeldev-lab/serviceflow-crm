@@ -1,6 +1,4 @@
-import { JOB_PHOTO_LIMITS, UPLOADED_PHOTO_ID_PREFIX } from '@shared/constants';
-
-import { INDEXES } from './constants';
+import { ADDED_PHOTO_ID_PREFIX, INDEXES } from './constants';
 import { runInStore, toPromise, toStoredImage } from './helpers';
 import { PhotoStoreError } from './photo-store-error';
 import type { NewPhotoInterface, StoredPhotoInterface } from './types';
@@ -13,9 +11,9 @@ export const getStoredPhotos = (workspaceKey: string): Promise<StoredPhotoInterf
 
 /** The limits are counted in the transaction that writes, so two tabs cannot exceed them. */
 export const addStoredPhoto = async (newPhoto: NewPhotoInterface): Promise<void> => {
-  const { workspaceKey, jobId, group, jobLimit } = newPhoto;
+  const { workspaceKey, jobId, group, jobLimit, workspaceLimit } = newPhoto;
   const record: StoredPhotoInterface = {
-    id: `${UPLOADED_PHOTO_ID_PREFIX}${crypto.randomUUID()}`,
+    id: `${ADDED_PHOTO_ID_PREFIX}${crypto.randomUUID()}`,
     workspaceKey,
     jobId,
     group,
@@ -33,7 +31,7 @@ export const addStoredPhoto = async (newPhoto: NewPhotoInterface): Promise<void>
       throw new PhotoStoreError('job_full');
     }
 
-    if (workspaceCount >= JOB_PHOTO_LIMITS.perWorkspace) {
+    if (workspaceCount >= workspaceLimit) {
       throw new PhotoStoreError('workspace_full');
     }
 

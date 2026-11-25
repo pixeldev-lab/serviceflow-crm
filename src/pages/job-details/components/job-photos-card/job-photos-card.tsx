@@ -1,14 +1,10 @@
 import { App, Card, Image, Spin, Typography } from 'antd';
 import { useRef, useState } from 'react';
-import {
-  JOB_PHOTO_ADD_ERROR_MESSAGES,
-  JOB_PHOTO_GROUPS,
-  JOB_PHOTO_LIMITS,
-} from '@shared/constants';
-import { getJobPhotoAddError, isUploadedPhoto } from '@shared/helpers';
+import { JOB_PHOTO_GROUPS } from '@shared/constants';
 import type { JobPhotoGroupType, JobPhotoInterface } from '@shared/types';
 
 import {
+  isAddedPhoto,
   useAddPhotoMutation,
   useDeleteAddedPhotoMutation,
   useDeleteJobPhotoMutation,
@@ -19,8 +15,19 @@ import { focusPageHeading, pluralize } from '@/helpers';
 import { useToast } from '@/hooks';
 
 import { AddPhotoTile, EmptyGroupTile, PhotoTile } from './components';
-import { EMPTY_PENDING, PHOTO_GROUP_LABELS } from './constants';
-import { getPhotoAlt, preparePhoto, toErrorToast } from './helpers';
+import {
+  EMPTY_PENDING,
+  JOB_PHOTO_ADD_ERROR_MESSAGES,
+  JOB_PHOTO_LIMITS,
+  PHOTO_GROUP_LABELS,
+} from './constants';
+import {
+  getJobPhotoAddError,
+  getPhotoAlt,
+  preparePhoto,
+  toDeleteErrorToast,
+  toAddErrorToast,
+} from './helpers';
 import styles from './styles.module.css';
 import type { JobPhotosCardPropsInterface, PendingPhotosType } from './types';
 
@@ -49,12 +56,13 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
         jobId: job.id,
         group,
         jobLimit: JOB_PHOTO_LIMITS.perJob - job.photos.before.length - job.photos.after.length,
+        workspaceLimit: JOB_PHOTO_LIMITS.perWorkspace,
         ...(await preparePhoto(file)),
       });
 
       return true;
     } catch (error) {
-      toast.error(toErrorToast(error));
+      toast.error(toAddErrorToast(error));
 
       return false;
     } finally {
@@ -100,13 +108,13 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
       cancelText: 'Cancel',
       onOk: async () => {
         try {
-          if (isUploadedPhoto(photo)) {
+          if (isAddedPhoto(photo)) {
             await deleteAddedPhoto(photo.id);
           } else {
             await deleteDemoPhoto({ jobId: job.id, photoId: photo.id });
           }
         } catch (error) {
-          toast.error(toErrorToast(error));
+          toast.error(toDeleteErrorToast(error));
 
           return;
         }

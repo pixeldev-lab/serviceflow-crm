@@ -46,7 +46,6 @@ export type {
   JobInvoiceSummaryInterface,
   JobListItemInterface,
   JobMoveErrorType,
-  JobPhotoAddErrorType,
   JobPhotoInterface,
   JobPhotosInterface,
   JobStatusHistoryEntryInterface,

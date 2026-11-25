@@ -48,7 +48,9 @@ export {
   useSaveJobMutation,
 } from './jobs';
 export {
+  isAddedPhoto,
   PhotoStoreError,
+  type PhotoStoreErrorType,
   useAddedPhotosSync,
   useAddPhotoMutation,
   useDeleteAddedPhotoMutation,

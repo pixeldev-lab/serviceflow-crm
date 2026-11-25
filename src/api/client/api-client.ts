@@ -13,7 +13,7 @@ const sendRequest = async (
 ): Promise<Response> => {
   const { method = 'GET', pathParams, query, body, signal } = options;
   const url = `${fillPath(path, pathParams)}${buildQueryString(query)}`;
-  const isJson = body !== undefined && !(body instanceof FormData);
+  const hasBody = body !== undefined;
   const workspaceId = getSessionWorkspaceId();
   let response: Response;
 
@@ -23,10 +23,10 @@ const sendRequest = async (
       signal,
       credentials: 'same-origin',
       headers: {
-        ...(isJson ? { 'Content-Type': 'application/json' } : {}),
+        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
         ...(workspaceId ? { [WORKSPACE_ID_HEADER]: workspaceId } : {}),
       },
-      body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
+      body: hasBody ? JSON.stringify(body) : undefined,
     });
   } catch (error) {
     // Let TanStack Query see cancellations as aborts, not as failures.
@@ -47,10 +47,7 @@ const sendRequest = async (
   return response;
 };
 
-/**
- * Typed request to the Worker API: JSON bodies, or `FormData` as multipart (the browser sets the
- * boundary). Throws ApiRequestError on any failure.
- */
+/** Typed JSON request to the Worker API. Throws ApiRequestError on any failure. */
 export const apiRequest = async <ResponseType>(
   path: string,
   options: ApiRequestOptionsInterface = {},

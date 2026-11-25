@@ -1,4 +1,4 @@
-import { JOB_PHOTO_LIMITS } from '@shared/constants';
+import type { JobPhotoGroupType, JobPhotosInterface, JobStatusType } from '@shared/types';
 
 import { PhotoStoreError } from '@/api';
 
@@ -6,14 +6,41 @@ import {
   ACCEPTED_PHOTO_TYPES,
   ENCODE_QUALITIES,
   ENCODED_TYPES,
+  JOB_PHOTO_LIMITS,
   MAX_SOURCE_BYTES,
   PHOTO_ERROR_MESSAGES,
+  PHOTO_STORE_ERROR_MESSAGES,
 } from './constants';
-import type { EncodeImageType, PreparedPhotoInterface, ScaledSizeInterface } from './types';
+import type {
+  EncodeImageType,
+  JobPhotoAddErrorType,
+  PreparedPhotoInterface,
+  ScaledSizeInterface,
+} from './types';
 
 /** "Before photo", or "Before photo 2 of 3" when the group has several. */
 export const getPhotoAlt = (label: string, index: number, count: number) =>
   count > 1 ? `${label} photo ${index + 1} of ${count}` : `${label} photo`;
+
+/**
+ * Why a photo cannot be added to the group of this job, or null when it can: "before" fits any job
+ * except a cancelled one, "after" only a job in progress or completed; a job holds a limited number.
+ */
+export const getJobPhotoAddError = (
+  status: JobStatusType,
+  group: JobPhotoGroupType,
+  photos: JobPhotosInterface,
+): JobPhotoAddErrorType | null => {
+  if (status === 'cancelled') {
+    return 'cancelled';
+  }
+
+  if (group === 'after' && status !== 'in_progress' && status !== 'completed') {
+    return 'not_started';
+  }
+
+  return photos.before.length + photos.after.length >= JOB_PHOTO_LIMITS.perJob ? 'job_full' : null;
+};
 
 /** A message for the user (the file is refused before anything is saved). */
 export class PhotoPrepareError extends Error {
@@ -23,9 +50,18 @@ export class PhotoPrepareError extends Error {
   }
 }
 
-/** What a failed photo shows: messages about the photo itself as they are. */
-export const toErrorToast = (error: unknown) =>
-  error instanceof PhotoPrepareError || error instanceof PhotoStoreError ? error.message : error;
+/** What a toast says when a photo was not added. */
+export const toAddErrorToast = (error: unknown) => {
+  if (error instanceof PhotoStoreError) {
+    return PHOTO_STORE_ERROR_MESSAGES[error.code];
+  }
+
+  return error instanceof PhotoPrepareError ? error.message : error;
+};
+
+/** What a toast says when a photo was not deleted. */
+export const toDeleteErrorToast = (error: unknown) =>
+  error instanceof PhotoStoreError ? PHOTO_ERROR_MESSAGES.delete : error;
 
 /** Fits the longest side into `maxSide`; smaller images keep their size. */
 export const getScaledSize = (

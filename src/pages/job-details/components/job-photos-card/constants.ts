@@ -1,4 +1,38 @@
-import type { PendingPhotosType } from './types';
+import type { PhotoStoreErrorType } from '@/api';
+
+import type { JobPhotoAddErrorType, PendingPhotosType } from './types';
+
+/** Limits of photos (they live in the visitor's browser, so storage stays small). */
+export const JOB_PHOTO_LIMITS = {
+  /** Photos per job, before and after together (demo photos count too). */
+  perJob: 6,
+  /** Added photos per workspace (demo photos do not count). */
+  perWorkspace: 12,
+  /** Largest stored file; photos are resized first, so real files are 0.2–0.4 MB. */
+  maxPhotoBytes: 1024 * 1024,
+  maxThumbBytes: 100 * 1024,
+  /** Longest side after the resize. */
+  photoMaxSide: 1600,
+  thumbMaxSide: 320,
+} as const;
+
+/** Why a photo cannot be added. */
+export const JOB_PHOTO_ADD_ERROR_MESSAGES: Record<JobPhotoAddErrorType, string> = {
+  cancelled: 'Photos cannot be added to a cancelled job.',
+  not_started: 'After photos can be added once the job is in progress.',
+  job_full: `A job can have up to ${JOB_PHOTO_LIMITS.perJob} photos. Delete one to add another.`,
+  workspace_full: `This demo can hold up to ${JOB_PHOTO_LIMITS.perWorkspace} added photos. Delete an added photo to add another.`,
+};
+
+/** Why the browser did not keep a photo. */
+export const PHOTO_STORE_ERROR_MESSAGES: Record<PhotoStoreErrorType, string> = {
+  unavailable:
+    'The photo was not saved: this browser blocks storage. Try a regular (not private) window.',
+  quota:
+    'The photo was not saved: this browser is out of storage space. Free some space and try again.',
+  job_full: JOB_PHOTO_ADD_ERROR_MESSAGES.job_full,
+  workspace_full: JOB_PHOTO_ADD_ERROR_MESSAGES.workspace_full,
+};
 
 /** What the file picker offers; Safari converts HEIC photos to JPEG for this list. */
 export const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -23,4 +57,5 @@ export const PHOTO_ERROR_MESSAGES = {
   size: 'Choose an image under 25 MB.',
   decode: 'This image could not be read. Try a JPEG, PNG or WebP file.',
   encode: 'This image could not be prepared. Try another one.',
+  delete: 'The photo was not deleted. Please try again.',
 } as const;

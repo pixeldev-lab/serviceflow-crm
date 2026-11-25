@@ -1,6 +1,5 @@
-import { JOB_PHOTO_ADD_ERROR_MESSAGES } from '@shared/constants';
-
-import type { PhotoStoreErrorType } from './types';
+/** Id prefix of added photos. */
+export const ADDED_PHOTO_ID_PREFIX = 'pho_';
 
 export const DATABASE_NAME = 'serviceflow';
 export const DATABASE_VERSION = 1;
@@ -11,10 +10,3 @@ export const INDEXES = {
   workspace: 'workspaceKey',
   job: 'workspaceKey-jobId',
 } as const;
-
-export const PHOTO_STORE_ERROR_MESSAGES: Record<PhotoStoreErrorType, string> = {
-  unavailable: 'This browser did not let the demo save the photo. Try a regular window.',
-  quota: 'This browser has no space left for the photo. Free some space and try again.',
-  job_full: JOB_PHOTO_ADD_ERROR_MESSAGES.job_full,
-  workspace_full: JOB_PHOTO_ADD_ERROR_MESSAGES.workspace_full,
-};

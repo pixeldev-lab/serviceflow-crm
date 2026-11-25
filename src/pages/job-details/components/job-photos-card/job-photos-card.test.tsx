@@ -1,4 +1,3 @@
-import { JOB_PHOTO_LIMITS } from '@shared/constants';
 import type { JobListItemInterface, JobPhotoInterface } from '@shared/types';
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +6,7 @@ import { addStoredPhoto, deleteStoredPhoto, getStoredPhotos } from '@/api/job-ph
 import type * as PhotoStoreModule from '@/api/job-photos/photo-store';
 import { createJobListItem, createTestQueryClient, renderPage, stubApi } from '@/testing';
 
+import { JOB_PHOTO_LIMITS } from './constants';
 import type * as HelpersModule from './helpers';
 import { PhotoPrepareError, preparePhoto } from './helpers';
 import { JobPhotosCard } from './job-photos-card';
@@ -103,6 +103,7 @@ describe('JobPhotosCard', () => {
       jobId: 'job_0001',
       group: 'after',
       jobLimit: 5,
+      workspaceLimit: 12,
       photo: expect.any(Blob) as Blob,
       thumb: expect.any(Blob) as Blob,
     });
@@ -159,7 +160,7 @@ describe('JobPhotosCard', () => {
     ).toBeInTheDocument();
     expect(
       await screen.findByText(
-        'This demo can hold up to 12 added photos. Delete one to add another.',
+        'This demo can hold up to 12 added photos. Delete an added photo to add another.',
       ),
     ).toBeInTheDocument();
     expect(addStoredPhoto).toHaveBeenCalledOnce();
@@ -201,7 +202,7 @@ describe('JobPhotosCard', () => {
     await user.upload(getFileInput('Before'), toFile('a.jpg'));
 
     expect(
-      await screen.findByText(/This browser did not let the demo save the photo/),
+      await screen.findByText(/The photo was not saved: this browser blocks storage/),
     ).toBeInTheDocument();
     expect(screen.queryByText('Photo added.')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Before photo' })).toBeInTheDocument();
@@ -219,6 +220,21 @@ describe('JobPhotosCard', () => {
     expect(deleteStoredPhoto).toHaveBeenCalledOnce();
     expect(api.requests).toHaveLength(0);
     expect(screen.queryByRole('img', { name: 'Before photo' })).not.toBeInTheDocument();
+  });
+
+  it('says that an added photo was not deleted and keeps it', async () => {
+    stored = [toStoredPhoto('pho_1')];
+    vi.mocked(deleteStoredPhoto).mockRejectedValue(new PhotoStoreError('unavailable'));
+    const { user } = renderCard();
+
+    await user.click(await screen.findByRole('button', { name: 'Delete before photo' }));
+    const dialog = (await screen.findAllByRole('dialog')).at(-1) as HTMLElement;
+    await user.click(within(dialog).getByRole('button', { name: /Delete photo/ }));
+
+    expect(
+      await screen.findByText('The photo was not deleted. Please try again.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Before photo' })).toBeInTheDocument();
   });
 
   it('asks before deleting a demo photo, then returns focus to the add tile', async () => {

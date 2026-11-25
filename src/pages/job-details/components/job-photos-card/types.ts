@@ -23,5 +23,8 @@ export type EncodeImageType = (
   quality: number,
 ) => Promise<Blob | null>;
 
+/** Why a photo cannot be added to a job's group. */
+export type JobPhotoAddErrorType = 'cancelled' | 'not_started' | 'job_full' | 'workspace_full';
+
 /** Files being prepared and saved per group (a spinner tile each). */
 export type PendingPhotosType = Record<JobPhotoGroupType, number>;

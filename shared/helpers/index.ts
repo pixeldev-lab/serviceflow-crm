@@ -8,7 +8,6 @@ export {
   isValidDate,
 } from './dates.ts';
 export { estimateJobDuration } from './job-duration.ts';
-export { getJobPhotoAddError, isUploadedPhoto } from './job-photos.ts';
 export { getJobMoveError, getMovedJobStatus } from './job-move.ts';
 export { getJobStatusChangeError, isEarlyStart, isFinalJobStatus } from './job-status-change.ts';
 export { findScheduleOverlaps, type ScheduledJobSlotInterface } from './schedule-overlap.ts';

@@ -24,6 +24,8 @@ export interface NewPhotoInterface {
   thumb: Blob;
   /** Added photos the job has room for (its demo photos take room too). */
   jobLimit: number;
+  /** Added photos the whole workspace can hold. */
+  workspaceLimit: number;
 }
 
 export type PhotoStoreErrorType = 'unavailable' | 'quota' | 'job_full' | 'workspace_full';

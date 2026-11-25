@@ -1,11 +1,13 @@
-import { PHOTO_STORE_ERROR_MESSAGES } from './constants';
 import type { PhotoStoreErrorType } from './types';
 
-/** Why the browser did not keep a photo; the message is for the user. */
+/** Why the browser did not keep a photo. */
 export class PhotoStoreError extends Error {
+  readonly code: PhotoStoreErrorType;
+
   constructor(code: PhotoStoreErrorType) {
-    super(PHOTO_STORE_ERROR_MESSAGES[code]);
+    super(code);
     this.name = 'PhotoStoreError';
+    this.code = code;
   }
 }
 
