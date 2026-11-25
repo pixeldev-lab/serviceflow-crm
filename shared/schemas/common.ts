@@ -6,11 +6,13 @@ import {
   SEARCH_MAX_LENGTH,
   SORT_ORDERS,
 } from '../constants/index.ts';
+import { isValidDate } from '../helpers/index.ts';
 
 /**
  * List query schemas parse URL search params (strings). Invalid values fall back to defaults
  * instead of failing, so a hand-edited or outdated shared link still opens.
  */
+
 /** A longer text (an old link) is cut: an ignored one would show every row. */
 export const searchSchema = z
   .string()
@@ -18,11 +20,7 @@ export const searchSchema = z
   .transform((text) => text.slice(0, SEARCH_MAX_LENGTH).trimEnd())
   .catch('');
 
-export const dateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .optional()
-  .catch(undefined);
+export const dateSchema = z.string().refine(isValidDate).optional().catch(undefined);
 
 export const sortOrderSchema = (defaultOrder: (typeof SORT_ORDERS)[number]) =>
   z.enum(SORT_ORDERS).catch(defaultOrder);

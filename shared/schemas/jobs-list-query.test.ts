@@ -74,6 +74,12 @@ describe('jobsListQuerySchema', () => {
     );
   });
 
+  it('drops a date that is not in the calendar', () => {
+    expect(
+      jobsListQuerySchema.parse({ dateFrom: '2026-13-45', dateTo: '2026-02-30' }),
+    ).toMatchObject({ dateFrom: undefined, dateTo: undefined });
+  });
+
   it('drops malformed ids and keeps at most 20', () => {
     const ids = Array.from({ length: 25 }, (_, index) => `crew_${index}`);
 
