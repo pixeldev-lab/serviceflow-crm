@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useLayoutEffect, useState } from 'react';
 
 import { observeLayout } from '@/helpers';
 
@@ -8,7 +8,8 @@ import { getFitHeight } from './helpers';
 export const useFitHeight = (ref: RefObject<HTMLElement | null>, minHeight: number): number => {
   const [height, setHeight] = useState(minHeight);
 
-  useEffect(() => {
+  // Before paint, so the element never shows the minimum height first.
+  useLayoutEffect(() => {
     const element = ref.current;
 
     if (!element) {

@@ -1,5 +1,5 @@
 import { Table } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { observeLayout } from '@/helpers';
 
@@ -19,7 +19,8 @@ export const DataTable = <RecordType extends object>(
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [bodyHeight, setBodyHeight] = useState(MIN_BODY_HEIGHT);
 
-  useEffect(() => {
+  // Before paint, so the table never shows the minimum height first.
+  useLayoutEffect(() => {
     const wrapper = wrapperRef.current;
 
     if (!wrapper) {

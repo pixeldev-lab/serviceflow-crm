@@ -25,10 +25,19 @@ describe('observeLayout', () => {
     ]);
   });
 
+  it('calls back at once, without waiting for the observer', () => {
+    const handleChange = vi.fn();
+
+    observeLayout(document.createElement('div'), handleChange);
+
+    expect(handleChange).toHaveBeenCalledTimes(1);
+  });
+
   it('follows the window size until stopped', () => {
     const disconnect = vi.spyOn(window.ResizeObserver.prototype, 'disconnect');
     const handleChange = vi.fn();
     const stop = observeLayout(document.createElement('div'), handleChange);
+    handleChange.mockClear();
 
     window.dispatchEvent(new Event('resize'));
     expect(handleChange).toHaveBeenCalledTimes(1);
