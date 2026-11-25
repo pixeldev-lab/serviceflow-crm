@@ -1,6 +1,7 @@
 import type { JobsListQueryType } from '@shared/schemas';
 import type { TeamInterface } from '@shared/types';
 
+import type { useJobsBoardQuery } from '@/api';
 import type { SetListParamsType } from '@/hooks';
 
 export type JobsViewType = 'list' | 'board';
@@ -39,3 +40,5 @@ export interface JobsSelectionInterface {
   key: string;
   ids: string[];
 }
+
+export type JobsBoardColumnsType = ReturnType<typeof useJobsBoardQuery>;

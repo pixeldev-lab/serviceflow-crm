@@ -15,6 +15,7 @@ import {
 } from '@/hooks';
 
 import { MIN_BOARD_HEIGHT } from '../../constants';
+import { isBoardEmpty } from '../../helpers';
 import { JobsBoardSkeleton } from '../jobs-board-skeleton';
 import { BoardColumn, BoardDndContext, BoardDragOverlay } from './components';
 import { FOCUS_REQUEST_MS } from './constants';
@@ -119,7 +120,7 @@ export const JobsBoard = (props: JobsBoardPropsInterface) => {
       );
     }
 
-    if (queries.every((query) => query.data?.pages[0]?.total === 0)) {
+    if (isBoardEmpty(columns)) {
       return emptyState;
     }
 

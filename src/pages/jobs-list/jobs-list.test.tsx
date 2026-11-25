@@ -87,6 +87,7 @@ describe('JobsListPage board', () => {
       within(await findColumn('New 1 job')).getByRole('link', { name: 'Sod installation' }),
     ).toBeInTheDocument();
     expect(await findColumn('Scheduled 1 job')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Export CSV/ })).toBeEnabled();
     expect(await findColumn('In progress 0 jobs')).toHaveTextContent('No jobs in progress');
     expect(await findColumn('Completed 0 jobs')).toBeInTheDocument();
     expect(
@@ -179,6 +180,8 @@ describe('JobsListPage board', () => {
     expect(
       screen.getByText('Try a different search, crew, priority or date range.'),
     ).toBeInTheDocument();
+    // Nothing to export either, as on the list.
+    expect(screen.getByRole('button', { name: /Export CSV/ })).toBeDisabled();
   });
 
   it('keeps the filters but not the status when the view changes', async () => {

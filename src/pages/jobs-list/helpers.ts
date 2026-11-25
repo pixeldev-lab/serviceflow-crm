@@ -6,7 +6,12 @@ import dayjs from 'dayjs';
 import type { JobsBoardFiltersType, JobsFiltersType } from '@/api';
 
 import { DATE_PRESETS, UNASSIGNED_LABEL } from './constants';
-import type { DatePresetInterface, DateRangeInterface, JobsFilterKeyType } from './types';
+import type {
+  DatePresetInterface,
+  DateRangeInterface,
+  JobsBoardColumnsType,
+  JobsFilterKeyType,
+} from './types';
 
 const DATE_FORMAT = 'YYYY-MM-DD';
 
@@ -29,6 +34,10 @@ export const toBoardFilters = (params: JobsListQueryType): JobsBoardFiltersType 
   dateFrom: params.dateFrom,
   dateTo: params.dateTo,
 });
+
+/** True once every column has loaded and none has jobs. */
+export const isBoardEmpty = (columns: JobsBoardColumnsType): boolean =>
+  Object.values(columns).every((query) => query.data?.pages[0]?.total === 0);
 
 /** Filters only (no paging or sorting), used to reset the selection when they change. */
 export const getFiltersKey = (params: JobsListQueryType): string =>

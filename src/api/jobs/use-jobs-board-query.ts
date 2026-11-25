@@ -6,7 +6,11 @@ import { fetchJobs } from './jobs-api';
 import { jobsQueryKeys } from './query-keys';
 import type { JobsBoardFiltersType } from './types';
 
-const useJobsBoardColumnQuery = (filters: JobsBoardFiltersType, status: JobStatusType) =>
+const useJobsBoardColumnQuery = (
+  filters: JobsBoardFiltersType,
+  status: JobStatusType,
+  isEnabled: boolean,
+) =>
   useInfiniteQuery({
     queryKey: jobsQueryKeys.boardColumn(filters, status),
     queryFn: ({ pageParam, signal }) =>
@@ -25,15 +29,17 @@ const useJobsBoardColumnQuery = (filters: JobsBoardFiltersType, status: JobStatu
     getNextPageParam: (lastPage) =>
       lastPage.page * lastPage.pageSize < lastPage.total ? lastPage.page + 1 : undefined,
     placeholderData: keepPreviousData,
+    enabled: isEnabled,
   });
 
 /** One query per status column, each loaded in batches while its column scrolls. */
 export const useJobsBoardQuery = (
   filters: JobsBoardFiltersType,
+  isEnabled = true,
 ): Record<JobStatusType, ReturnType<typeof useJobsBoardColumnQuery>> => ({
-  new: useJobsBoardColumnQuery(filters, 'new'),
-  scheduled: useJobsBoardColumnQuery(filters, 'scheduled'),
-  in_progress: useJobsBoardColumnQuery(filters, 'in_progress'),
-  completed: useJobsBoardColumnQuery(filters, 'completed'),
-  cancelled: useJobsBoardColumnQuery(filters, 'cancelled'),
+  new: useJobsBoardColumnQuery(filters, 'new', isEnabled),
+  scheduled: useJobsBoardColumnQuery(filters, 'scheduled', isEnabled),
+  in_progress: useJobsBoardColumnQuery(filters, 'in_progress', isEnabled),
+  completed: useJobsBoardColumnQuery(filters, 'completed', isEnabled),
+  cancelled: useJobsBoardColumnQuery(filters, 'cancelled', isEnabled),
 });

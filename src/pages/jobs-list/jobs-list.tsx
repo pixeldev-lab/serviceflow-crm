@@ -7,7 +7,13 @@ import { Button, Card } from 'antd';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-import { useInfiniteJobsQuery, useJobsQuery, useTeamQuery, useWorkspaceKey } from '@/api';
+import {
+  useInfiniteJobsQuery,
+  useJobsBoardQuery,
+  useJobsQuery,
+  useTeamQuery,
+  useWorkspaceKey,
+} from '@/api';
 import {
   EmptyState,
   ErrorState,
@@ -32,7 +38,7 @@ import {
   JobsViewSwitch,
 } from './components';
 import { JOBS_BOARD_LOADER, JOBS_BOARD_PRELOAD_TIMEOUT_MS } from './constants';
-import { getFiltersKey, toBoardFilters, toJobsFilters } from './helpers';
+import { getFiltersKey, isBoardEmpty, toBoardFilters, toJobsFilters } from './helpers';
 import styles from './styles.module.css';
 import type { JobsSelectionInterface, JobsViewType } from './types';
 
@@ -67,6 +73,8 @@ export const JobsListPage = () => {
   const selectedIds = selection.key === selectionKey ? selection.ids : [];
 
   const boardFilters = toBoardFilters(params);
+  // The same queries as the board's, for the export button.
+  const boardColumns = useJobsBoardQuery(boardFilters, isBoard);
   // The board ignores a status filter in the URL, so it does not count there.
   const hasShownFilters = isBoard ? toSearchParams(boardFilters).size > 0 : hasActiveFilters;
 
@@ -240,7 +248,7 @@ export const JobsListPage = () => {
             <ExportCsvButton
               route={API_ROUTES.jobsExport}
               params={isBoard ? { ...params, status: [] } : params}
-              isDisabled={!isBoard && total === 0}
+              isDisabled={isBoard ? isBoardEmpty(boardColumns) : total === 0}
             />
             <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob}>
               New job
