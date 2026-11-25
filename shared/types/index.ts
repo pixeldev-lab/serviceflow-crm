@@ -1,6 +1,5 @@
 export type { ActivityInterface } from './activity.ts';
 export type {
-  ApiErrorBodyInterface,
   ApiErrorCodeType,
   ApiErrorFieldInterface,
   ApiErrorResponseInterface,
@@ -13,7 +12,6 @@ export type {
   ClientListItemInterface,
   ClientPropertyInterface,
   ClientStatsInterface,
-  PropertyInterface,
 } from './client.ts';
 export type { CompanyProfileInterface } from './company-profile.ts';
 export type {
@@ -21,8 +19,6 @@ export type {
   DashboardComparisonInterface,
   DashboardInterface,
   DashboardJobStatusCountInterface,
-  DashboardKpisInterface,
-  DashboardOpenJobsInterface,
   DashboardRevenueMonthInterface,
 } from './dashboard.ts';
 export type {
@@ -37,20 +33,14 @@ export type {
   StoredInvoiceStatusType,
 } from './enums.ts';
 export type {
-  InvoiceClientInterface,
-  InvoiceCompanyInterface,
   InvoiceDetailsInterface,
   InvoiceInterface,
-  InvoiceJobInterface,
   InvoiceListItemInterface,
-  InvoiceServiceAddressInterface,
   InvoicesSummaryInterface,
-  InvoiceSummaryBucketInterface,
 } from './invoice.ts';
 export type {
   BulkJobsResultInterface,
   BulkJobsSkippedInterface,
-  JobClientSummaryInterface,
   JobDetailsInterface,
   JobInterface,
   JobInvoiceSummaryInterface,
@@ -76,7 +66,6 @@ export type {
 export type { WorkspaceInterface } from './workspace.ts';
 export type {
   ScheduleConflictInterface,
-  ScheduleCrewInterface,
   ScheduleInterface,
   ScheduleSlotInterface,
 } from './schedule.ts';

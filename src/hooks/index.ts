@@ -8,10 +8,7 @@ export { useCanHover } from './use-can-hover';
 export { useChartPalette } from './use-chart-palette';
 export { useConfirmCompletion } from './use-confirm-completion';
 export { useConfirmEarlyStart } from './use-confirm-early-start';
-export {
-  type ScheduleOverlapInterface,
-  useConfirmScheduleOverlap,
-} from './use-confirm-schedule-overlap';
+export { useConfirmScheduleOverlap } from './use-confirm-schedule-overlap';
 export { useDebouncedValue } from './use-debounced-value';
 export { useDocumentTitle } from './use-document-title';
 export { useDragSensors } from './use-drag-sensors';
@@ -23,7 +20,7 @@ export { useHorizontalSlide } from './use-horizontal-slide';
 export { type SetListParamsType, useListQueryParams } from './use-list-query-params';
 export { useMenuAutoFocus } from './use-menu-auto-focus';
 export { usePageHeadingFocus } from './use-page-heading-focus';
-export { type RequestJobMoveType, useRequestJobMove } from './use-request-job-move';
+export { useRequestJobMove } from './use-request-job-move';
 export { useResetDemoData } from './use-reset-demo-data';
 export {
   type ScheduleJobHandlerType,

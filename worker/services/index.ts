@@ -1,4 +1,3 @@
-export { buildActivityStatement } from './activity';
 export { createService, listServices, updateService } from './catalog';
 export {
   createClient,
@@ -10,14 +9,7 @@ export {
 } from './clients';
 export { getCompanyProfile, updateCompanyProfile } from './company';
 export { getDashboard } from './dashboard';
-export {
-  addJobPhoto,
-  deleteJobPhoto,
-  deletePhotoKeys,
-  getPhotoResponse,
-  getWorkspacePhotoKeys,
-  reconcilePhotoStorage,
-} from './photos';
+export { addJobPhoto, deleteJobPhoto, getPhotoResponse, reconcilePhotoStorage } from './photos';
 export {
   createInvoice,
   deleteInvoice,
