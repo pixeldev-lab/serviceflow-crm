@@ -95,26 +95,29 @@ export const RevenueTrendCard = (props: RevenueTrendCardPropsInterface) => {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          {/* The chart is hidden from screen readers; the same numbers as a table. */}
-          <table className="visually-hidden">
-            <caption>Paid revenue by month</caption>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Revenue</th>
-                <th scope="col">Payments</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((datum) => (
-                <tr key={datum.month}>
-                  <th scope="row">{datum.longLabel}</th>
-                  <td>{formatMoney(datum.amountCents)}</td>
-                  <td>{pluralize(datum.count, 'payment')}</td>
+          {/* The chart is hidden from screen readers; the same numbers as a table, in a box: a table
+              itself is never narrower than its content, so it would widen a narrow page. */}
+          <div className="visually-hidden">
+            <table>
+              <caption>Paid revenue by month</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col">Revenue</th>
+                  <th scope="col">Payments</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.map((datum) => (
+                  <tr key={datum.month}>
+                    <th scope="row">{datum.longLabel}</th>
+                    <td>{formatMoney(datum.amountCents)}</td>
+                    <td>{pluralize(datum.count, 'payment')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </SectionCard>
