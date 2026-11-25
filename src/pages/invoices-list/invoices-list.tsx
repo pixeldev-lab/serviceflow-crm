@@ -2,7 +2,6 @@ import { API_ROUTES } from '@shared/constants';
 import { invoicesListQuerySchema } from '@shared/schemas';
 import type { InvoiceListItemInterface } from '@shared/types';
 import { Button, Card } from 'antd';
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useInfiniteInvoicesQuery, useInvoicesQuery } from '@/api';
@@ -15,7 +14,7 @@ import {
   PageHeader,
 } from '@/components';
 import { focusElementById, focusElementIfLost } from '@/helpers';
-import { useFormFactor, useListQueryParams } from '@/hooks';
+import { useFormFactor, useListQueryParams, useWorkspaceState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
 
 import {
@@ -36,7 +35,7 @@ export const InvoicesListPage = () => {
   const { params, setParams, setPage, resetFilters, hasActiveFilters } =
     useListQueryParams(invoicesListQuerySchema);
   // The page owns the dialog, so a row that moves or leaves the list does not take it away.
-  const [payingInvoice, setPayingInvoice] = useState<InvoiceListItemInterface | null>(null);
+  const [payingInvoice, setPayingInvoice] = useWorkspaceState<InvoiceListItemInterface>();
   // Only the query for the current layout runs.
   const pagedQuery = useInvoicesQuery(params, !isMobile);
   const infiniteQuery = useInfiniteInvoicesQuery(toInvoicesFilters(params), isMobile);

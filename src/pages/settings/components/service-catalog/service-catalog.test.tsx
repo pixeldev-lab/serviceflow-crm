@@ -1,15 +1,16 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { Grid } from 'antd';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MOWING_SERVICE, renderPage, SERVICES, stubApi } from '@/testing';
+import { createTestQueryClient, MOWING_SERVICE, renderPage, SERVICES, stubApi } from '@/testing';
 
 import { ServiceCatalog } from './service-catalog';
 
-const renderCatalog = () =>
+const renderCatalog = (queryClient = createTestQueryClient()) =>
   renderPage(<ServiceCatalog isAdding={false} onAddingChange={vi.fn()} />, {
     path: '/settings/services',
     url: '/settings/services',
+    queryClient,
   });
 
 describe('ServiceCatalog dialog', () => {
@@ -48,5 +49,24 @@ describe('ServiceCatalog dialog', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: MOWING_SERVICE.name })).toHaveFocus();
     });
+  });
+
+  it('closes the edited service when the data is reset', async () => {
+    const queryClient = createTestQueryClient();
+    const workspace = { id: 'ws_1', createdAt: '2026-11-25T10:00:00Z', isNew: false };
+    queryClient.setQueryData(['workspace'], workspace);
+    const { user } = renderCatalog(queryClient);
+
+    await user.click(await screen.findByRole('button', { name: MOWING_SERVICE.name }));
+    await user.type(await screen.findByRole('textbox', { name: 'Name' }), ' changed');
+    act(() => {
+      queryClient.setQueryData(['workspace'], { ...workspace, createdAt: '2026-11-25T11:00:00Z' });
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: MOWING_SERVICE.name }));
+    expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveValue(MOWING_SERVICE.name);
   });
 });

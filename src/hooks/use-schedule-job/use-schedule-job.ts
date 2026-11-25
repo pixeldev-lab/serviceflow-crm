@@ -1,9 +1,10 @@
 import type { JobListItemInterface } from '@shared/types';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import { useTeamQuery } from '@/api';
 
 import { useToast } from '../use-toast';
+import { useWorkspaceState } from '../use-workspace-state';
 import type { ScheduleJobHandlerType, ScheduleJobInterface } from './types';
 
 /**
@@ -14,7 +15,7 @@ import type { ScheduleJobHandlerType, ScheduleJobInterface } from './types';
 export const useScheduleJob = (): ScheduleJobInterface => {
   const toast = useToast();
   const { data: team, error, refetch } = useTeamQuery();
-  const [schedulingJob, setSchedulingJob] = useState<JobListItemInterface | null>(null);
+  const [schedulingJob, setSchedulingJob] = useWorkspaceState<JobListItemInterface>();
 
   /** Scheduling needs the crews; without them the reason is shown instead of an empty dialog. */
   const requestSchedule = useCallback<ScheduleJobHandlerType>(
@@ -28,7 +29,7 @@ export const useScheduleJob = (): ScheduleJobInterface => {
       toast.error(error ?? 'Crews are still loading. Try again in a moment.');
       void refetch();
     },
-    [team, error, refetch, toast],
+    [team, error, refetch, setSchedulingJob, toast],
   );
 
   const closeSchedule = () => {

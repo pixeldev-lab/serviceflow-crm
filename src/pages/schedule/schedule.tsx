@@ -2,13 +2,18 @@ import { PlusOutlined } from '@ant-design/icons';
 import { addDays, getTodayUtc, getWeekDates, getWeekStart } from '@shared/helpers';
 import type { JobListItemInterface } from '@shared/types';
 import { Button, Card } from 'antd';
-import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { type MoveJobVariablesInterface, useScheduleQuery } from '@/api';
 import { ErrorState, MoveJobModal, PageHeader, ScheduleJobModal } from '@/components';
 import { focusElementById, focusElementIfLost, pluralize } from '@/helpers';
-import { useFormFactor, useOriginState, useRequestJobMove, useScheduleJob } from '@/hooks';
+import {
+  useFormFactor,
+  useOriginState,
+  useRequestJobMove,
+  useScheduleJob,
+  useWorkspaceState,
+} from '@/hooks';
 
 import {
   ScheduleAgenda,
@@ -51,7 +56,7 @@ export const SchedulePage = () => {
   // The agenda's status menu schedules a new job without a crew.
   const scheduleJob = useScheduleJob();
   // The job whose "Move to…" dialog is open.
-  const [movingJob, setMovingJob] = useState<JobListItemInterface | null>(null);
+  const [movingJob, setMovingJob] = useWorkspaceState<JobListItemInterface>();
 
   // Today is the default, so it is kept out of the URL.
   const selectDate = (date: string, isReplace = false) => {

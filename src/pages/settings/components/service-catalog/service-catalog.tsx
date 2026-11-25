@@ -1,12 +1,11 @@
 import { PlusOutlined } from '@ant-design/icons';
 import type { ServiceInterface } from '@shared/types';
 import { Button, Card } from 'antd';
-import { useState } from 'react';
 
 import { useServicesQuery } from '@/api';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components';
 import { focusElementIfLost } from '@/helpers';
-import { useFormFactor, useListQueryParams } from '@/hooks';
+import { useFormFactor, useListQueryParams, useWorkspaceState } from '@/hooks';
 
 import { ADD_SERVICE_BUTTON_ID, AddServiceButton } from '../add-service-button';
 import {
@@ -29,7 +28,7 @@ export const ServiceCatalog = (props: ServiceCatalogPropsInterface) => {
   );
   const servicesQuery = useServicesQuery({ includeInactive: true });
   const filteredServices = servicesQuery.data ? filterServices(servicesQuery.data, params) : null;
-  const [editedService, setEditedService] = useState<ServiceInterface | null>(null);
+  const [editedService, setEditedService] = useWorkspaceState<ServiceInterface>();
 
   const handleRetry = () => {
     void servicesQuery.refetch();
