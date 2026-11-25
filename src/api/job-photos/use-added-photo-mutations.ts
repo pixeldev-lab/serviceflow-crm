@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { WorkspaceInterface } from '@shared/types';
 
-import { workspaceQueryKeys } from '../workspace';
-import { toWorkspaceKey } from './helpers';
+import { toWorkspaceKey, workspaceQueryKeys } from '../workspace';
 import { addStoredPhoto, deleteStoredPhoto, PhotoStoreError } from './photo-store';
 import { photosChannel } from './photos-channel';
 import { jobPhotosQueryKeys } from './query-keys';

@@ -55,7 +55,6 @@ export {
   useAddPhotoMutation,
   useDeleteAddedPhotoMutation,
   useJobPhotos,
-  useWorkspaceKey,
 } from './job-photos';
 export { QueryProvider } from './query-provider';
 export { getCachedSchedule, useScheduleQuery } from './schedule';
@@ -65,6 +64,7 @@ export { useTeamQuery, useTeamWorkloadQuery } from './team';
 export {
   useResetWorkspaceMutation,
   useRestartWorkspaceMutation,
+  useWorkspaceKey,
   useWorkspaceQuery,
   useWorkspaceSync,
 } from './workspace';

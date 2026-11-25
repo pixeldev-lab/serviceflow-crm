@@ -1,11 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
+import { useWorkspaceKey } from '../workspace';
 import { deleteOtherStoredPhotos } from './photo-store';
 import { photosChannel } from './photos-channel';
 import { jobPhotosQueryKeys } from './query-keys';
 import { useAddedPhotosQuery } from './use-added-photos-query';
-import { useWorkspaceKey } from './use-workspace-key';
 
 /**
  * For the whole app: loads the photos before a job opens, follows other tabs and removes photos of
