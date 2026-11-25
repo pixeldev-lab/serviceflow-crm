@@ -33,7 +33,7 @@ const COUNT_STORED_PHOTOS_SCRIPT = `new Promise((resolve, reject) => {
 
 const countStoredPhotos = (page: Page) => page.evaluate<number>(COUNT_STORED_PHOTOS_SCRIPT);
 
-// Flow 6: job photos live in the visitor's browser.
+// Job photos live in the visitor's browser.
 test('added photos stay in this browser until a reset', async ({ page, context }) => {
   const uploads: string[] = [];
   page.on('request', (request) => {

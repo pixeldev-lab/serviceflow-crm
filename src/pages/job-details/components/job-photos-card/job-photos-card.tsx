@@ -25,8 +25,8 @@ import {
   getJobPhotoAddError,
   getPhotoAlt,
   preparePhoto,
-  toDeleteErrorToast,
   toAddErrorToast,
+  toDeleteErrorToast,
 } from './helpers';
 import styles from './styles.module.css';
 import type { JobPhotosCardPropsInterface, PendingPhotosType } from './types';
