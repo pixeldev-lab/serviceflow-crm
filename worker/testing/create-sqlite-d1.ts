@@ -7,6 +7,7 @@ import photoObjectsMigration from '../migrations/0004_job_photo_objects.sql?raw'
 import usageMigration from '../migrations/0005_r2_usage.sql?raw';
 import dropUploadsMigration from '../migrations/0006_drop_uploaded_photos.sql?raw';
 import relaxLastSeenMigration from '../migrations/0007_relax_last_seen_at.sql?raw';
+import dropLastSeenMigration from '../migrations/0008_drop_last_seen_at.sql?raw';
 import type { AsyncActionType, SqlValueType } from './types';
 
 const MIGRATIONS = [
@@ -17,6 +18,7 @@ const MIGRATIONS = [
   usageMigration,
   dropUploadsMigration,
   relaxLastSeenMigration,
+  dropLastSeenMigration,
 ];
 
 const READ_PATTERN = /^\s*(SELECT|WITH)\b/i;
