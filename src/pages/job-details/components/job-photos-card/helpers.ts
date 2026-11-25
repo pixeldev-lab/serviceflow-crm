@@ -54,9 +54,13 @@ export class PhotoPrepareError extends Error {
   }
 }
 
+/** The data was reset while the photo was prepared. */
+export const isPhotoDropped = (error: unknown) =>
+  error instanceof PhotoStoreError && error.code === 'workspace_changed';
+
 /** What a toast says when a photo was not added. */
 export const toAddErrorToast = (error: unknown, group: JobPhotoGroupType) => {
-  if (error instanceof PhotoStoreError) {
+  if (error instanceof PhotoStoreError && error.code !== 'workspace_changed') {
     return error.code === 'group_full'
       ? getGroupFullMessage(group)
       : PHOTO_STORE_ERROR_MESSAGES[error.code];

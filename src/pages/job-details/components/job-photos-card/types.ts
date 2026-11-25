@@ -23,6 +23,9 @@ export type EncodeImageType = (
   quality: number,
 ) => Promise<Blob | null>;
 
+/** `dropped`: the data was reset while the photo was prepared, so there is nothing to say. */
+export type AddPhotoResultType = 'saved' | 'failed' | 'dropped';
+
 /** Why a photo cannot be added to a job's group. */
 export type JobPhotoAddErrorType = 'cancelled' | 'not_started' | 'group_full' | 'workspace_full';
 

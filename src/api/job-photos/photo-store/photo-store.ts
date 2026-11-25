@@ -11,7 +11,7 @@ export const getStoredPhotos = (workspaceKey: string): Promise<StoredPhotoInterf
 
 /** The limits are counted in the transaction that writes, so two tabs cannot exceed them. */
 export const addStoredPhoto = async (newPhoto: NewPhotoInterface): Promise<void> => {
-  const { workspaceKey, jobId, group, groupLimit, workspaceLimit } = newPhoto;
+  const { workspaceKey, jobId, group, groupLimit, workspaceLimit, isWorkspaceCurrent } = newPhoto;
   const record: StoredPhotoInterface = {
     id: `${ADDED_PHOTO_ID_PREFIX}${crypto.randomUUID()}`,
     workspaceKey,
@@ -28,6 +28,11 @@ export const addStoredPhoto = async (newPhoto: NewPhotoInterface): Promise<void>
       toPromise<StoredPhotoInterface[]>(store.index(INDEXES.job).getAll([workspaceKey, jobId])),
       toPromise(store.index(INDEXES.workspace).count(workspaceKey)),
     ]);
+
+    // The photos of an earlier workspace have been removed by now or will be right after this.
+    if (!isWorkspaceCurrent()) {
+      throw new PhotoStoreError('workspace_changed');
+    }
 
     if (jobPhotos.filter((photo) => photo.group === group).length >= groupLimit) {
       throw new PhotoStoreError('group_full');

@@ -9,6 +9,7 @@ import {
   useDeleteAddedPhotoMutation,
   useDeleteJobPhotoMutation,
   useJobPhotos,
+  useWorkspaceKey,
 } from '@/api';
 import { EmptyState } from '@/components';
 import { focusPageHeading, pluralize } from '@/helpers';
@@ -25,16 +26,18 @@ import {
   getGroupFullMessage,
   getJobPhotoAddError,
   getPhotoAlt,
+  isPhotoDropped,
   preparePhoto,
   toAddErrorToast,
   toDeleteErrorToast,
 } from './helpers';
 import styles from './styles.module.css';
-import type { JobPhotosCardPropsInterface, PendingPhotosType } from './types';
+import type { AddPhotoResultType, JobPhotosCardPropsInterface, PendingPhotosType } from './types';
 
 export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
   const { job } = props;
   const { photos, addedCount } = useJobPhotos(job);
+  const workspaceKey = useWorkspaceKey();
   const { modal } = App.useApp();
   const toast = useToast();
   const { mutateAsync: addPhoto } = useAddPhotoMutation();
@@ -52,9 +55,10 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
   const getGroupRoom = (group: JobPhotoGroupType) =>
     JOB_PHOTO_LIMITS.perGroup - photos[group].length - pending[group];
 
-  const addOne = async (group: JobPhotoGroupType, file: File): Promise<boolean> => {
+  const addOne = async (group: JobPhotoGroupType, file: File): Promise<AddPhotoResultType> => {
     try {
       await addPhoto({
+        workspaceKey,
         jobId: job.id,
         group,
         groupLimit: JOB_PHOTO_LIMITS.perGroup - job.photos[group].length,
@@ -62,11 +66,15 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
         ...(await preparePhoto(file)),
       });
 
-      return true;
+      return 'saved';
     } catch (error) {
+      if (isPhotoDropped(error)) {
+        return 'dropped';
+      }
+
       toast.error(toAddErrorToast(error, group));
 
-      return false;
+      return 'failed';
     } finally {
       setPending((current) => ({ ...current, [group]: current[group] - 1 }));
     }
@@ -90,13 +98,16 @@ export const JobPhotosCard = (props: JobPhotosCardPropsInterface) => {
 
     setPending((current) => ({ ...current, [group]: current[group] + accepted.length }));
     queueRef.current = queueRef.current.then(async () => {
-      let savedCount = 0;
+      const results: AddPhotoResultType[] = [];
 
       for (const file of accepted) {
-        savedCount += (await addOne(group, file)) ? 1 : 0;
+        results.push(await addOne(group, file));
       }
 
-      if (savedCount > 0) {
+      const savedCount = results.filter((result) => result === 'saved').length;
+
+      // After a reset the photos saved before it are gone too.
+      if (savedCount > 0 && !results.includes('dropped')) {
         toast.success(savedCount === 1 ? 'Photo added.' : `${savedCount} photos added.`);
       }
     });

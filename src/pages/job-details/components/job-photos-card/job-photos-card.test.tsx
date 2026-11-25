@@ -1,5 +1,5 @@
 import type { JobListItemInterface, JobPhotoInterface } from '@shared/types';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { addStoredPhoto, deleteStoredPhoto, getStoredPhotos } from '@/api/job-photos/photo-store';
@@ -104,6 +104,7 @@ describe('JobPhotosCard', () => {
       group: 'after',
       groupLimit: 6,
       workspaceLimit: 24,
+      isWorkspaceCurrent: expect.any(Function) as () => boolean,
       photo: expect.any(Blob) as Blob,
       thumb: expect.any(Blob) as Blob,
     });
@@ -215,6 +216,37 @@ describe('JobPhotosCard', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Photo added.')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Before photo' })).toBeInTheDocument();
+  });
+
+  it('drops a photo that was still being prepared when the data was reset', async () => {
+    let finishPreparing: VoidFunction = () => undefined;
+    const prepared = { photo: new Blob(['photo']), thumb: new Blob(['thumb']) };
+    vi.mocked(preparePhoto).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishPreparing = () => resolve(prepared);
+        }),
+    );
+    vi.mocked(addStoredPhoto).mockImplementation(async ({ isWorkspaceCurrent }) => {
+      if (!isWorkspaceCurrent()) {
+        throw new PhotoStoreError('workspace_changed');
+      }
+    });
+    const { user, queryClient } = renderCard();
+
+    await user.upload(getFileInput('Before'), toFile('a.jpg'));
+    act(() => {
+      queryClient.setQueryData(['workspace'], { ...WORKSPACE, createdAt: '2026-11-24T11:00:00Z' });
+    });
+    await act(async () => finishPreparing());
+
+    // The key of the workspace the photo was picked in, not of the one after the reset.
+    expect(addStoredPhoto).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ workspaceKey: WORKSPACE_KEY }),
+    );
+    await waitFor(() => expect(screen.queryByText('Adding…')).not.toBeInTheDocument());
+    expect(screen.queryByText('Photo added.')).not.toBeInTheDocument();
+    expect(document.querySelector('.ant-message-error')).not.toBeInTheDocument();
   });
 
   it('deletes an added photo from this browser only', async () => {

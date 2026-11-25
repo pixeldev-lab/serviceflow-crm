@@ -28,7 +28,7 @@ export const JOB_PHOTO_ADD_ERROR_MESSAGES: Record<
 
 /** Why the browser did not keep a photo (a full group: `getGroupFullMessage`). */
 export const PHOTO_STORE_ERROR_MESSAGES: Record<
-  Exclude<PhotoStoreErrorType, 'group_full'>,
+  Exclude<PhotoStoreErrorType, 'group_full' | 'workspace_changed'>,
   string
 > = {
   unavailable:

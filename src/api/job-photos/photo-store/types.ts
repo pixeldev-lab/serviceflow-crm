@@ -16,6 +16,8 @@ export interface StoredPhotoInterface {
   thumb: StoredImageInterface;
 }
 
+export type WorkspaceCheckType = () => boolean;
+
 export interface NewPhotoInterface {
   workspaceKey: string;
   jobId: string;
@@ -26,9 +28,12 @@ export interface NewPhotoInterface {
   groupLimit: number;
   /** Added photos the whole workspace can hold. */
   workspaceLimit: number;
+  /** Asked in the writing transaction: a photo prepared while the data was reset is not kept. */
+  isWorkspaceCurrent: WorkspaceCheckType;
 }
 
-export type PhotoStoreErrorType = 'unavailable' | 'quota' | 'group_full' | 'workspace_full';
+export type PhotoStoreErrorType =
+  'unavailable' | 'quota' | 'group_full' | 'workspace_full' | 'workspace_changed';
 
 export type StoreActionType<ResultType> = (
   store: IDBObjectStore,

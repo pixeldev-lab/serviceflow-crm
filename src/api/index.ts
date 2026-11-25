@@ -55,6 +55,7 @@ export {
   useAddPhotoMutation,
   useDeleteAddedPhotoMutation,
   useJobPhotos,
+  useWorkspaceKey,
 } from './job-photos';
 export { QueryProvider } from './query-provider';
 export { getCachedSchedule, useScheduleQuery } from './schedule';

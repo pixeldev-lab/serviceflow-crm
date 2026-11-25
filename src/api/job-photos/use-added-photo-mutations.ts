@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { WorkspaceInterface } from '@shared/types';
 
+import { workspaceQueryKeys } from '../workspace';
+import { toWorkspaceKey } from './helpers';
 import { addStoredPhoto, deleteStoredPhoto, PhotoStoreError } from './photo-store';
 import { photosChannel } from './photos-channel';
 import { jobPhotosQueryKeys } from './query-keys';
 import type { AddPhotoVariablesType } from './types';
-import { useWorkspaceKey } from './use-workspace-key';
 
 const useOnPhotosChanged = () => {
   const queryClient = useQueryClient();
@@ -17,16 +19,20 @@ const useOnPhotosChanged = () => {
 };
 
 export const useAddPhotoMutation = () => {
-  const workspaceKey = useWorkspaceKey();
+  const queryClient = useQueryClient();
   const onPhotosChanged = useOnPhotosChanged();
 
   return useMutation({
-    mutationFn: async (variables: AddPhotoVariablesType) => {
+    mutationFn: async ({ workspaceKey, ...photo }: AddPhotoVariablesType) => {
       if (!workspaceKey) {
         throw new PhotoStoreError('unavailable');
       }
 
-      await addStoredPhoto({ ...variables, workspaceKey });
+      const isWorkspaceCurrent = () =>
+        toWorkspaceKey(queryClient.getQueryData<WorkspaceInterface>(workspaceQueryKeys.all)) ===
+        workspaceKey;
+
+      await addStoredPhoto({ ...photo, workspaceKey, isWorkspaceCurrent });
     },
     networkMode: 'always',
     // Also after a refused photo: another tab may have filled the limit.

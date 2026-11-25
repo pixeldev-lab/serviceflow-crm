@@ -1,3 +1,4 @@
+export { workspaceQueryKeys } from './query-keys';
 export { useResetWorkspaceMutation } from './use-reset-workspace-mutation';
 export { useRestartWorkspaceMutation } from './use-restart-workspace-mutation';
 export { useWorkspaceQuery } from './use-workspace-query';
