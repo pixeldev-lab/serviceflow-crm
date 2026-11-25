@@ -7,7 +7,7 @@ import { Button, Card } from 'antd';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-import { useInfiniteJobsQuery, useJobsQuery, useTeamQuery } from '@/api';
+import { useInfiniteJobsQuery, useJobsQuery, useTeamQuery, useWorkspaceKey } from '@/api';
 import {
   EmptyState,
   ErrorState,
@@ -59,11 +59,12 @@ export const JobsListPage = () => {
   const isCountLoading = !isBoard && (activeQuery.isPending || activeQuery.isPlaceholderData);
   // The board's columns load apart.
   const resultCount = isBoard ? null : (total ?? null);
-  const filtersKey = getFiltersKey(params);
+  const workspaceKey = useWorkspaceKey();
+  const selectionKey = `${workspaceKey}|${getFiltersKey(params)}`;
   const [selection, setSelection] = useState<JobsSelectionInterface>({ key: '', ids: [] });
   const [isSelecting, setIsSelecting] = useState(false);
-  // A selection made under other filters does not apply to what is on screen now.
-  const selectedIds = selection.key === filtersKey ? selection.ids : [];
+  // A selection made under other filters or before a reset does not apply to what is on screen now.
+  const selectedIds = selection.key === selectionKey ? selection.ids : [];
 
   const boardFilters = toBoardFilters(params);
   // The board ignores a status filter in the URL, so it does not count there.
@@ -81,7 +82,7 @@ export const JobsListPage = () => {
   );
 
   const setSelectedIds = (ids: string[]) => {
-    setSelection({ key: filtersKey, ids });
+    setSelection({ key: selectionKey, ids });
   };
 
   const clearSelection = () => {
@@ -91,10 +92,10 @@ export const JobsListPage = () => {
   // Functional update, so quick taps in a row never overwrite each other.
   const handleToggleJob = (jobId: string) => {
     setSelection((current) => {
-      const ids = current.key === filtersKey ? current.ids : [];
+      const ids = current.key === selectionKey ? current.ids : [];
 
       return {
-        key: filtersKey,
+        key: selectionKey,
         ids: ids.includes(jobId) ? ids.filter((id) => id !== jobId) : [...ids, jobId],
       };
     });

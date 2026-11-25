@@ -1,5 +1,5 @@
 import type { JobListItemInterface } from '@shared/types';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,6 +8,7 @@ import {
   type ApiStubRequestInterface,
   type ApiStubRoutesType,
   createJobListItem,
+  createTestQueryClient,
   renderPage,
   stubApi,
   TEAM,
@@ -47,7 +48,11 @@ const saveJob = (id: string, patch: Partial<JobListItemInterface>) => {
   return { job: jobs.find((job) => job.id === id) };
 };
 
-const renderJobs = (url: string, routes: ApiStubRoutesType = {}) => {
+const renderJobs = (
+  url: string,
+  routes: ApiStubRoutesType = {},
+  queryClient = createTestQueryClient(),
+) => {
   const api = stubApi({
     'GET /api/team': () => TEAM,
     'GET /api/jobs': listJobs,
@@ -59,7 +64,10 @@ const renderJobs = (url: string, routes: ApiStubRoutesType = {}) => {
   });
   const page = <JobsListPage />;
 
-  return { api, ...renderPage(page, { path: '/jobs', url, routes: { '/jobs/board': page } }) };
+  return {
+    api,
+    ...renderPage(page, { path: '/jobs', url, queryClient, routes: { '/jobs/board': page } }),
+  };
 };
 
 /** Columns are named by their heading: "Scheduled 1 job". */
@@ -375,5 +383,24 @@ describe('JobsListPage toolbar on a short line', () => {
 
     expect(await screen.findByRole('combobox', { name: 'Priority' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('JobsListPage selection', () => {
+  it('is dropped when the data is reset', async () => {
+    const queryClient = createTestQueryClient();
+    const workspace = { id: 'ws_1', createdAt: '2026-11-25T10:00:00Z', isNew: false };
+    queryClient.setQueryData(['workspace'], workspace);
+    const { user } = renderJobs('/jobs', {}, queryClient);
+
+    await user.click((await screen.findAllByRole('checkbox'))[1] as HTMLElement);
+    expect(await screen.findByText('1 job selected')).toBeInTheDocument();
+    act(() => {
+      queryClient.setQueryData(['workspace'], { ...workspace, createdAt: '2026-11-25T11:00:00Z' });
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('1 job selected')).not.toBeInTheDocument();
+    });
   });
 });
