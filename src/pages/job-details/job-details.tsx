@@ -7,6 +7,7 @@ import { useNavigate, useParams } from 'react-router';
 import { useJobQuery } from '@/api';
 import {
   BackLink,
+  DotList,
   HoverTooltip,
   JobStatusControl,
   PageHeader,
@@ -105,12 +106,12 @@ export const JobDetailsPage = () => {
           </span>
         }
         description={
-          <span className={styles.subtitle}>
+          <DotList isStackedOnPhones>
             <span>{client.name}</span>
             <span>
               {formatDate(job.scheduledDate)}, {getTimeRange(job.startTime, job.durationMinutes)}
             </span>
-          </span>
+          </DotList>
         }
         extra={
           <>

@@ -3,7 +3,14 @@ import { Button } from 'antd';
 import { useNavigate, useParams } from 'react-router';
 
 import { useClientQuery } from '@/api';
-import { BackLink, ClientAvatar, ClientTypeTag, PageHeader, RecordErrorState } from '@/components';
+import {
+  BackLink,
+  ClientAvatar,
+  ClientTypeTag,
+  DotList,
+  PageHeader,
+  RecordErrorState,
+} from '@/components';
 import { toTelHref } from '@/helpers';
 import { useBackLink, useOriginState } from '@/hooks';
 import { buildPath, ROUTE_PATHS } from '@/navigation/route-paths';
@@ -74,17 +81,15 @@ export const ClientDetailsPage = () => {
           </span>
         }
         description={
-          <span className={styles.contacts}>
-            {client.type === 'commercial' && (
-              <span className={styles.contact}>{client.contactName}</span>
-            )}
-            <span className={styles.contact}>
-              <a href={`mailto:${client.email}`}>{client.email}</a>
-            </span>
-            <span className={styles.contact}>
-              <a href={toTelHref(client.phone)}>{client.phone}</a>
-            </span>
-          </span>
+          <DotList isStackedOnPhones>
+            {client.type === 'commercial' && client.contactName}
+            <a className={styles.contactLink} href={`mailto:${client.email}`}>
+              {client.email}
+            </a>
+            <a className={styles.contactLink} href={toTelHref(client.phone)}>
+              {client.phone}
+            </a>
+          </DotList>
         }
         extra={
           <>

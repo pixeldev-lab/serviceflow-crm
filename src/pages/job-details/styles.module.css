@@ -26,17 +26,6 @@
   letter-spacing: 0;
 }
 
-.subtitle {
-  display: inline-flex;
-  flex-wrap: wrap;
-  column-gap: 8px;
-}
-
-.subtitle > span + span::before {
-  margin-right: 8px;
-  content: '·';
-}
-
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -107,15 +96,5 @@
 
   .photos-slot {
     order: 6;
-  }
-}
-
-@media (max-width: 575px) {
-  .subtitle {
-    flex-direction: column;
-  }
-
-  .subtitle > span + span::before {
-    content: none;
   }
 }

@@ -2,7 +2,7 @@ import { Button } from 'antd';
 import { useNavigate, useParams } from 'react-router';
 
 import { useInvoiceQuery } from '@/api';
-import { BackLink, InvoiceStatusTag, PageHeader, RecordErrorState } from '@/components';
+import { BackLink, DotList, InvoiceStatusTag, PageHeader, RecordErrorState } from '@/components';
 import { formatDate, formatMoney } from '@/helpers';
 import { useBackLink, useOriginState } from '@/hooks';
 import { ROUTE_PATHS } from '@/navigation/route-paths';
@@ -68,7 +68,7 @@ export const InvoiceDetailsPage = () => {
             </span>
           }
           description={
-            <span className={styles.subtitle}>
+            <DotList>
               <span>{client.name}</span>
               <span>{formatMoney(invoice.totalCents)}</span>
               <span>
@@ -76,7 +76,7 @@ export const InvoiceDetailsPage = () => {
                   ? `Paid ${formatDate(invoice.paidAt)}`
                   : `Due ${formatDate(invoice.dueDate)}`}
               </span>
-            </span>
+            </DotList>
           }
           extra={<InvoiceActions details={details} />}
         />

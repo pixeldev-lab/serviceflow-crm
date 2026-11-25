@@ -26,22 +26,6 @@
   min-width: 0;
 }
 
-.contacts {
-  display: inline-flex;
-  flex-wrap: wrap;
-  column-gap: 8px;
-}
-
-/* Each contact stays whole; separators go between them. */
-.contact {
-  white-space: nowrap;
-}
-
-.contact + .contact::before {
-  margin-right: 8px;
-  content: '·';
-}
-
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -62,19 +46,11 @@
   }
 }
 
+/* A comfortable tap target for the mail and phone links. */
 @media (max-width: 575px) {
-  .contacts {
-    flex-direction: column;
-  }
-
-  /* A comfortable tap target for the mail and phone links. */
-  .contact a {
+  .contact-link {
     display: inline-block;
     padding-block: 5px;
-  }
-
-  .contact + .contact::before {
-    content: none;
   }
 }
 

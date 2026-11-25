@@ -5,6 +5,7 @@ export { ClientTypeTag } from './client-type-tag';
 export { type ActiveFilterChipInterface, CompactFilterBar } from './compact-filter-bar';
 export { CrewTag } from './crew-tag';
 export { DataTable } from './data-table';
+export { DotList } from './dot-list';
 export { EmptyState } from './empty-state';
 export { ErrorState } from './error-state';
 export { ExportCsvButton } from './export-csv-button';

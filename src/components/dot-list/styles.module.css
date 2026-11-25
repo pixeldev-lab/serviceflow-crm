@@ -1,0 +1,31 @@
+/* Every item has a dot before it, in the space on its left. The list is moved by that space and
+   clipped there, so the dot of the first item of every line is cut off. The clip leaves room for
+   focus rings on the other sides. */
+.list {
+  --dot-space: 20px;
+
+  display: inline-flex;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--dot-space));
+  clip-path: inset(-8px -8px -8px 16px);
+}
+
+.item {
+  position: relative;
+  padding-left: var(--dot-space);
+  overflow-wrap: anywhere;
+}
+
+.item::before {
+  position: absolute;
+  left: 0;
+  width: var(--dot-space);
+  text-align: center;
+  content: '·';
+}
+
+@media (max-width: 575px) {
+  .stacked {
+    flex-direction: column;
+  }
+}
