@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { afterAll, afterEach, vi } from 'vitest';
 
 // jsdom has no layout APIs; antd's responsive grid and overflow logic need them.
 const createMediaQueryList = (query: string): MediaQueryList => ({
@@ -29,4 +29,20 @@ Element.prototype.scrollIntoView = vi.fn();
 afterEach(() => {
   cleanup();
   localStorage.clear();
+});
+
+// A timer that outlives its test file (e.g. focusElementIfLost) would run without a document on a
+// slow machine, which fails the whole run.
+const startedTimeouts = new Set<ReturnType<typeof setTimeout>>();
+const startTimeout = globalThis.setTimeout;
+
+globalThis.setTimeout = Object.assign((...args: Parameters<typeof setTimeout>) => {
+  const timeout = startTimeout(...args);
+  startedTimeouts.add(timeout);
+
+  return timeout;
+}, startTimeout);
+
+afterAll(() => {
+  startedTimeouts.forEach((timeout) => clearTimeout(timeout));
 });
