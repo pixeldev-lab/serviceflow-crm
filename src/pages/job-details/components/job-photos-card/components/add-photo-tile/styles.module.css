@@ -18,8 +18,8 @@
     background 0.15s;
 }
 
+/* Fills its group (`.grid-empty` of the card). */
 .large {
-  min-height: 104px;
   aspect-ratio: auto;
 }
 

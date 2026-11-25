@@ -40,6 +40,12 @@
 .grid-empty {
   flex: 1;
   grid-template-columns: minmax(0, 1fr);
+  min-height: 104px;
+}
+
+/* Rows of narrow thumbnails are lower than that. */
+.groups:has(.grid:not(.grid-empty)) .grid-empty {
+  min-height: 0;
 }
 
 .pending-tile {
@@ -69,6 +75,11 @@
 @media (max-width: 575px) {
   .groups {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One below the other: no photos beside it. */
+  .groups:has(.grid:not(.grid-empty)) .grid-empty {
+    min-height: 104px;
   }
 
   .group + .group {

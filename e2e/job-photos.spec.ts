@@ -100,3 +100,22 @@ test('two tabs together cannot pass the limit of a group', async ({ page, contex
   await expect(otherTab.getByText('6 of 6')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add after photo' })).toBeVisible();
 });
+
+test('an empty group is as tall as one row of photos beside it', async ({ page }) => {
+  // The photos, two or three in a row with the add tile, are narrow here.
+  await page.setViewportSize({ width: 1540, height: 900 });
+  await openApp(page);
+  await openFirstJob(page);
+
+  const before = page.getByRole('button', { name: 'Add before photo' });
+  const after = page.getByRole('button', { name: 'Add after photo' });
+  await addPhotos(page, 'Before', PHOTO_FILE);
+  await expect(page.getByText('Photo added.')).toBeVisible();
+  await expect(getAddedPhotos(page)).toHaveCount(1);
+
+  const beforeBox = await before.boundingBox();
+  const afterBox = await after.boundingBox();
+
+  expect(afterBox?.height).toBeCloseTo(beforeBox?.height ?? 0, 0);
+  expect(afterBox?.y).toBeCloseTo(beforeBox?.y ?? 0, 0);
+});
