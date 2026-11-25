@@ -1,0 +1,6 @@
+# File names in /assets contain a content hash: a repeat visit takes them from the cache at once and
+# checks them in the background. Not a year with `immutable`: a missing file (a page opened in the
+# middle of a deploy) is answered with index.html and 200 by the SPA fallback, this rule covers that
+# answer too, and the check after a minute is what replaces it.
+/assets/*
+  Cache-Control: public, max-age=60, stale-while-revalidate=172800
