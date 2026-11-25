@@ -119,9 +119,7 @@ describe('WorkspaceGate', () => {
     expect(
       screen.getByText(/Demo data is kept for 24 hours\. Start again with fresh clients/),
     ).toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.queryByText('Are you sure?')).not.toBeInTheDocument();
-    });
+    expect(screen.queryByText('Are you sure?')).not.toBeInTheDocument();
     expect(document.querySelector('.ant-message-notice')).toBeNull();
     // Nothing asked for a new workspace on its own.
     expect(api.find('GET', '/api/workspace')).toHaveLength(1);

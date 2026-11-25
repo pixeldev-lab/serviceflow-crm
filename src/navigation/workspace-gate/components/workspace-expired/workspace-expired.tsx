@@ -1,5 +1,4 @@
-import { Button, Modal } from 'antd';
-import { useEffect } from 'react';
+import { Button } from 'antd';
 
 import { useRestartWorkspaceMutation } from '@/api';
 import { ErrorState } from '@/components';
@@ -13,11 +12,6 @@ import type { WorkspaceExpiredPropsInterface } from './types';
 export const WorkspaceExpired = (props: WorkspaceExpiredPropsInterface) => {
   const { error } = props;
   const { mutateAsync, isPending, error: startError } = useRestartWorkspaceMutation(openDashboard);
-
-  // Confirm dialogs live above the app, so they would stay open over this screen.
-  useEffect(() => {
-    Modal.destroyAll();
-  }, []);
 
   const handleStart = () => {
     // A callback of `mutate` would be lost: the new session unmounts this screen. An error is shown

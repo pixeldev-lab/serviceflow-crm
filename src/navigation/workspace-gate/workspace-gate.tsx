@@ -1,4 +1,4 @@
-import { Spin, Typography } from 'antd';
+import { App, Spin, Typography } from 'antd';
 
 import {
   useAddedPhotosSync,
@@ -49,5 +49,7 @@ export const WorkspaceGate = (props: WorkspaceGatePropsInterface) => {
     );
   }
 
-  return children;
+  // Dialogs and toasts of the pages go with them when the workspace expires (a dialog that closes
+  // with its animation would take the focus from the screen that replaced the app).
+  return <App>{children}</App>;
 };
