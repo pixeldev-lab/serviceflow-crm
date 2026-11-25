@@ -1,12 +1,22 @@
 import { z } from 'zod';
 
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS, SORT_ORDERS } from '../constants/index.ts';
+import {
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZE_OPTIONS,
+  SEARCH_MAX_LENGTH,
+  SORT_ORDERS,
+} from '../constants/index.ts';
 
 /**
  * List query schemas parse URL search params (strings). Invalid values fall back to defaults
  * instead of failing, so a hand-edited or outdated shared link still opens.
  */
-export const searchSchema = z.string().trim().max(100).catch('');
+/** A longer text (an old link) is cut: an ignored one would show every row. */
+export const searchSchema = z
+  .string()
+  .trim()
+  .transform((text) => text.slice(0, SEARCH_MAX_LENGTH).trimEnd())
+  .catch('');
 
 export const dateSchema = z
   .string()

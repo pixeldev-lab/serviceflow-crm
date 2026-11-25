@@ -1,4 +1,5 @@
 import { SearchOutlined } from '@ant-design/icons';
+import { SEARCH_MAX_LENGTH } from '@shared/constants';
 import { Input } from 'antd';
 import type { ChangeEvent } from 'react';
 import { useEffect, useState } from 'react';
@@ -43,6 +44,7 @@ export const SearchInput = (props: SearchInputPropsInterface) => {
       value={draft}
       onChange={handleChange}
       placeholder="Search"
+      maxLength={SEARCH_MAX_LENGTH}
       prefix={<SearchOutlined aria-hidden="true" />}
       suffix={isHelpShown && description && <HelpTooltip text={description} />}
       allowClear={Boolean(draft)}

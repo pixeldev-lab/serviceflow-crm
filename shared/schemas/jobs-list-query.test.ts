@@ -63,6 +63,17 @@ describe('jobsListQuerySchema', () => {
     });
   });
 
+  it('cuts a search text that is too long instead of ignoring it', () => {
+    const longest = 'x'.repeat(100);
+
+    expect(jobsListQuerySchema.parse({ search: longest }).search).toBe(longest);
+    expect(jobsListQuerySchema.parse({ search: `${longest}y` }).search).toBe(longest);
+    // No space at the end of the cut text: the search field never reports one.
+    expect(jobsListQuerySchema.parse({ search: `${'x'.repeat(99)} y` }).search).toBe(
+      'x'.repeat(99),
+    );
+  });
+
   it('drops malformed ids and keeps at most 20', () => {
     const ids = Array.from({ length: 25 }, (_, index) => `crew_${index}`);
 

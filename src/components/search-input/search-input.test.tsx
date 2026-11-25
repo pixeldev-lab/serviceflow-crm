@@ -63,6 +63,15 @@ describe('SearchInput', () => {
     expect(screen.getByRole('button', { name: DESCRIPTION })).toBeVisible();
   });
 
+  it('takes no more text than a search uses', async () => {
+    const search = renderSearch();
+
+    await userEvent.click(search);
+    await userEvent.paste('x'.repeat(150));
+
+    expect(search).toHaveValue('x'.repeat(100));
+  });
+
   it('has no icon on touch screens, where nothing could open the tooltip', () => {
     mockCanHover(false);
 

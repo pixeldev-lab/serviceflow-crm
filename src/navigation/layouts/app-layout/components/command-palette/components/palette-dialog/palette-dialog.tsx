@@ -1,5 +1,5 @@
 import { SearchOutlined } from '@ant-design/icons';
-import { SEARCH_MIN_LENGTH } from '@shared/constants';
+import { SEARCH_MAX_LENGTH, SEARCH_MIN_LENGTH } from '@shared/constants';
 import { Input, Modal } from 'antd';
 import {
   type ChangeEvent,
@@ -169,6 +169,7 @@ export const PaletteDialog = (props: PaletteDialogPropsInterface) => {
         allowClear
         prefix={<SearchOutlined aria-hidden="true" />}
         placeholder="Search clients, jobs, invoices…"
+        maxLength={SEARCH_MAX_LENGTH}
         value={text}
         onChange={handleChange}
         onKeyDown={handleKeyDown}

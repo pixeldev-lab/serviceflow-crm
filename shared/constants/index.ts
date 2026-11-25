@@ -15,7 +15,7 @@ export {
 export { JOB_STATUSES } from './job-status.ts';
 export { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from './pagination.ts';
 export { PAID_RECENTLY_DAYS } from './paid-recently-days.ts';
-export { SEARCH_GROUP_LIMIT, SEARCH_MIN_LENGTH } from './search.ts';
+export { SEARCH_GROUP_LIMIT, SEARCH_MAX_LENGTH, SEARCH_MIN_LENGTH } from './search.ts';
 export { SERVICE_CATEGORIES } from './service-category.ts';
 export { SORT_ORDERS } from './sort-order.ts';
 export { WORKSPACE_ID_HEADER, WORKSPACE_TTL_HOURS } from './workspace.ts';
