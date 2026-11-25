@@ -14,6 +14,7 @@ import {
   createClientProperty,
   createJobListItem,
   createScheduleConflict,
+  mockCanHover,
   renderPage,
   scheduleOverlapResponse,
   SERVICES,
@@ -401,6 +402,28 @@ describe('JobFormPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Job details' })).toBeInTheDocument();
     expect(api.find('POST', '/api/jobs')[0]?.body).toMatchObject({ crewId: null });
+  });
+
+  it('explains the crew in the tooltip of the label, not under the field', async () => {
+    mockCanHover(false);
+    const { user } = renderJobForm('/jobs/new');
+    const help = await screen.findByRole('button', {
+      name: 'Jobs with a crew are scheduled right away.',
+    });
+
+    expect(
+      screen.queryByText('Jobs with a crew are scheduled right away.'),
+    ).not.toBeInTheDocument();
+
+    // On a touch screen a tap opens it, and the label does not open the list.
+    await user.click(help);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Jobs with a crew are scheduled right away.',
+    );
+    expect(screen.getByRole('combobox', { name: 'Crew' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 
   it('keeps Unassigned chosen when it comes from the Unassigned row of the schedule', async () => {

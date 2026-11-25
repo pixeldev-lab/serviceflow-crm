@@ -13,7 +13,7 @@ import {
   useServicesQuery,
   useTeamQuery,
 } from '@/api';
-import { SegmentedField } from '@/components';
+import { HelpTooltip, SegmentedField } from '@/components';
 import { PICKER_FIELD_PROPS } from '@/constants';
 import {
   focusElementIfLost,
@@ -270,19 +270,28 @@ export const JobFormContent = (props: JobFormContentPropsInterface) => {
             <DurationField savedItems={details?.job.lineItems} />
             <Form.Item
               name="crewId"
-              label="Crew"
+              // Inside the label the icon stays next to its text; the select is named "Crew" alone.
+              label={
+                needsCrew ? (
+                  'Crew'
+                ) : (
+                  <span className={styles.label}>
+                    Crew <HelpTooltip text="Jobs with a crew are scheduled right away." />
+                  </span>
+                )
+              }
               rules={[needsCrew ? CREW_REQUIRED_RULE : CREW_CHOICE_RULE]}
               required
               getValueProps={(value?: string | null) => ({
                 value: value === null ? NO_CREW_VALUE : value,
               })}
               normalize={(value: string) => (value === NO_CREW_VALUE ? null : value)}
-              extra={needsCrew ? undefined : 'Jobs with a crew are scheduled right away.'}
             >
               <Select
                 options={crewOptions}
                 loading={teamQuery.isPending}
                 placeholder="Choose a crew"
+                aria-label="Crew"
               />
             </Form.Item>
           </div>

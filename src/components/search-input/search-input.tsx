@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { useCanHover, useDebouncedValue } from '@/hooks';
 
-import { SearchHelp } from './components';
+import { HelpTooltip } from '../help-tooltip';
 import type { SearchInputPropsInterface } from './types';
 
 /** Search box that keeps typing local and reports the value after a short pause. */
@@ -44,7 +44,7 @@ export const SearchInput = (props: SearchInputPropsInterface) => {
       onChange={handleChange}
       placeholder="Search"
       prefix={<SearchOutlined aria-hidden="true" />}
-      suffix={isHelpShown && description && <SearchHelp description={description} />}
+      suffix={isHelpShown && description && <HelpTooltip text={description} />}
       allowClear={Boolean(draft)}
       aria-label={label}
     />

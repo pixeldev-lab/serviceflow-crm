@@ -13,6 +13,7 @@ export { FilterSheet } from './filter-sheet';
 export { FiltersButton } from './filters-button';
 export { FormSkeleton } from './form-skeleton';
 export { HoverTooltip } from './hover-tooltip';
+export { HelpTooltip } from './help-tooltip';
 export { Illustration } from './illustration';
 export { InfiniteScrollFooter } from './infinite-scroll-footer';
 export { InvoiceStatusTag } from './invoice-status-tag';
