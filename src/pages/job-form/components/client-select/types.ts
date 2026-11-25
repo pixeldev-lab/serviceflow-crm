@@ -12,6 +12,7 @@ export interface ClientSelectPropsInterface {
   'aria-describedby'?: string;
   /** Name of the chosen client, shown before search results load. */
   selectedName?: string;
+  selectedCity?: string;
   /** "New client" row: opens the dialog with the search text as the name. */
   onNewClient: NewClientRequestHandlerType;
 }
@@ -27,4 +28,5 @@ export interface ClientOptionInterface {
 export interface SelectedClientInterface {
   id?: string;
   name?: string;
+  city?: string;
 }

@@ -42,6 +42,7 @@ export const ClientPropertyFields = (props: ClientPropertyFieldsPropsInterface) 
       <Form.Item name="clientId" label="Client" rules={JOB_RULES.clientId} required>
         <ClientSelect
           selectedName={selectedName}
+          selectedCity={properties[0]?.city}
           onChange={handleClientChange}
           onNewClient={onNewClient}
         />

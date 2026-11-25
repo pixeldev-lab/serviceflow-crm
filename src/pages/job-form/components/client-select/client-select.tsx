@@ -13,7 +13,7 @@ import type { ClientOptionInterface, ClientSelectPropsInterface } from './types'
 
 /** Client search; a finished search ends with a row that creates the client instead. */
 export const ClientSelect = (props: ClientSelectPropsInterface) => {
-  const { value, onChange, selectedName, onNewClient, ...fieldProps } = props;
+  const { value, onChange, selectedName, selectedCity, onNewClient, ...fieldProps } = props;
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search);
   const term = search.trim();
@@ -28,7 +28,7 @@ export const ClientSelect = (props: ClientSelectPropsInterface) => {
 
   const getOptions = (): ClientOptionInterface[] => {
     if (!term) {
-      return toClientOptions(clients, { id: value, name: selectedName });
+      return toClientOptions(clients, { id: value, name: selectedName, city: selectedCity });
     }
 
     const options = toClientOptions(clients, {});
@@ -80,7 +80,7 @@ export const ClientSelect = (props: ClientSelectPropsInterface) => {
           </span>
         ) : (
           <span className={styles.option}>
-            <span>{option.label}</span>
+            <span className={styles.name}>{option.label}</span>
             {option.data.description && (
               <span className={styles.description}>{option.data.description}</span>
             )}

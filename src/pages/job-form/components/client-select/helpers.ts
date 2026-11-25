@@ -15,7 +15,11 @@ export const toClientOptions = (
 
   // Keep the chosen client in the list even when the search no longer returns it.
   if (selected.id && selected.name && !options.some((option) => option.value === selected.id)) {
-    options.unshift({ value: selected.id, label: selected.name, description: '' });
+    options.unshift({
+      value: selected.id,
+      label: selected.name,
+      description: selected.city ?? '',
+    });
   }
 
   return options;

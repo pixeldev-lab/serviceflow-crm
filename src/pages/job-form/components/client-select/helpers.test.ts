@@ -10,11 +10,13 @@ const CLIENTS = [
 
 describe('toClientOptions', () => {
   it('keeps the chosen client first when the page does not include it', () => {
-    expect(toClientOptions(CLIENTS, { id: 'cli_9', name: 'Zoe Park' })[0]).toEqual({
-      value: 'cli_9',
-      label: 'Zoe Park',
-      description: '',
-    });
+    expect(toClientOptions(CLIENTS, { id: 'cli_9', name: 'Zoe Park', city: 'Leander' })[0]).toEqual(
+      {
+        value: 'cli_9',
+        label: 'Zoe Park',
+        description: 'Leander',
+      },
+    );
     expect(toClientOptions(CLIENTS, { id: 'cli_1', name: 'Aaron Brennan' })).toHaveLength(2);
   });
 });
