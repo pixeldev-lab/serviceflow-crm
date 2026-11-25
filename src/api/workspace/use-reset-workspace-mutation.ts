@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { WorkspaceInterface } from '@shared/types';
 
-import { applyWorkspaceReset } from './helpers';
+import { applyWorkspaceReset, findAppliedReset } from './helpers';
+import { workspaceQueryKeys } from './query-keys';
 import { resetWorkspace } from './workspace-api';
 import { workspaceChannel } from './workspace-channel';
 
@@ -9,7 +11,15 @@ export const useResetWorkspaceMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: resetWorkspace,
+    mutationFn: async () => {
+      const known = queryClient.getQueryData<WorkspaceInterface>(workspaceQueryKeys.all);
+
+      try {
+        return await resetWorkspace();
+      } catch (error) {
+        return findAppliedReset(queryClient, known, error);
+      }
+    },
     onSuccess: async (workspace) => {
       workspaceChannel.announce(workspace);
       await applyWorkspaceReset(queryClient, workspace);
