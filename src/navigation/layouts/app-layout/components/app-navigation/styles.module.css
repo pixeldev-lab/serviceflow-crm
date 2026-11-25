@@ -124,6 +124,13 @@
     color 0.3s !important;
 }
 
+/* The link is the faded label, so its ring would be invisible: the whole item gets it. */
+.sidebar.collapsed :global(.ant-menu-item):has(a:focus-visible) {
+  outline: 3px solid #f5f1ea;
+  /* The next item is 4px away and would cover a wider ring. */
+  outline-offset: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sidebar {
     --sidebar-motion: 0s;
