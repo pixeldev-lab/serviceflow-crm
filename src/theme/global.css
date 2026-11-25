@@ -172,7 +172,8 @@ svg {
 
   /* Reaches the dialog's side edges (24px of antd's padding), so the scrollbar does not cover
      fields. A line marks the edge behind which there is more; at the end of the content a cover
-     that scrolls with it hides the line. */
+     that scrolls with it hides the line. The line is 1px inside the 3px cover: with the edge on a
+     fraction of a pixel they round apart, and a line at the very edge showed beside its cover. */
   body .ant-modal .ant-modal-body,
   body .ant-modal-confirm .ant-modal-confirm-body {
     min-height: 0;
@@ -181,10 +182,10 @@ svg {
     overflow-y: auto;
     overscroll-behavior: contain;
     background:
-      linear-gradient(var(--sf-color-bg-elevated) 0 0) top / 100% 2px no-repeat local,
-      linear-gradient(var(--sf-color-bg-elevated) 0 0) bottom / 100% 2px no-repeat local,
-      linear-gradient(var(--sf-color-border) 0 0) top / 100% 1px no-repeat scroll,
-      linear-gradient(var(--sf-color-border) 0 0) bottom / 100% 1px no-repeat scroll;
+      linear-gradient(var(--sf-color-bg-elevated) 0 0) top / 100% 3px no-repeat local,
+      linear-gradient(var(--sf-color-bg-elevated) 0 0) bottom / 100% 3px no-repeat local,
+      linear-gradient(var(--sf-color-border) 0 0) left 0 top 1px / 100% 1px no-repeat scroll,
+      linear-gradient(var(--sf-color-border) 0 0) left 0 bottom 1px / 100% 1px no-repeat scroll;
   }
 
   /* Confirms keep their buttons inside the body: there the text scrolls. */

@@ -16,6 +16,11 @@
   min-height: 0;
 }
 
+/* Only the results scroll, so the body has no edges to mark. */
+.palette:global(.ant-modal) .body:global(.ant-modal-body) {
+  background: none;
+}
+
 .search-bar {
   padding: 12px;
 }
