@@ -1,7 +1,9 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { COUNT_DURATION_MS, REDUCED_MOTION_QUERY } from './constants';
+import { mockReducedMotion } from '@/testing';
+
+import { COUNT_DURATION_MS } from './constants';
 import { CountingNumber } from './counting-number';
 
 const getDigits = (container: HTMLElement) =>
@@ -43,12 +45,7 @@ describe('CountingNumber', () => {
   });
 
   it('shows the new value at once with reduced motion', () => {
-    const mediaQueryList = window.matchMedia('');
-    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-      ...mediaQueryList,
-      media: query,
-      matches: query === REDUCED_MOTION_QUERY,
-    }));
+    mockReducedMotion();
     const { container, rerender } = render(<CountingNumber value={180} />);
 
     rerender(<CountingNumber value={54} />);

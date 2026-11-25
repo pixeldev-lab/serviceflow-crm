@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { prefersReducedMotion } from '@/helpers';
+
 import { COUNT_DURATION_MS } from './constants';
-import { getCountAt, prefersReducedMotion } from './helpers';
+import { getCountAt } from './helpers';
 import type { CountingNumberPropsInterface } from './types';
 
 /** A number that quickly counts from the one on screen to its new value. */

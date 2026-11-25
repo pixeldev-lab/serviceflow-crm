@@ -13,6 +13,7 @@ export {
   TEAM,
 } from './fixtures';
 export { mockCanHover } from './mock-can-hover';
+export { mockReducedMotion } from './mock-reduced-motion';
 export { renderPage } from './render-page';
 export { apiErrorResponse, scheduleOverlapResponse, stubApi } from './stub-api';
 export type { ApiStubRequestInterface, ApiStubRoutesType } from './stub-api';

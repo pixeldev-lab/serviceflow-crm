@@ -1,4 +1,4 @@
-import { COUNT_DURATION_MS, REDUCED_MOTION_QUERY } from './constants';
+import { COUNT_DURATION_MS } from './constants';
 
 /** The number to show after `elapsed` ms: fast at first, slower towards the end. */
 export const getCountAt = (from: number, to: number, elapsed: number): number => {
@@ -6,5 +6,3 @@ export const getCountAt = (from: number, to: number, elapsed: number): number =>
 
   return Math.round(from + (to - from) * (1 - (1 - progress) ** 3));
 };
-
-export const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION_QUERY).matches;
