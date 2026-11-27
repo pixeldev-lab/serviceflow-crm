@@ -10,6 +10,7 @@ import {
   type ApiStubRoutesType,
   createJobListItem,
   createTestQueryClient,
+  mockCanHover,
   renderPage,
   stubApi,
   TEAM,
@@ -400,6 +401,7 @@ describe('JobsListPage toolbar on a short line', () => {
   });
 
   it('keeps only the invoice filter behind the button in a wide line', async () => {
+    mockCanHover(true);
     setToolbarWidth(1183);
     const { user, router } = renderJobs('/jobs');
 
@@ -414,6 +416,16 @@ describe('JobsListPage toolbar on a short line', () => {
     await user.click(within(panel).getByText('Not invoiced'));
     expect(router.state.location.search).toBe('?invoice=none');
     expect(screen.getByRole('button', { name: 'Filters (1 active)' })).toBeInTheDocument();
+  });
+
+  it('keeps room for the wider date range of touch screens', async () => {
+    mockCanHover(false);
+    setToolbarWidth(1183);
+    renderJobs('/jobs');
+
+    expect(await screen.findByRole('combobox', { name: 'Crew' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Priority' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Scheduled date range')).not.toBeInTheDocument();
   });
 
   it('keeps the priority behind the button until all four filters fit', async () => {

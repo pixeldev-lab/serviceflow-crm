@@ -4,8 +4,9 @@ import type { Dayjs } from 'dayjs';
 import { useRef, useState } from 'react';
 
 import { FiltersButton, FilterSheet, MultiSelectFilter, SearchInput } from '@/components';
+import { TOUCH_DATE_RANGE_EXTRA_WIDTH } from '@/constants';
 import { fromDateValue, getInlineFilterCount, toDateValue } from '@/helpers';
-import { useElementWidth } from '@/hooks';
+import { useCanHover, useElementWidth } from '@/hooks';
 
 import {
   BOARD_FILTERS,
@@ -34,11 +35,13 @@ export const JobsToolbar = (props: JobsToolbarPropsInterface) => {
   } = props;
   const toolbarRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(toolbarRef);
+  const canHover = useCanHover();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const filters = isStatusHidden ? BOARD_FILTERS : LIST_FILTERS;
   const inlineCount = getInlineFilterCount(
     width,
     isStatusHidden ? BOARD_FILTER_STEPS : LIST_FILTER_STEPS,
+    canHover ? 0 : TOUCH_DATE_RANGE_EXTRA_WIDTH,
   );
   const inlineFilters = filters.slice(0, inlineCount);
   const panelFilters = filters.slice(inlineCount);

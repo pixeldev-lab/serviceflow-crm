@@ -233,10 +233,10 @@ svg {
   inset: -6px;
 }
 
-/* iPhone Safari zooms the page into a focused field with text under 16px, so phones get 16px text
-   in fields of the same 36px height (22px lines). Big iPhones in landscape have the tablet layout:
-   they are told from tablets by the height. The `body` prefix beats antd's own rules. */
-@media (max-width: 767px), (max-width: 991px) and (max-height: 500px) and (pointer: coarse) {
+/* Safari on iPhone and iPad zooms the page into a focused field with text under 16px, so phones
+   and touch screens (tablets in both orientations, phones in landscape) get 16px text in fields of
+   the same 36px height (22px lines). The `body` prefix beats antd's own rules. */
+@media (max-width: 767px), (hover: none) {
   body .ant-input,
   body .ant-input-affix-wrapper,
   body .ant-picker .ant-picker-input > input {

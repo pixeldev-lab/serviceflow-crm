@@ -68,3 +68,22 @@ test('a touch tablet turned to a desktop width keeps the panel without ×', asyn
   await expect(panel.getByRole('button', { name: /^Show results/ })).toBeInViewport({ ratio: 1 });
   await expect(panel.getByRole('button', { name: 'Close' })).toHaveCount(0);
 });
+
+test('tablet fields have text Safari does not zoom into, dates in full', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await openApp(page, '/invoices?status=paid&paidFrom=2026-11-02&paidTo=2026-11-27');
+
+  const dates = page.getByRole('main').locator('.ant-picker-range input');
+
+  await expect(dates).toHaveCount(2);
+
+  for (const field of await dates.all()) {
+    await expect(field).toHaveCSS('font-size', '16px');
+    expect(await field.evaluate((input) => input.scrollWidth <= input.clientWidth)).toBe(true);
+  }
+
+  await expect(page.getByRole('textbox', { name: 'Search invoices' })).toHaveCSS(
+    'font-size',
+    '16px',
+  );
+});

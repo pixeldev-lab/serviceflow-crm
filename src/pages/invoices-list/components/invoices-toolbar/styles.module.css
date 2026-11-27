@@ -30,3 +30,11 @@
 .clear[data-hidden] {
   visibility: hidden;
 }
+
+/* Touch screens: 16px field text (global.css) needs more room for both dates
+   (`TOUCH_DATE_RANGE_EXTRA_WIDTH`). */
+@media (hover: none) {
+  .dates {
+    width: 284px;
+  }
+}

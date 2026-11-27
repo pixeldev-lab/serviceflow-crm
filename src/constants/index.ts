@@ -8,3 +8,4 @@ export { JOB_STATUS_LABELS } from './job-status-labels';
 export { PAYMENT_TERMS_OPTIONS } from './payment-terms-options';
 export { PICKER_FIELD_PROPS } from './picker-field-props';
 export { SERVICE_CATEGORY_LABELS } from './service-category-labels';
+export { TOUCH_DATE_RANGE_EXTRA_WIDTH } from './touch-date-range-extra-width';

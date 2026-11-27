@@ -4,8 +4,9 @@ import type { Dayjs } from 'dayjs';
 import { useRef, useState } from 'react';
 
 import { FiltersButton, FilterSheet, MultiSelectFilter, SearchInput } from '@/components';
+import { TOUCH_DATE_RANGE_EXTRA_WIDTH } from '@/constants';
 import { fromDateValue, getInlineFilterCount, toDateValue } from '@/helpers';
-import { useElementWidth } from '@/hooks';
+import { useCanHover, useElementWidth } from '@/hooks';
 
 import { NO_PAID_DATES, SEARCH_DESCRIPTION, STATUS_OPTIONS } from '../../constants';
 import { toPaidDatesPatch, toStatusPatch } from '../../helpers';
@@ -19,8 +20,10 @@ export const InvoicesToolbar = (props: InvoicesToolbarPropsInterface) => {
     props;
   const toolbarRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(toolbarRef);
+  const canHover = useCanHover();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
-  const areDatesInline = getInlineFilterCount(width, FILTER_STEPS) > 1;
+  const areDatesInline =
+    getInlineFilterCount(width, FILTER_STEPS, canHover ? 0 : TOUCH_DATE_RANGE_EXTRA_WIDTH) > 1;
   const hasDates = Boolean(params.paidFrom ?? params.paidTo);
 
   // The toolbar became wide enough for everything (a turned tablet).
