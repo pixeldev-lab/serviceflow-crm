@@ -23,4 +23,11 @@ describe('countActiveFilters', () => {
       countActiveFilters(jobsListQuerySchema.parse({ dateFrom: '2026-11-01' }), ['dates']),
     ).toBe(1);
   });
+
+  it('counts the invoice filter as one', () => {
+    const params = jobsListQuerySchema.parse({ invoice: 'none' });
+
+    expect(countActiveFilters(params, ['dates', 'invoice'])).toBe(1);
+    expect(countActiveFilters(PARAMS, ['invoice'])).toBe(0);
+  });
 });

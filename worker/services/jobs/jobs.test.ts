@@ -3,7 +3,7 @@ import type { JobStatusType } from '@shared/types';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createSqliteD1 } from '../../testing';
-import { bulkUpdateJobs, createJob, exportJobsCsv, moveJob, updateJob } from './jobs';
+import { bulkUpdateJobs, createJob, exportJobsCsv, listJobs, moveJob, updateJob } from './jobs';
 import type {
   CatalogServiceRowInterface,
   CrewDayJobRowInterface,
@@ -177,7 +177,7 @@ const createBulkDb = (jobs: BulkJobInterface[]) => {
       .all()
       .map((row) => (row as { crew_id: string | null }).crew_id);
 
-  return { db: d1.db, getCrewIds };
+  return { db: d1.db, sqlite: d1.sqlite, getCrewIds };
 };
 
 const assignOak = (db: D1Database, numbers: number[], allowOverlap?: boolean) =>
@@ -561,6 +561,58 @@ describe('exportJobsCsv', () => {
       'Job #,Title,Client,Client type,Property,City,Date,Start,Duration (min),Crew,Status,Priority,Total before tax (USD)',
       '1001,"Spring clean-up, front beds",Aaron Brennan,Residential,Home,Austin,2026-11-20,08:00,60,Oak crew,In progress,Medium,65.00',
       '',
+    ]);
+  });
+});
+
+describe('listJobs: invoice filter', () => {
+  const addInvoice = (
+    sqlite: ReturnType<typeof createSqliteD1>['sqlite'],
+    workspaceId: string,
+    jobId: string,
+    status: string,
+  ) => {
+    sqlite
+      .prepare(
+        `INSERT INTO invoices (workspace_id, id, number, job_id, client_id, issue_date, due_date,
+           line_items, subtotal_cents, tax_cents, total_cents, status, paid_at, created_at)
+         VALUES (?1, ?2, ?2, ?3, 'cli', '2026-11-20', '2026-12-04', '[]', 0, 0, 0, ?4, NULL,
+           '2026-11-20')`,
+      )
+      .run(workspaceId, `inv_${jobId}`, jobId, status);
+  };
+
+  const listNumbers = async (db: D1Database, query: Record<string, string>) =>
+    (await listJobs(db, 'ws_1', jobsListQuerySchema.parse(query))).items.map((job) => job.number);
+
+  it('finds completed jobs without an invoice, a draft counting as one, in this workspace', async () => {
+    const { db, sqlite } = createBulkDb([
+      { number: 1, crewId: 'crew_oak', startTime: '08:00', status: 'completed' },
+      { number: 2, crewId: 'crew_oak', startTime: '09:00', status: 'completed' },
+      { number: 3, crewId: 'crew_oak', startTime: '10:00', status: 'completed' },
+      { number: 4, crewId: 'crew_oak', startTime: '11:00', status: 'scheduled' },
+      {
+        number: 3,
+        crewId: 'crew_oak',
+        startTime: '10:00',
+        status: 'completed',
+        workspaceId: 'ws_2',
+      },
+    ]);
+    addInvoice(sqlite, 'ws_1', 'job_1', 'paid');
+    addInvoice(sqlite, 'ws_1', 'job_2', 'draft');
+    // The same job id in another workspace has an invoice; job #3 here still has none.
+    addInvoice(sqlite, 'ws_2', 'job_3', 'paid');
+
+    expect(await listNumbers(db, { status: 'completed', invoice: 'none' })).toEqual([3]);
+    expect(
+      await listNumbers(db, { invoice: 'invoiced', sortBy: 'number', sortOrder: 'asc' }),
+    ).toEqual([1, 2]);
+    expect(await listNumbers(db, { invoice: 'none', sortBy: 'number', sortOrder: 'asc' })).toEqual([
+      3, 4,
+    ]);
+    expect(await listNumbers(db, { invoice: 'paid', sortBy: 'number', sortOrder: 'asc' })).toEqual([
+      1, 2, 3, 4,
     ]);
   });
 });

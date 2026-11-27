@@ -14,9 +14,16 @@ describe('jobsListQuerySchema', () => {
       crewId: [],
       dateFrom: undefined,
       dateTo: undefined,
+      invoice: undefined,
       sortBy: 'openFirst',
       sortOrder: 'desc',
     });
+  });
+
+  it('keeps a known invoice filter and drops anything else', () => {
+    expect(jobsListQuerySchema.parse({ invoice: 'none' }).invoice).toBe('none');
+    expect(jobsListQuerySchema.parse({ invoice: 'invoiced' }).invoice).toBe('invoiced');
+    expect(jobsListQuerySchema.parse({ invoice: 'paid' }).invoice).toBeUndefined();
   });
 
   it('parses comma-separated filters and numbers from the URL', () => {

@@ -26,6 +26,7 @@ export type {
   ActivityTypeType,
   ClientTypeType,
   InvoiceStatusType,
+  JobInvoiceFilterType,
   JobPhotoGroupType,
   JobPriorityType,
   JobStatusType,

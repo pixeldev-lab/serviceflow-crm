@@ -2,7 +2,12 @@ import { JOB_PRIORITIES, JOB_STATUSES } from '@shared/constants';
 
 import { JOB_PRIORITY_LABELS, JOB_STATUS_LABELS } from '@/constants';
 
-import type { DatePresetInterface, JobsFilterKeyType, JobsSortOptionInterface } from './types';
+import type {
+  DatePresetInterface,
+  JobInvoiceOptionInterface,
+  JobsFilterKeyType,
+  JobsSortOptionInterface,
+} from './types';
 
 /** The board (and its drag library) loads only when it is opened. */
 export const JOBS_BOARD_LOADER = () => import('./components/jobs-board');
@@ -22,6 +27,11 @@ export const PRIORITY_OPTIONS = JOB_PRIORITIES.map((priority) => ({
   value: priority,
   label: JOB_PRIORITY_LABELS[priority],
 }));
+
+export const INVOICE_OPTIONS: JobInvoiceOptionInterface[] = [
+  { value: 'none', label: 'Not invoiced' },
+  { value: 'invoiced', label: 'Invoiced' },
+];
 
 /** "All" for the mobile status chip row. */
 export const ALL_STATUSES_KEY = 'all';
@@ -51,10 +61,13 @@ export const DATE_PRESETS: DatePresetInterface[] = [
 /** Fixed columns take ~785px (with the checkbox); the job title gets at least ~200px. */
 export const TABLE_MIN_WIDTH = 910;
 
-/** Most used first: the last ones go to the panel when the line is too short. */
-export const LIST_FILTERS: JobsFilterKeyType[] = ['status', 'crew', 'priority', 'dates'];
+/**
+ * Most used first: the last ones go to the panel when the line is too short. The invoice filter is
+ * never on the line (see LIST_FILTER_STEPS).
+ */
+export const LIST_FILTERS: JobsFilterKeyType[] = ['status', 'crew', 'priority', 'dates', 'invoice'];
 
-/** The board columns are the statuses. */
+/** The board columns are the statuses; whether a job has an invoice only matters once it is done. */
 export const BOARD_FILTERS: JobsFilterKeyType[] = ['crew', 'priority', 'dates'];
 
 /** Must match the fields the API searches. */

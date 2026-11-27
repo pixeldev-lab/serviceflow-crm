@@ -3,6 +3,7 @@ import type {
   CLIENT_TYPES,
   INVOICE_DISPLAY_STATUSES,
   INVOICE_STATUSES,
+  JOB_INVOICE_FILTERS,
   JOB_PHOTO_GROUPS,
   JOB_PRIORITIES,
   JOB_STATUSES,
@@ -13,6 +14,7 @@ import type {
 export type JobStatusType = (typeof JOB_STATUSES)[number];
 export type JobPhotoGroupType = (typeof JOB_PHOTO_GROUPS)[number];
 export type JobPriorityType = (typeof JOB_PRIORITIES)[number];
+export type JobInvoiceFilterType = (typeof JOB_INVOICE_FILTERS)[number];
 export type StoredInvoiceStatusType = (typeof INVOICE_STATUSES)[number];
 export type InvoiceStatusType = (typeof INVOICE_DISPLAY_STATUSES)[number];
 export type ClientTypeType = (typeof CLIENT_TYPES)[number];

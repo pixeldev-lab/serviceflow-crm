@@ -380,12 +380,35 @@ describe('JobsListPage toolbar on a short line', () => {
     expect(within(panel).getByRole('button', { name: 'Show results' })).toBeInTheDocument();
   });
 
-  it('shows every filter in a wide line', async () => {
-    setToolbarWidth(1080);
-    renderJobs('/jobs');
+  it('keeps only the invoice filter behind the button in a wide line', async () => {
+    setToolbarWidth(1183);
+    const { user, router } = renderJobs('/jobs');
 
     expect(await screen.findByRole('combobox', { name: 'Priority' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText('Scheduled date range').length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const panel = await screen.findByRole('dialog');
+
+    expect(within(panel).getByRole('group', { name: 'Invoice' })).toBeInTheDocument();
+    expect(within(panel).queryByRole('group', { name: 'Date' })).not.toBeInTheDocument();
+
+    await user.click(within(panel).getByText('Not invoiced'));
+    expect(router.state.location.search).toBe('?invoice=none');
+    expect(screen.getByRole('button', { name: 'Filters (1 active)' })).toBeInTheDocument();
+  });
+
+  it('keeps the priority behind the button until all four filters fit', async () => {
+    setToolbarWidth(1182);
+    const { user } = renderJobs('/jobs?invoice=invoiced');
+
+    expect(await screen.findByRole('combobox', { name: 'Crew' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Priority' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Filters (1 active)' }));
+    const panel = await screen.findByRole('dialog');
+
+    expect(within(panel).getByRole('group', { name: 'Priority' })).toBeInTheDocument();
+    expect(within(panel).getByRole('group', { name: 'Date' })).toBeInTheDocument();
+    expect(within(panel).getByRole('group', { name: 'Invoice' })).toBeInTheDocument();
   });
 });
 

@@ -9,5 +9,6 @@ describe('getResetPatch', () => {
       dateFrom: undefined,
       dateTo: undefined,
     });
+    expect(getResetPatch(['invoice'])).toEqual({ invoice: undefined });
   });
 });

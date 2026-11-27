@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { JOB_PRIORITIES, JOB_STATUSES } from '../constants/index.ts';
+import { JOB_INVOICE_FILTERS, JOB_PRIORITIES, JOB_STATUSES } from '../constants/index.ts';
 import {
   csvIdsSchema,
   csvListSchema,
@@ -30,6 +30,7 @@ export const jobsListQuerySchema = paginationQuerySchema.extend({
   crewId: csvIdsSchema,
   dateFrom: dateSchema,
   dateTo: dateSchema,
+  invoice: z.enum(JOB_INVOICE_FILTERS).optional().catch(undefined),
   /** `openFirst` (open jobs by date, then the latest finished ones) has no direction. */
   sortBy: z.enum(JOBS_SORT_FIELDS).catch('openFirst'),
   sortOrder: sortOrderSchema('desc'),

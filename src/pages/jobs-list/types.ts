@@ -1,5 +1,5 @@
 import type { JobsListQueryType } from '@shared/schemas';
-import type { TeamInterface } from '@shared/types';
+import type { JobInvoiceFilterType, TeamInterface } from '@shared/types';
 
 import type { useJobsBoardQuery } from '@/api';
 import type { SetListParamsType } from '@/hooks';
@@ -7,7 +7,12 @@ import type { SetListParamsType } from '@/hooks';
 export type JobsViewType = 'list' | 'board';
 
 /** Toolbar filters besides the search. */
-export type JobsFilterKeyType = 'status' | 'crew' | 'priority' | 'dates';
+export type JobsFilterKeyType = 'status' | 'crew' | 'priority' | 'dates' | 'invoice';
+
+export interface JobInvoiceOptionInterface {
+  value: JobInvoiceFilterType;
+  label: string;
+}
 
 export interface JobsFiltersPropsInterface {
   params: JobsListQueryType;

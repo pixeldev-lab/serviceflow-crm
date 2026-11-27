@@ -1,11 +1,11 @@
-import type { JobPriorityType, JobStatusType } from '@shared/types';
+import type { JobInvoiceFilterType, JobPriorityType, JobStatusType } from '@shared/types';
 import { DatePicker } from 'antd';
 import type { Dayjs } from 'dayjs';
 
 import { FilterChips, FilterField } from '@/components';
 import { fromDateValue, toDateValue } from '@/helpers';
 
-import { DATE_PRESETS, PRIORITY_OPTIONS, STATUS_OPTIONS } from '../../constants';
+import { DATE_PRESETS, INVOICE_OPTIONS, PRIORITY_OPTIONS, STATUS_OPTIONS } from '../../constants';
 import { getActivePreset, getCrewOptions, toPresetRange } from '../../helpers';
 import type { JobsFilterFieldsPropsInterface } from './types';
 
@@ -36,6 +36,10 @@ export const JobsFilterFields = (props: JobsFilterFieldsPropsInterface) => {
     setParams(preset ? toPresetRange(preset) : { dateFrom: undefined, dateTo: undefined }, {
       replace: true,
     });
+  };
+
+  const handleInvoiceChange = (invoice: JobInvoiceFilterType | null) => {
+    setParams({ invoice: invoice ?? undefined }, { replace: true });
   };
 
   const handleDatesChange = (dates: [Dayjs | null, Dayjs | null] | null) => {
@@ -93,6 +97,15 @@ export const JobsFilterFields = (props: JobsFilterFieldsPropsInterface) => {
               aria-label="Scheduled date range"
             />
           )}
+        </FilterField>
+      )}
+      {filters.includes('invoice') && (
+        <FilterField label="Invoice">
+          <FilterChips<JobInvoiceFilterType>
+            options={INVOICE_OPTIONS}
+            value={params.invoice ?? null}
+            onChange={handleInvoiceChange}
+          />
         </FilterField>
       )}
     </>

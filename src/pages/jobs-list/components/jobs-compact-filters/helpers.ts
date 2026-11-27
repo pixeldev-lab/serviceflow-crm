@@ -7,7 +7,7 @@ import { formatDateRange } from '@/helpers';
 import type { SetListParamsType } from '@/hooks';
 
 import { SORT_OPTIONS } from '../../constants';
-import { getCrewLabel } from '../../helpers';
+import { getCrewLabel, getInvoiceLabel } from '../../helpers';
 import type { JobsFilterKeyType } from '../../types';
 
 /** Null when the list is sorted by a column that only the table offers. */
@@ -28,6 +28,7 @@ export const getActiveChips = (
 ): ActiveFilterChipInterface[] => {
   const dateLabel = formatDateRange(params.dateFrom, params.dateTo);
   const statuses = filters.includes('status') ? params.status : [];
+  const invoice = filters.includes('invoice') ? params.invoice : undefined;
 
   return [
     ...statuses.map((status) => ({
@@ -58,6 +59,15 @@ export const getActiveChips = (
             label: dateLabel,
             onRemove: () =>
               setParams({ dateFrom: undefined, dateTo: undefined }, { replace: true }),
+          },
+        ]
+      : []),
+    ...(invoice
+      ? [
+          {
+            key: 'invoice',
+            label: getInvoiceLabel(invoice),
+            onRemove: () => setParams({ invoice: undefined }, { replace: true }),
           },
         ]
       : []),

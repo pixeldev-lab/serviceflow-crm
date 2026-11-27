@@ -108,6 +108,11 @@ export const buildJobsWhere = (query: JobsListQueryType): JobsWhereInterface => 
     conditions.push(`j.scheduled_date <= ${addParam(query.dateTo)}`);
   }
 
+  // `inv` is the grouped invoices of JOB_LIST_FROM_SQL.
+  if (query.invoice) {
+    conditions.push(`inv.invoice_id IS ${query.invoice === 'none' ? 'NULL' : 'NOT NULL'}`);
+  }
+
   return { sql: `WHERE ${conditions.join(' AND ')}`, params };
 };
 

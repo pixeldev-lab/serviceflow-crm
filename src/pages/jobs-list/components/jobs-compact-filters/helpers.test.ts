@@ -24,6 +24,21 @@ describe('getSortKey', () => {
   });
 });
 
+describe('getActiveChips: invoice', () => {
+  const params = jobsListQuerySchema.parse({ invoice: 'none' });
+
+  it('shows the invoice filter only where it applies and clears it', () => {
+    const setParams = vi.fn();
+    const chips = getActiveChips(params, setParams, undefined, ['crew', 'invoice']);
+
+    expect(chips.map((chip) => chip.label)).toEqual(['Not invoiced']);
+    expect(getActiveChips(params, setParams, undefined, ['crew'])).toEqual([]);
+
+    chips[0]?.onRemove();
+    expect(setParams).toHaveBeenCalledWith({ invoice: undefined }, { replace: true });
+  });
+});
+
 describe('getActiveChips', () => {
   const params = jobsListQuerySchema.parse({ status: 'new,scheduled', priority: 'high' });
 

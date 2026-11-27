@@ -12,6 +12,7 @@ export const countActiveFilters = (
     crew: params.crewId.length,
     priority: params.priority.length,
     dates: params.dateFrom || params.dateTo ? 1 : 0,
+    invoice: params.invoice ? 1 : 0,
   };
 
   return filters.reduce((total, filter) => total + counts[filter], 0);

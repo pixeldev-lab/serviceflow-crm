@@ -1,11 +1,11 @@
 import { UNASSIGNED_CREW_ID } from '@shared/schemas';
 import type { JobsListQueryType } from '@shared/schemas';
-import type { TeamInterface } from '@shared/types';
+import type { JobInvoiceFilterType, TeamInterface } from '@shared/types';
 import dayjs from 'dayjs';
 
 import type { JobsBoardFiltersType, JobsFiltersType } from '@/api';
 
-import { DATE_PRESETS, UNASSIGNED_LABEL } from './constants';
+import { DATE_PRESETS, INVOICE_OPTIONS, UNASSIGNED_LABEL } from './constants';
 import type {
   DatePresetInterface,
   DateRangeInterface,
@@ -22,6 +22,7 @@ export const toJobsFilters = (params: JobsListQueryType): JobsFiltersType => ({
   crewId: params.crewId,
   dateFrom: params.dateFrom,
   dateTo: params.dateTo,
+  invoice: params.invoice,
   sortBy: params.sortBy,
   sortOrder: params.sortOrder,
 });
@@ -48,6 +49,7 @@ export const getFiltersKey = (params: JobsListQueryType): string =>
     params.crewId,
     params.dateFrom,
     params.dateTo,
+    params.invoice,
   ]);
 
 export const getCrewOptions = (team: TeamInterface | undefined) => [
@@ -79,4 +81,8 @@ export const getResetPatch = (filters: JobsFilterKeyType[]): Partial<JobsListQue
   ...(filters.includes('crew') && { crewId: [] }),
   ...(filters.includes('priority') && { priority: [] }),
   ...(filters.includes('dates') && { dateFrom: undefined, dateTo: undefined }),
+  ...(filters.includes('invoice') && { invoice: undefined }),
 });
+
+export const getInvoiceLabel = (invoice: JobInvoiceFilterType): string =>
+  INVOICE_OPTIONS.find((option) => option.value === invoice)?.label ?? invoice;
