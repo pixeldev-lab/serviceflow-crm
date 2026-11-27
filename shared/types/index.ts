@@ -15,6 +15,7 @@ export type {
 } from './client.ts';
 export type { CompanyProfileInterface } from './company-profile.ts';
 export type {
+  DashboardAttentionInterface,
   DashboardCategoryRevenueInterface,
   DashboardComparisonInterface,
   DashboardInterface,

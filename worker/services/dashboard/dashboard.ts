@@ -52,6 +52,7 @@ export const getDashboard = async (
           dates.previousAverageEnd,
           dates.monthStart,
           dates.monthEnd,
+          dates.today,
         ),
       db.prepare(DASHBOARD_REVENUE_BY_MONTH_SQL).bind(workspaceId, dates.revenuePeriodStart),
       db.prepare(DASHBOARD_REVENUE_BY_CATEGORY_SQL).bind(workspaceId, dates.revenuePeriodStart),
@@ -91,6 +92,20 @@ export const getDashboard = async (
     revenueByCategory: toRevenueByCategory(
       (revenueByCategory?.results ?? []) as DashboardCategoryRowInterface[],
     ),
+    attention: {
+      overdueInvoices: {
+        count: invoiceRow?.overdue_count ?? 0,
+        amountCents: invoiceRow?.overdue_cents ?? 0,
+        oldestDueDate: invoiceRow?.oldest_overdue_due_date ?? null,
+      },
+      pastOpenJobs: { count: jobRow?.past_open_count ?? 0 },
+      unassignedJobs: {
+        count: jobRow?.open_unassigned_count ?? 0,
+        earliestDate: jobRow?.earliest_unassigned_date ?? null,
+      },
+      uninvoicedJobs: { count: jobRow?.uninvoiced_count ?? 0 },
+      draftInvoices: { count: invoiceRow?.draft_count ?? 0 },
+    },
     jobsByStatus: toJobsByStatus(jobRow),
     todayJobs: ((todayJobs?.results ?? []) as JobListRowInterface[]).map(toJobListItem),
     recentActivity: ((recentActivity?.results ?? []) as ActivityRowInterface[]).map(toActivity),

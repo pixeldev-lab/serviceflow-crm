@@ -46,12 +46,42 @@ export interface DashboardJobStatusCountInterface {
   count: number;
 }
 
+export interface DashboardCountInterface {
+  count: number;
+}
+
+export interface DashboardOverdueAttentionInterface {
+  count: number;
+  amountCents: number;
+  /** Due date of the oldest overdue invoice, `YYYY-MM-DD`; null when nothing is overdue. */
+  oldestDueDate: string | null;
+}
+
+export interface DashboardUnassignedAttentionInterface {
+  /** Open jobs without a crew. */
+  count: number;
+  /** Earliest scheduled date among them, `YYYY-MM-DD`; it may be in the past. */
+  earliestDate: string | null;
+}
+
+/** Work that waits for the office, for the "Needs attention" card. */
+export interface DashboardAttentionInterface {
+  overdueInvoices: DashboardOverdueAttentionInterface;
+  /** New, Scheduled or In progress jobs dated before today. */
+  pastOpenJobs: DashboardCountInterface;
+  unassignedJobs: DashboardUnassignedAttentionInterface;
+  /** Completed jobs without an invoice (a draft counts as an invoice). */
+  uninvoicedJobs: DashboardCountInterface;
+  draftInvoices: DashboardCountInterface;
+}
+
 export interface DashboardInterface {
   /** Today in UTC, `YYYY-MM-DD`. */
   today: string;
   /** First day of the revenue period (trend and categories), `YYYY-MM-DD`; it ends today. */
   revenuePeriodStart: string;
   kpis: DashboardKpisInterface;
+  attention: DashboardAttentionInterface;
   /** One entry per month of the revenue period, oldest first, months without payments included. */
   revenueByMonth: DashboardRevenueMonthInterface[];
   /** Every service category, largest first. */

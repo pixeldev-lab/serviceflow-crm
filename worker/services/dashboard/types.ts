@@ -6,11 +6,16 @@ export interface DashboardInvoiceKpisRowInterface {
   previous_revenue_cents: number;
   overdue_cents: number;
   overdue_count: number;
+  oldest_overdue_due_date: string | null;
+  draft_count: number;
 }
 
 export interface DashboardJobKpisRowInterface {
   open_count: number;
   open_unassigned_count: number;
+  earliest_unassigned_date: string | null;
+  past_open_count: number;
+  uninvoiced_count: number;
   average_cents: number;
   completed_count: number;
   previous_average_cents: number;
