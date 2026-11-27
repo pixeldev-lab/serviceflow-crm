@@ -38,13 +38,34 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The note and the buttons become parts of the form, so the buttons can stay on screen. */
   .footer {
-    flex-direction: column;
-    align-items: stretch;
+    display: contents;
   }
 
+  .note {
+    padding-top: 16px;
+    border-top: 1px solid var(--sf-color-border-secondary);
+  }
+
+  /* As the job form's actions: a bar stuck to the bottom of the screen while there are changes,
+     reaching the card's edges. Without changes there is nothing to keep a place for. */
   .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
     width: auto;
+    height: auto;
+    margin: 16px -16px -16px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--sf-color-bg-container);
+    border-top: 1px solid var(--sf-color-border-secondary);
+    /* Inside the card's 1 px border. */
+    border-radius: 0 0 11px 11px;
+  }
+
+  .actions:empty {
+    display: none;
   }
 
   .actions :global(.ant-btn) {
