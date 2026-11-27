@@ -32,5 +32,7 @@ export { useScrollMemory } from './use-scroll-memory';
 export { useSubmitClient } from './use-submit-client';
 export { useThemeMode } from './use-theme-mode';
 export { useToast } from './use-toast';
+export { useTouchScrollLock } from './use-touch-scroll-lock';
 export { useUnsavedChangesGuard } from './use-unsaved-changes-guard';
+export { useVisibleBottomGap } from './use-visible-bottom-gap';
 export { useWorkspaceState } from './use-workspace-state';
