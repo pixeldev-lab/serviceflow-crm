@@ -69,9 +69,11 @@
   color: var(--sf-color-text);
 }
 
-.message:hover {
-  color: var(--sf-color-primary-text);
-  text-decoration: underline;
+@media (hover: hover) {
+  .message:hover {
+    color: var(--sf-color-primary-text);
+    text-decoration: underline;
+  }
 }
 
 .time {

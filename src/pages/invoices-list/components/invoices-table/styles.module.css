@@ -30,9 +30,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.number:hover,
-.client-name:hover {
-  color: var(--sf-color-primary-text);
+@media (hover: hover) {
+  .number:hover,
+  .client-name:hover {
+    color: var(--sf-color-primary-text);
+  }
 }
 
 .secondary {

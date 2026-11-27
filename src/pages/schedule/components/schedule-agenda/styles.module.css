@@ -43,9 +43,14 @@
   transition: border-color 0.2s;
 }
 
-.card:hover,
 .card:focus-within {
   border-color: var(--sf-color-primary-border);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--sf-color-primary-border);
+  }
 }
 
 .top,

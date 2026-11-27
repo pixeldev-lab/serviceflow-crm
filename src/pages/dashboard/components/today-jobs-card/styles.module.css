@@ -21,8 +21,10 @@
   box-shadow: 0 -1px 0 var(--sf-color-border-secondary);
 }
 
-.item:hover {
-  background: var(--sf-color-fill-quaternary);
+@media (hover: hover) {
+  .item:hover {
+    background: var(--sf-color-fill-quaternary);
+  }
 }
 
 .item:has(.title-link:focus-visible) {

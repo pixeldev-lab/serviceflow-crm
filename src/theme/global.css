@@ -310,9 +310,27 @@ svg {
   border-radius: 999px;
 }
 
-.ant-image-preview .ant-image-preview-close:hover,
-.ant-image-preview .ant-image-preview-switch:not(.ant-image-preview-switch-disabled):hover {
-  background-color: rgba(64, 70, 62, 0.95);
+@media (hover: hover) {
+  .ant-image-preview .ant-image-preview-close:hover,
+  .ant-image-preview .ant-image-preview-switch:not(.ant-image-preview-switch-disabled):hover {
+    background-color: rgba(64, 70, 62, 0.95);
+  }
+}
+
+/* Touch screens: a tap leaves the hover state on until the next tap elsewhere, so hovers keep the
+   look at rest. Most of antd follows the touch theme (`toTouchTheme`); these two paint their hover
+   with tokens that are also used at rest. */
+@media (hover: none) {
+  .ant-tag-checkable:not(.ant-tag-checkable-checked, .ant-tag-checkable-disabled):hover {
+    color: var(--sf-color-text);
+    background-color: transparent;
+  }
+
+  .ant-checkbox-wrapper:not(.ant-checkbox-wrapper-disabled):hover
+    .ant-checkbox:not(.ant-checkbox-checked, .ant-checkbox-indeterminate)
+    .ant-checkbox-inner {
+    border-color: var(--sf-color-border);
+  }
 }
 
 /* Print on white in both themes; pages decide which parts to print. */

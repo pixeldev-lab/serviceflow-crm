@@ -26,9 +26,11 @@
   transition: border-color 0.2s;
 }
 
-.card:hover {
-  color: var(--sf-color-text);
-  border-color: var(--sf-color-primary-border);
+@media (hover: hover) {
+  .card:hover {
+    color: var(--sf-color-text);
+    border-color: var(--sf-color-primary-border);
+  }
 }
 
 .card:focus-visible {

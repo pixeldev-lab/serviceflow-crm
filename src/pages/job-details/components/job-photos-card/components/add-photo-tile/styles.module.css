@@ -23,9 +23,11 @@
   aspect-ratio: auto;
 }
 
-.tile:hover {
-  background: var(--sf-color-primary-bg);
-  border-color: var(--sf-color-primary);
+@media (hover: hover) {
+  .tile:hover {
+    background: var(--sf-color-primary-bg);
+    border-color: var(--sf-color-primary);
+  }
 }
 
 .tile:focus-visible {

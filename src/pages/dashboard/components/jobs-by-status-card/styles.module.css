@@ -19,9 +19,11 @@
   transition: background-color 0.15s;
 }
 
-.row:hover {
-  color: var(--sf-color-text);
-  background: var(--sf-color-fill-quaternary);
+@media (hover: hover) {
+  .row:hover {
+    color: var(--sf-color-text);
+    background: var(--sf-color-fill-quaternary);
+  }
 }
 
 .row:focus-visible {

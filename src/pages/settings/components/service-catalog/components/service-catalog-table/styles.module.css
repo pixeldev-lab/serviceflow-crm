@@ -24,8 +24,10 @@
   border-radius: var(--sf-border-radius-sm);
 }
 
-.name-button:hover {
-  color: var(--sf-color-primary-text);
+@media (hover: hover) {
+  .name-button:hover {
+    color: var(--sf-color-primary-text);
+  }
 }
 
 .name-button:focus-visible {

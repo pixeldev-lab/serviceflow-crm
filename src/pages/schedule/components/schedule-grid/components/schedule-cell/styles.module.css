@@ -10,8 +10,10 @@
   transition: background-color 0.2s;
 }
 
-.cell:hover {
-  background: var(--cell-hover-color);
+@media (hover: hover) {
+  .cell:hover {
+    background: var(--cell-hover-color);
+  }
 }
 
 .weekend-cell {
@@ -58,10 +60,16 @@
   opacity: 1;
 }
 
-.add:hover,
 .add:focus-visible {
   color: var(--sf-color-primary-text);
   border-color: var(--sf-color-primary);
+}
+
+@media (hover: hover) {
+  .add:hover {
+    color: var(--sf-color-primary-text);
+    border-color: var(--sf-color-primary);
+  }
 }
 
 .add:focus-visible {

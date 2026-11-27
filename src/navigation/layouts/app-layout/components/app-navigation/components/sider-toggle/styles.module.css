@@ -17,9 +17,11 @@
     color 0.3s;
 }
 
-.toggle:hover {
-  color: #ffffff;
-  background: rgba(245, 241, 234, 0.08);
+@media (hover: hover) {
+  .toggle:hover {
+    color: #ffffff;
+    background: rgba(245, 241, 234, 0.08);
+  }
 }
 
 /* Keyboard focus as on the app's other buttons: the hover look and a line inside, no outer ring

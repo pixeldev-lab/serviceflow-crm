@@ -20,8 +20,10 @@
   outline: 2px solid var(--sf-color-primary);
 }
 
-.trigger:hover :global(.ant-tag) {
-  filter: brightness(0.96);
+@media (hover: hover) {
+  .trigger:hover :global(.ant-tag) {
+    filter: brightness(0.96);
+  }
 }
 
 .trigger[aria-busy] {

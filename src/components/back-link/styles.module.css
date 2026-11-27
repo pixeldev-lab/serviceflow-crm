@@ -6,8 +6,10 @@
   color: var(--sf-color-text-secondary);
 }
 
-.back:hover {
-  color: var(--sf-color-primary-text);
+@media (hover: hover) {
+  .back:hover {
+    color: var(--sf-color-primary-text);
+  }
 }
 
 .label {

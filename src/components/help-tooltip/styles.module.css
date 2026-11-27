@@ -11,9 +11,14 @@
   transition: color 0.2s;
 }
 
-.help:hover,
 .help:focus-visible {
   color: var(--sf-color-icon-hover);
+}
+
+@media (hover: hover) {
+  .help:hover {
+    color: var(--sf-color-icon-hover);
+  }
 }
 
 .help:focus-visible {

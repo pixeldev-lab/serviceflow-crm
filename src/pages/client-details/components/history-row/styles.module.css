@@ -9,9 +9,14 @@
   transition: background-color 0.2s;
 }
 
-.row:hover,
 .row:focus-visible {
   background: var(--sf-color-fill-quaternary);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--sf-color-fill-quaternary);
+  }
 }
 
 .main {

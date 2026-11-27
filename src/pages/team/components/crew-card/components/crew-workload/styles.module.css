@@ -132,9 +132,11 @@
   transition: background-color 0.15s;
 }
 
-.stat:hover {
-  color: var(--sf-color-text);
-  background: var(--sf-color-fill-tertiary);
+@media (hover: hover) {
+  .stat:hover {
+    color: var(--sf-color-text);
+    background: var(--sf-color-fill-tertiary);
+  }
 }
 
 .stat:focus-visible {

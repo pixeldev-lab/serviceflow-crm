@@ -20,8 +20,10 @@
     box-shadow 0.2s;
 }
 
-.card:hover {
-  border-color: var(--sf-color-primary-border);
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--sf-color-primary-border);
+  }
 }
 
 .card:focus-visible {
