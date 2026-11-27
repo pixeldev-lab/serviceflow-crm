@@ -1,4 +1,5 @@
 import type { JobListItemInterface } from '@shared/types';
+import { API_ROUTES } from '@shared/constants';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -93,6 +94,24 @@ describe('JobsListPage board', () => {
     expect(
       within(await findColumn('Cancelled 1 job')).getByRole('link', { name: 'Old job' }),
     ).toBeInTheDocument();
+  });
+
+  it('exports what the board shows, without the list-only filters in the URL', async () => {
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x') }));
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const { user, api } = renderJobs('/jobs/board?status=completed&invoice=none&priority=high', {
+      [`GET ${API_ROUTES.jobsExport}`]: () => new Response('Job #\r\n'),
+    });
+
+    await findColumn('New 1 job');
+    await user.click(screen.getByRole('button', { name: /Export CSV/ }));
+
+    await waitFor(() => expect(api.find('GET', API_ROUTES.jobsExport)).toHaveLength(1));
+    const query = api.find('GET', API_ROUTES.jobsExport)[0]?.query;
+    expect(query?.get('priority')).toBe('high');
+    expect(query?.has('status')).toBe(false);
+    expect(query?.has('invoice')).toBe(false);
+    vi.unstubAllGlobals();
   });
 
   it('moves the card and the focus to the new column from the status menu', async () => {

@@ -247,7 +247,7 @@ export const JobsListPage = () => {
             )}
             <ExportCsvButton
               route={API_ROUTES.jobsExport}
-              params={isBoard ? { ...params, status: [] } : params}
+              params={isBoard ? { ...params, status: [], invoice: undefined } : params}
               isDisabled={isBoard ? isBoardEmpty(boardColumns) : total === 0}
             />
             <Button type="primary" icon={<PlusOutlined />} onClick={handleNewJob}>
