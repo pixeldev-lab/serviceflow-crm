@@ -45,6 +45,19 @@ test('the tablet filter panel has no × and keeps the table behind still', async
   await expect(page.getByRole('button', { name: 'Filters' })).toBeFocused();
 });
 
+test('the company form keeps Save and Discard on a short tablet screen', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 600 });
+  await openApp(page, '/settings');
+
+  const name = page.getByRole('textbox', { name: 'Company name' });
+  const save = page.getByRole('button', { name: 'Save changes' });
+
+  await name.fill('GreenLeaf Gardens');
+  await name.blur();
+  await expect(save).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Discard' })).toBeInViewport({ ratio: 1 });
+});
+
 test('a touch tablet turned to a desktop width keeps the panel without ×', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await openApp(page, '/jobs');
