@@ -1,12 +1,7 @@
 import { runWhenIdle } from '@/helpers';
 
-import {
-  PAGE_LOADERS,
-  PREFETCH_IDLE_TIMEOUT_MS,
-  PREFETCH_MAX_WAIT_MS,
-  PREFETCH_SETTLE_DELAY_MS,
-} from './constants';
-import type { PagePrefetchOptionsInterface, PrefetchRouterType } from './types';
+import { PAGE_LOADERS, PREFETCH_IDLE_TIMEOUT_MS, PREFETCH_MAX_WAIT_MS } from './constants';
+import type { PagePrefetchOptionsInterface } from './types';
 
 const prefetchPages = () => {
   Object.values(PAGE_LOADERS).forEach((loadPage) => {
@@ -15,16 +10,15 @@ const prefetchPages = () => {
   });
 };
 
-const isFirstPageLoaded = (router: PrefetchRouterType) =>
-  router.state.initialized && router.state.navigation.state === 'idle';
-
 /**
- * Downloads the other pages once the first page has its chunk and its data, so the prefetch
- * never competes with what the visitor is waiting for (on a slow network it delayed the first
- * page by seconds). Later navigation then does not wait for the network. Returns a cleanup.
+ * Downloads the other pages once the first page's requests have settled, so the prefetch never
+ * competes with what the visitor is waiting for (on a slow network it delayed the first page by
+ * seconds). Call it after the first page has mounted: its queries are in flight by then (a fixed
+ * delay after the router loaded the chunk was too short on a slow phone). Later navigation then
+ * does not wait for the network. Returns a cleanup.
  */
 export const schedulePagePrefetch = (options: PagePrefetchOptionsInterface): VoidFunction => {
-  const { router, queryClient, prefetch = prefetchPages } = options;
+  const { queryClient, prefetch = prefetchPages } = options;
   const cleanups = new Set<VoidFunction>();
   let isStarted = false;
 
@@ -45,13 +39,15 @@ export const schedulePagePrefetch = (options: PagePrefetchOptionsInterface): Voi
     cleanups.add(runWhenIdle(prefetch, PREFETCH_IDLE_TIMEOUT_MS));
   };
 
-  const waitForQueries = () => {
-    if (queryClient.isFetching() === 0) {
-      start();
+  const maxWait = setTimeout(start, PREFETCH_MAX_WAIT_MS);
 
-      return;
-    }
+  cleanups.add(() => {
+    clearTimeout(maxWait);
+  });
 
+  if (queryClient.isFetching() === 0) {
+    start();
+  } else {
     cleanups.add(
       queryClient.getQueryCache().subscribe(() => {
         if (queryClient.isFetching() === 0) {
@@ -59,34 +55,6 @@ export const schedulePagePrefetch = (options: PagePrefetchOptionsInterface): Voi
         }
       }),
     );
-  };
-
-  const settleThenWait = () => {
-    // The page mounts and starts its queries right after its chunk is in.
-    const timeout = setTimeout(waitForQueries, PREFETCH_SETTLE_DELAY_MS);
-
-    cleanups.add(() => {
-      clearTimeout(timeout);
-    });
-  };
-
-  const maxWait = setTimeout(start, PREFETCH_MAX_WAIT_MS);
-
-  cleanups.add(() => {
-    clearTimeout(maxWait);
-  });
-
-  if (isFirstPageLoaded(router)) {
-    settleThenWait();
-  } else {
-    const unsubscribe = router.subscribe(() => {
-      if (isFirstPageLoaded(router)) {
-        unsubscribe();
-        settleThenWait();
-      }
-    });
-
-    cleanups.add(unsubscribe);
   }
 
   return () => {

@@ -1,47 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  PREFETCH_IDLE_TIMEOUT_MS,
-  PREFETCH_MAX_WAIT_MS,
-  PREFETCH_SETTLE_DELAY_MS,
-} from './constants';
+import { PREFETCH_IDLE_TIMEOUT_MS, PREFETCH_MAX_WAIT_MS } from './constants';
 import { schedulePagePrefetch } from './helpers';
-import type { PrefetchRouterType } from './types';
-
-type RouterListenerType = Parameters<PrefetchRouterType['subscribe']>[0];
-
-interface FakeRouterInterface {
-  router: PrefetchRouterType;
-  loadFirstPage: VoidFunction;
-}
-
-const createFakeRouter = (): FakeRouterInterface => {
-  const listeners = new Set<RouterListenerType>();
-  const state = { initialized: false, navigation: { state: 'idle' } };
-  const router = {
-    get state() {
-      return state;
-    },
-    subscribe: (listener: RouterListenerType) => {
-      listeners.add(listener);
-
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  } as unknown as PrefetchRouterType;
-
-  return {
-    router,
-    loadFirstPage: () => {
-      state.initialized = true;
-      listeners.forEach((listener) => {
-        listener(router.state, {} as Parameters<RouterListenerType>[1]);
-      });
-    },
-  };
-};
 
 /** A query that stays in flight until `resolve` is called. */
 const startPendingQuery = (queryClient: QueryClient) => {
@@ -67,7 +28,7 @@ const startPendingQuery = (queryClient: QueryClient) => {
 };
 
 const settle = async () => {
-  await vi.advanceTimersByTimeAsync(PREFETCH_SETTLE_DELAY_MS + PREFETCH_IDLE_TIMEOUT_MS);
+  await vi.advanceTimersByTimeAsync(PREFETCH_IDLE_TIMEOUT_MS);
 };
 
 let queryClient = new QueryClient();
@@ -83,16 +44,11 @@ afterEach(() => {
 });
 
 describe('schedulePagePrefetch', () => {
-  it('waits for the first page chunk and its requests before prefetching', async () => {
+  it('waits for the first page requests before prefetching', async () => {
     const prefetch = vi.fn();
-    const { router, loadFirstPage } = createFakeRouter();
-
-    schedulePagePrefetch({ router, queryClient, prefetch });
-    await settle();
-    expect(prefetch).not.toHaveBeenCalled();
-
-    loadFirstPage();
     const query = startPendingQuery(queryClient);
+
+    schedulePagePrefetch({ queryClient, prefetch });
     await settle();
     expect(prefetch).not.toHaveBeenCalled();
 
@@ -101,13 +57,19 @@ describe('schedulePagePrefetch', () => {
     expect(prefetch).toHaveBeenCalledOnce();
   });
 
+  it('prefetches on idle when the first page has no requests', async () => {
+    const prefetch = vi.fn();
+
+    schedulePagePrefetch({ queryClient, prefetch });
+    await settle();
+    expect(prefetch).toHaveBeenCalledOnce();
+  });
+
   it('starts after the longest wait when requests never settle', async () => {
     const prefetch = vi.fn();
-    const { router, loadFirstPage } = createFakeRouter();
-
-    schedulePagePrefetch({ router, queryClient, prefetch });
-    loadFirstPage();
     startPendingQuery(queryClient);
+
+    schedulePagePrefetch({ queryClient, prefetch });
 
     await vi.advanceTimersByTimeAsync(PREFETCH_MAX_WAIT_MS - 1);
     expect(prefetch).not.toHaveBeenCalled();
@@ -118,10 +80,9 @@ describe('schedulePagePrefetch', () => {
 
   it('never prefetches after cleanup', async () => {
     const prefetch = vi.fn();
-    const { router, loadFirstPage } = createFakeRouter();
+    startPendingQuery(queryClient);
 
-    const cleanup = schedulePagePrefetch({ router, queryClient, prefetch });
-    loadFirstPage();
+    const cleanup = schedulePagePrefetch({ queryClient, prefetch });
     cleanup();
 
     await vi.advanceTimersByTimeAsync(PREFETCH_MAX_WAIT_MS * 2);
