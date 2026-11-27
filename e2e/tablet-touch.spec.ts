@@ -1,0 +1,57 @@
+import { expect, type Page, test } from '@playwright/test';
+
+import { openApp, swipe } from './helpers';
+
+test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true });
+
+// e2e code has no DOM globals (`window`), so these expressions are strings.
+const getTableScroll = (page: Page) =>
+  page.evaluate<number>("document.querySelector('.ant-table-body').scrollTop");
+
+test('the tablet filter panel has no × and keeps the table behind still', async ({ page }) => {
+  await openApp(page, '/jobs');
+
+  const table = page.locator('.ant-table-body');
+
+  await expect(table).toBeVisible();
+  await table.evaluate((element) => element.scrollTo(0, 60));
+  await expect.poll(() => getTableScroll(page)).toBe(60);
+
+  await page.getByRole('button', { name: 'Filters' }).click();
+
+  const panel = page.getByRole('dialog', { name: 'Filters' });
+  const show = panel.getByRole('button', { name: /^Show results/ });
+
+  await expect(show).toBeInViewport({ ratio: 1 });
+  await expect(panel.getByRole('button', { name: 'Close' })).toHaveCount(0);
+
+  const panelBox = await panel.boundingBox();
+
+  if (!panelBox) {
+    throw new Error('The panel is not shown');
+  }
+
+  // On the panel's fields, title and buttons, and on the dimmed list beside it.
+  const x = panelBox.x + 100;
+
+  await swipe(page, x, panelBox.y + panelBox.height / 2, -400);
+  await swipe(page, x, panelBox.y + 20, -300);
+  await swipe(page, x, panelBox.y + panelBox.height - 20, 300);
+  await swipe(page, panelBox.x / 2, panelBox.height / 2, -400);
+  expect(await getTableScroll(page)).toBe(60);
+
+  await show.click();
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Filters' })).toBeFocused();
+});
+
+test('a touch tablet turned to a desktop width keeps the panel without ×', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openApp(page, '/jobs');
+  await page.getByRole('button', { name: /^Filters/ }).click();
+
+  const panel = page.getByRole('dialog', { name: 'Filters' });
+
+  await expect(panel.getByRole('button', { name: /^Show results/ })).toBeInViewport({ ratio: 1 });
+  await expect(panel.getByRole('button', { name: 'Close' })).toHaveCount(0);
+});

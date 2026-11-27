@@ -1,22 +1,8 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-import { openApp } from './helpers';
+import { openApp, swipe } from './helpers';
 
 test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
-
-/** A finger swipe; a negative `distance` moves the finger up (scrolls down). */
-const swipe = async (page: Page, x: number, y: number, distance: number) => {
-  const session = await page.context().newCDPSession(page);
-
-  await session.send('Input.synthesizeScrollGesture', {
-    x: Math.round(x),
-    y: Math.round(y),
-    yDistance: distance,
-    gestureSourceType: 'touch',
-    speed: 800,
-  });
-  await session.detach();
-};
 
 // e2e code has no DOM globals (`window`), so this expression is a string.
 const getPageScroll = (page: Page) => page.evaluate<number>('window.scrollY');

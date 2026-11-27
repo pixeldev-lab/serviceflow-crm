@@ -1,4 +1,5 @@
-/* Above the browser's bottom bar where it covers the layer (`useVisibleBottomGap`). */
+/* Above the browser's bottom bar where it covers the layer (`useVisibleBottomGap`; 0 elsewhere):
+   the bottom sheet and the side panel. */
 .wrapper {
   bottom: var(--sf-visible-bottom-gap, 0px) !important;
   height: auto !important;
