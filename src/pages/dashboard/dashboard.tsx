@@ -5,6 +5,7 @@ import {
   DashboardSkeleton,
   JobsByStatusCard,
   KpiCards,
+  NeedsAttentionCard,
   RecentActivityCard,
   RevenueByServiceCard,
   RevenueTrendCard,
@@ -40,6 +41,9 @@ export const DashboardPage = () => {
       <div className={styles.content}>
         <KpiCards dashboard={dashboard} />
         <div className={styles.grid}>
+          <div className={styles.attention}>
+            <NeedsAttentionCard attention={dashboard.attention} today={dashboard.today} />
+          </div>
           <div className={styles.operations}>
             <TodayJobsCard jobs={dashboard.todayJobs} today={dashboard.today} />
             <JobsByStatusCard statuses={dashboard.jobsByStatus} today={dashboard.today} />

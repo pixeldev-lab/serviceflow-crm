@@ -1,0 +1,91 @@
+/* Rows look like the ones of "Jobs this month": the whole row is the link. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-areas:
+    'icon label count'
+    'icon detail count';
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 7px 8px;
+  color: var(--sf-color-text);
+  border-radius: var(--sf-border-radius);
+  transition: background-color 0.15s;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    color: var(--sf-color-text);
+    background: var(--sf-color-fill-quaternary);
+  }
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--sf-color-primary);
+  outline-offset: 0;
+}
+
+/* The same round icons as Recent activity. */
+.icon {
+  display: inline-flex;
+  grid-area: icon;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  color: var(--sf-color-text-secondary);
+  background: var(--sf-color-fill-tertiary);
+  border-radius: 50%;
+}
+
+.icon[data-tone='error'] {
+  color: var(--sf-color-error-text);
+  background: var(--sf-color-error-bg);
+}
+
+.icon[data-tone='warning'] {
+  color: var(--sf-color-warning-text);
+  background: var(--sf-color-warning-bg);
+}
+
+.icon[data-tone='info'] {
+  color: var(--sf-color-info-text);
+  background: var(--sf-color-info-bg);
+}
+
+.label {
+  grid-area: label;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.detail {
+  grid-area: detail;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sf-color-text-secondary);
+}
+
+/* A row without a detail line keeps the label next to the icon's middle. */
+.row:not(:has(.detail)) .label {
+  grid-row: 1 / span 2;
+}
+
+.count {
+  grid-area: count;
+  min-width: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

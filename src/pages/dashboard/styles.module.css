@@ -6,12 +6,16 @@
 }
 
 /*
- * Wide desktop: trend | donut, then today + statuses | activity. The markup is in the order of
- * the single column below 1200px, where the work of the day comes before the charts. The charts
- * have nothing to focus, so Tab follows the visible order in both layouts.
+ * Wide desktop: trend | donut, then today + statuses | needs attention over activity. The markup
+ * is in the order of the single column below 1200px, where the work of the day comes before the
+ * charts. The charts have nothing to focus, so Tab goes from needs attention to today's jobs and
+ * on to the activity in both layouts.
+ * The operations span rows 2 and 3; the flexible row 3 takes what they need beyond needs
+ * attention, so no gap opens under it.
  */
 .grid {
   display: grid;
+  grid-template-rows: auto auto 1fr;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 16px;
 }
@@ -30,18 +34,24 @@
   flex: 1;
 }
 
+.attention {
+  grid-row: 2;
+  grid-column: 9 / -1;
+  min-width: 0;
+}
+
 .operations {
   display: flex;
-  grid-row: 2;
-  grid-column: span 8;
+  grid-row: 2 / span 2;
+  grid-column: 1 / 9;
   flex-direction: column;
   gap: 16px;
   min-width: 0;
 }
 
 .activity {
-  grid-row: 2;
-  grid-column: span 4;
+  grid-row: 3;
+  grid-column: 9 / -1;
   min-width: 0;
 }
 
@@ -57,6 +67,11 @@
 }
 
 @media (max-width: 1199px) {
+  .grid {
+    grid-template-rows: none;
+  }
+
+  .attention,
   .trend,
   .services,
   .operations,

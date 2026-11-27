@@ -1,5 +1,8 @@
 export const KPI_PLACEHOLDERS = ['revenue', 'open-jobs', 'overdue', 'average'] as const;
 
+/** Needs attention: about as tall as its usual three or four rows. */
+export const ATTENTION_ROWS = 4;
+
 /** Two cards of one grid area: today's schedule and jobs by status. */
 export const OPERATIONS_PLACEHOLDERS = ['today', 'statuses'] as const;
 

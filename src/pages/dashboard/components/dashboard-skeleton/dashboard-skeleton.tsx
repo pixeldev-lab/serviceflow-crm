@@ -1,6 +1,11 @@
 import { Skeleton } from 'antd';
 
-import { KPI_PLACEHOLDERS, OPERATIONS_PLACEHOLDERS, PANEL_PLACEHOLDERS } from './constants';
+import {
+  ATTENTION_ROWS,
+  KPI_PLACEHOLDERS,
+  OPERATIONS_PLACEHOLDERS,
+  PANEL_PLACEHOLDERS,
+} from './constants';
 import styles from './styles.module.css';
 
 /** The dashboard's shape while it loads: KPI row and the panels of the grid. */
@@ -14,6 +19,9 @@ export const DashboardSkeleton = () => (
       ))}
     </div>
     <div className={styles.grid}>
+      <div className={styles.panel} data-area="attention">
+        <Skeleton active title={{ width: '40%' }} paragraph={{ rows: ATTENTION_ROWS }} />
+      </div>
       <div className={styles.operations}>
         {OPERATIONS_PLACEHOLDERS.map((key) => (
           <div key={key} className={styles.panel}>
