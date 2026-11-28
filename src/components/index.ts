@@ -40,3 +40,4 @@ export {
   type StatusMenuItemsType,
 } from './status-menu-button';
 export { StatusOption } from './status-option';
+export { WrappableEmail } from './wrappable-email';

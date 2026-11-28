@@ -1,7 +1,7 @@
 import { Card } from 'antd';
 import { Link } from 'react-router';
 
-import { InvoiceStatusTag } from '@/components';
+import { InvoiceStatusTag, WrappableEmail } from '@/components';
 import { formatDate } from '@/helpers';
 import { buildPath } from '@/navigation/route-paths';
 
@@ -44,7 +44,9 @@ export const InvoiceDocument = (props: InvoiceDocumentPropsInterface) => {
                 {client.name}
               </Link>
               {client.type === 'commercial' && <span>Attn: {client.contactName}</span>}
-              <span>{client.email}</span>
+              <span>
+                <WrappableEmail email={client.email} />
+              </span>
               <span className={styles.nowrap}>{client.phone}</span>
             </dd>
           </div>

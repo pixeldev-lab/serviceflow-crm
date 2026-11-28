@@ -10,6 +10,7 @@ import {
   DotList,
   PageHeader,
   RecordErrorState,
+  WrappableEmail,
 } from '@/components';
 import { toTelHref } from '@/helpers';
 import { useBackLink, useOriginState } from '@/hooks';
@@ -84,7 +85,7 @@ export const ClientDetailsPage = () => {
           <DotList isStackedOnPhones>
             {client.type === 'commercial' && client.contactName}
             <a className={styles.contactLink} href={`mailto:${client.email}`}>
-              {client.email}
+              <WrappableEmail email={client.email} />
             </a>
             <a className={styles.contactLink} href={toTelHref(client.phone)}>
               {client.phone}

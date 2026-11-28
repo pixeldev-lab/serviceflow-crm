@@ -1,6 +1,7 @@
 import { MailOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons';
 import { Card, Tag, Typography } from 'antd';
 
+import { WrappableEmail } from '@/components';
 import { formatDate, toTelHref } from '@/helpers';
 
 import styles from './styles.module.css';
@@ -18,7 +19,9 @@ export const ClientContactCard = (props: ClientContactCardPropsInterface) => {
         </li>
         <li className={styles.item}>
           <MailOutlined aria-hidden="true" className={styles.icon} />
-          <a href={`mailto:${client.email}`}>{client.email}</a>
+          <a href={`mailto:${client.email}`}>
+            <WrappableEmail email={client.email} />
+          </a>
         </li>
         <li className={styles.item}>
           <PhoneOutlined aria-hidden="true" className={styles.icon} />
